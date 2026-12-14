@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLI and configuration — KernixJS</title>
+<meta name="description" content="The kernixjs command line: dev, build, check, preview, compile, create. Every kernix.config.js key, its default and its validation rule.">
+<link rel="stylesheet" href="kernix-docs.css">
+<script src="kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="index.html"><span class="brand-mark"></span>KernixJS<span class="version-chip">0.10.0</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">Install</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="Toggle theme">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">Start</p>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="index.html#install">Install</a></li>
+        <li><a href="index.html#first-page">Your first page</a></li>
+        <li><a href="index.html#status">What works</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Guide</p>
+      <ul>
+        <li><a href="guide.html#project">Project layout</a></li>
+        <li><a href="guide.html#requests">How a request runs</a></li>
+        <li><a href="guide.html#routing">Routing</a></li>
+        <li><a href="guide.html#actions">Actions and forms</a></li>
+        <li><a href="guide.html#layouts">Layouts and the HTML shell</a></li>
+        <li><a href="guide.html#css">CSS imports</a></li>
+        <li><a href="guide.html#sessions">Sessions and CSRF</a></li>
+        <li><a href="guide.html#errors">Error pages</a></li>
+        <li><a href="guide.html#modes">Static, hybrid and SPA</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Reference</p>
+      <ul>
+        <li><a class="active" href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">Configuration</a></li>
+        <li><a href="api.html">API</a></li>
+        <li><a href="api.html#runtime">Runtime</a></li>
+        <li><a href="api.html#client">Client runtime</a></li>
+        <li><a href="api.html#server">Server</a></li>
+        <li><a href="api.html#types">Types</a></li>
+        <li><a href="api.html#errors">Errors</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Language</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="language.html#jsx">Elements</a></li>
+        <li><a href="language.html#boundaries">Refused syntax</a></li>
+        <li><a href="language.html#kts">TypeScript (.kts)</a></li>
+        <li><a href="language.html#decorators">Decorators</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="content">
+    <h1>CLI and configuration</h1>
+    <p class="lead">Six commands and one configuration file.</p>
+
+    <h2 id="cli">Command line</h2>
+
+    <p>The <code>kernixjs</code> binary ships with the package. Every command takes an optional project directory and defaults to the current one.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>kernixjs dev [dir] [--port 3000]</code></td><td>Builds the project, serves it, and watches <code>src/</code> and the root <code>index.html</code>. A change rebuilds after a short debounce, and the next request shows it.</td></tr>
+          <tr><td><code>kernixjs build [dir]</code></td><td>Compiles <code>.kjs</code> and <code>.kts</code> into <code>.kernix/</code>, copies static assets, writes <code>routes.json</code>, and renders static pages when <code>rendering</code> is <code>static</code> or <code>hybrid</code>.</td></tr>
+          <tr><td><code>kernixjs preview [dir] [--port 4000]</code></td><td>Builds, then serves the result without watching.</td></tr>
+          <tr><td><code>kernixjs check [dir]</code></td><td>Type-checks <code>.kts</code> files with the project's own TypeScript. Needs <code>typescript</code> installed in the project. Exits non-zero on the first problem.</td></tr>
+          <tr><td><code>kernixjs compile &lt;file&gt;</code></td><td>Prints the JavaScript for one <code>.kjs</code> or <code>.kts</code> file.</td></tr>
+          <tr><td><code>kernixjs create &lt;name&gt;</code></td><td>Scaffolds a project from the starter template and writes its <code>package.json</code>. Refuses a directory that already exists.</td></tr>
+          <tr><td><code>kernixjs help</code></td><td>Prints usage. <code>--help</code> and <code>-h</code> do the same.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><code>build</code> prints the page and action routes it found:</p>
+
+    <div class="code">
+      <div class="code-label"><span>output</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>[kernixjs] built 3 page(s) and 1 action(s)
+[kernixjs] compiled output: /path/my-app/.kernix/server
+[kernixjs] static assets:   /path/my-app/.kernix/public
+[kernixjs] static pages:    404/index.html, index.html
+  /404                 &lt;- pages/404.kjs
+  /                    &lt;- pages/index.kjs
+  /product/:id         &lt;- pages/product/[id].kjs</code></pre>
+    </div>
+
+    <p>A framework error prints its category, file, line, column and the source line, and sets the exit code to 1.</p>
+
+    <h2 id="config">Configuration</h2>
+
+    <p><code>kernix.config.js</code> at the project root is the only configuration file. <code>kernix.config.mjs</code> is accepted as a fallback name. It exports a default object, and the file is re-read when its modification time changes, so <code>kernixjs dev</code> picks up an edit without a restart.</p>
+
+    <div class="code">
+      <div class="code-label"><span>kernix.config.js</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>export default {
+  mode: 'mpa',        // mpa | spa | hybrid
+  rendering: 'ssr',   // ssr | static | hybrid
+  components: { type: 'server' },
+  root: 'body',
+  strict: true,
+  session: { ttlMs: 1000 * 60 * 60 * 24 * 7 }
+};</code></pre>
+    </div>
+
+    <h3>Keys</h3>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>mode</code></td><td><code>'mpa'</code></td><td><code>'mpa'</code>, <code>'spa'</code> or <code>'hybrid'</code>. <code>spa</code> and <code>hybrid</code> emit the client bundle that hydrates and routes in the browser.</td></tr>
+          <tr><td><code>rendering</code></td><td><code>'ssr'</code></td><td><code>'ssr'</code>, <code>'static'</code> or <code>'hybrid'</code>. The last two also write HTML files for routes without dynamic segments.</td></tr>
+          <tr><td><code>components.type</code></td><td><code>'server'</code></td><td><code>'server'</code>, <code>'hybrid'</code> or <code>'client'</code>. Validated, but the build does not read it yet.</td></tr>
+          <tr><td><code>root</code></td><td><code>'body'</code></td><td>A non-empty CSS selector string. Validated, but the renderers do not read it yet.</td></tr>
+          <tr><td><code>strict</code></td><td><code>true</code></td><td>Refuses unsupported combinations instead of falling back silently. Today it enforces that <code>mode: 'spa'</code> cannot run with <code>rendering: 'static'</code>.</td></tr>
+          <tr><td><code>srcDir</code></td><td><code>'src'</code></td><td>Where pages, actions, components, layouts and styles live.</td></tr>
+          <tr><td><code>outDir</code></td><td><code>'.kernix'</code></td><td>Build output. Generated, so keep it out of git.</td></tr>
+          <tr><td><code>runtimeSpecifier</code></td><td><code>'kernixjs/runtime'</code></td><td>The module specifier the compiler imports <code>h</code> and <code>Fragment</code> from.</td></tr>
+          <tr><td><code>port</code></td><td><code>3000</code></td><td>Present in the default config. <code>dev</code> and <code>preview</code> take <code>--port</code> on the command line.</td></tr>
+          <tr><td><code>sourceMaps</code></td><td><code>true</code></td><td>Writes a <code>.map</code> next to every compiled module, with the original source in <code>sourcesContent</code>.</td></tr>
+          <tr><td><code>csrf</code></td><td><code>true</code></td><td>Refuses a <code>POST</code> that does not carry the session's CSRF token.</td></tr>
+          <tr><td><code>session.ttlMs</code></td><td><code>604800000</code></td><td>Session lifetime in milliseconds, seven days.</td></tr>
+          <tr><td><code>session.dir</code></td><td><code>'sessions'</code></td><td>Directory for session files, relative to <code>outDir</code>.</td></tr>
+          <tr><td><code>session.secret</code></td><td><code>null</code></td><td>Cookie signing secret. Left <code>null</code>, one is generated and stored in <code>outDir</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Validation</h3>
+
+    <p>An invalid value raises a <code>ConfigError</code> with category <code>ConfigurationError</code> before anything is built:</p>
+
+    <ul>
+      <li><code>mode</code>, <code>rendering</code> and <code>components.type</code> must be one of their listed values.</li>
+      <li><code>root</code> must be a non-empty string, <code>strict</code>, <code>sourceMaps</code> and <code>csrf</code> must be booleans.</li>
+      <li><code>session.ttlMs</code> must be a positive integer, <code>session.dir</code> a non-empty directory name.</li>
+      <li><code>session.secret</code> must be <code>null</code> or a string of at least 16 characters.</li>
+      <li>With <code>strict: true</code>, <code>mode: 'spa'</code> together with <code>rendering: 'static'</code> is refused: <code>'mode "spa" needs a server: set rendering to "ssr", not "static".'</code></li>
+    </ul>
+
+    <div class="callout note">
+      <p><code>resolveConfig()</code> and <code>loadConfig()</code> are exported from the package, so a tool can resolve the same configuration the build uses.</p>
+    </div>
+
+    <div class="pager">
+      <a href="guide.html">← Guide</a>
+      <a href="api.html">API reference →</a>
+    </div>
+  </main>
+</div>
+
+<footer class="footer">
+  KernixJS 0.10.0 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+</footer>
+
+</body>
+</html>
