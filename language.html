@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Language — KernixJS</title>
+<meta name="description" content="The .kjs language: a documented subset of JavaScript with JSX-like elements, the .kts TypeScript dialect that erases, and standard decorators.">
+<link rel="stylesheet" href="kernix-docs.css">
+<script src="kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="index.html"><span class="brand-mark"></span>KernixJS<span class="version-chip">0.10.0</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">Install</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="Toggle theme">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">Start</p>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="index.html#install">Install</a></li>
+        <li><a href="index.html#first-page">Your first page</a></li>
+        <li><a href="index.html#status">What works</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Guide</p>
+      <ul>
+        <li><a href="guide.html#project">Project layout</a></li>
+        <li><a href="guide.html#requests">How a request runs</a></li>
+        <li><a href="guide.html#routing">Routing</a></li>
+        <li><a href="guide.html#actions">Actions and forms</a></li>
+        <li><a href="guide.html#layouts">Layouts and the HTML shell</a></li>
+        <li><a href="guide.html#css">CSS imports</a></li>
+        <li><a href="guide.html#sessions">Sessions and CSRF</a></li>
+        <li><a href="guide.html#errors">Error pages</a></li>
+        <li><a href="guide.html#modes">Static, hybrid and SPA</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Reference</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">Configuration</a></li>
+        <li><a href="api.html">API</a></li>
+        <li><a href="api.html#runtime">Runtime</a></li>
+        <li><a href="api.html#client">Client runtime</a></li>
+        <li><a href="api.html#server">Server</a></li>
+        <li><a href="api.html#types">Types</a></li>
+        <li><a href="api.html#errors">Errors</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Language</p>
+      <ul>
+        <li><a class="active" href="language.html">.kjs</a></li>
+        <li><a href="language.html#jsx">Elements</a></li>
+        <li><a href="language.html#errors">Early errors</a></li>
+        <li><a href="language.html#boundaries">Refused syntax</a></li>
+        <li><a href="language.html#kts">TypeScript (.kts)</a></li>
+        <li><a href="language.html#decorators">Decorators</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="content">
+    <h1>The language</h1>
+    <p class="lead"><code>.kjs</code> files are modern JavaScript with one addition: JSX-like elements for describing UI. The compiler accepts a documented subset and rejects everything else with a located error. Nothing is silently accepted.</p>
+
+    <h2 id="modules">Modules</h2>
+
+    <div class="code">
+      <div class="code-label"><span>src/pages/shop.kjs</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>import Card from './Card.kjs';
+import { products } from '../data/products.js';
+import * as helpers from './helpers.js';
+import './shop.css';
+
+export const title = 'Shop';
+export function load() { return { products, title }; }
+export default function Page({ data }) { return &lt;main&gt;{data.title}&lt;/main&gt;; }
+export { title as pageTitle };</code></pre>
+    </div>
+
+    <ul>
+      <li><code>import './x.css'</code> is a build-time stylesheet import, not a JavaScript binding. See <a href="guide.html#css">CSS imports</a>.</li>
+      <li>Imports of <code>.kjs</code> and <code>.kts</code> files are rewritten to <code>.js</code> in the output, so the same specifier works before and after compiling.</li>
+      <li>String-literal <code>.kjs</code>/<code>.kts</code> specifiers inside <code>import()</code> are rewritten too; a computed path has to resolve at runtime.</li>
+    </ul>
+
+    <h2 id="statements">Statements and expressions</h2>
+
+    <p>Accepted today:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Area</th><th>What works</th></tr></thead>
+        <tbody>
+          <tr><td>Declarations</td><td><code>const</code>, <code>let</code>, <code>var</code>, with object and array destructuring in declarations, parameters and <code>for ... of</code> targets.</td></tr>
+          <tr><td>Functions</td><td>Declarations, expressions, arrows (single or parenthesised parameter, block or expression body), default parameter values, default destructuring, <code>async</code>/<code>await</code>, generators with <code>yield</code> and <code>yield*</code>.</td></tr>
+          <tr><td>Control flow</td><td><code>if</code>/<code>else</code>, <code>for</code>, <code>for ... of</code>, <code>for ... in</code>, <code>for await</code>, <code>while</code>, <code>do</code>/<code>while</code>, <code>switch</code> with fallthrough, <code>try</code>/<code>catch</code>/<code>finally</code> (including <code>catch {</code>), <code>break</code>, <code>continue</code>, labels.</td></tr>
+          <tr><td>Classes</td><td>Declarations and expressions, <code>extends</code>, <code>super</code>, constructor, methods, <code>get</code>/<code>set</code>, <code>static</code> members, fields, <code>#private</code> names, static blocks, computed keys.</td></tr>
+          <tr><td>Expressions</td><td>Numbers (decimal, hex, binary, octal, separators), BigInt, strings, template literals with nested substitutions, tagged templates, regex literals, arrays, objects (shorthand, methods, accessors, spread, computed keys), member access with <code>?.</code>, calls, <code>new</code>, <code>new.target</code>, unary and binary operators with JavaScript precedence, the conditional operator, assignment operators, spread, comma sequences, <code>import()</code>, <code>import.meta</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Everything in that list compiles to native JavaScript. The generated code is readable: two-space indentation, one statement per line, original identifiers.</p>
+
+    <h2 id="jsx">Elements</h2>
+
+    <div class="code">
+      <div class="code-label"><span>elements</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>&lt;section className="card" data-id={product.id} hidden&gt;
+  &lt;h1&gt;{product.name}&lt;/h1&gt;
+  {items.map((item) =&gt; &lt;Row key={item.id} item={item} /&gt;)}
+  &lt;&gt;fragment&lt;/&gt;
+&lt;/section&gt;</code></pre>
+    </div>
+
+    <p>compiles to</p>
+
+    <div class="code">
+      <div class="code-label"><span>JavaScript</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>h("section", { className: "card", "data-id": product.id, hidden: true },
+  h("h1", null, product.name),
+  items.map((item) =&gt; h(Row, { key: item.id, item: item })),
+  h(Fragment, null, "fragment")
+);</code></pre>
+    </div>
+
+    <p>Element children become further <code>h()</code> calls. A capitalised tag stays a reference, so <code>h()</code> calls your component and uses what it returns. A fragment becomes <code>h(Fragment, ...)</code>, which renders its children with no wrapper element.</p>
+
+    <ul>
+      <li>Tag names are lower-case strings (<code>h1</code>, <code>my-widget</code>) or component references (<code>Card</code>, <code>ui.Button</code>). A capitalised name must be imported or declared in the same file; otherwise it is a semantic error.</li>
+      <li>Attributes accept <code>"strings"</code>, <code>{expressions}</code>, bare booleans and <code>{...spread}</code>. Spreads merge object keys in source order.</li>
+      <li>Write <code>className</code> in JSX. An explicit <code>class</code> attribute is a syntax error that points at the attribute and recommends <code>className</code>. JavaScript class declarations are unaffected.</li>
+      <li>Children accept text, elements, fragments and <code>{expressions}</code>. Text is collapsed the way JSX does it: a single line is kept as written, multi-line text is trimmed per line and joined with spaces.</li>
+      <li>The optional <code>index.html</code> document shell is plain HTML, not JSX, so it uses <code>class</code>.</li>
+    </ul>
+
+    <h2 id="errors">Early errors</h2>
+
+    <p>Every rule below is enforced during compilation, before any output is written, and reports the file, line and column.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Area</th><th>Rule</th></tr></thead>
+        <tbody>
+          <tr><td>Modules</td><td><code>import</code> and <code>export</code> only at module top level. <code>import.meta</code> rejects an escaped <code>meta</code>. A default export of a comma expression needs parentheses.</td></tr>
+          <tr><td>Redeclaration</td><td>A <code>let</code>, <code>const</code>, <code>class</code>, block-level <code>function</code> or <code>import</code> binding cannot collide with another declaration in the same scope, including a <code>var</code> that hoists through it. A <code>switch</code> body is one scope. Two <code>var</code> declarations of one name, or two top-level functions, stay legal.</td></tr>
+          <tr><td>Classes</td><td>One constructor per class. <code>static prototype</code>, a field named <code>constructor</code>, a constructor that is an accessor, generator or async method, and a duplicate private name are errors. <code>super</code> only in a derived constructor call, a method body, or a field initializer as a property access. <code>arguments</code> and <code>await</code> are rejected in a field initializer and a static block.</td></tr>
+          <tr><td>Destructuring</td><td>A binding name cannot be a reserved word or <code>eval</code>/<code>arguments</code>, and a reserved word cannot be spelled with a Unicode escape. A rest element must be last and cannot have a default. Object patterns accept computed, string and numeric keys.</td></tr>
+          <tr><td>Strict mode</td><td>A function with a non-simple parameter list cannot carry a <code>"use strict"</code> directive. <code>delete</code> cannot take a private member.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="boundaries">Refused syntax</h2>
+
+    <p>KernixJS is a documented subset of JavaScript, not a general JavaScript transpiler.</p>
+
+    <ul>
+      <li><code>with</code> is forbidden, as it is in strict ES modules.</li>
+      <li>JSX accepts <code>className</code> only.</li>
+      <li><code>.kjs</code> does not accept type annotations, <code>enum</code> or <code>namespace</code>; those belong to <code>.kts</code>.</li>
+      <li>Legacy TypeScript decorators (<code>experimentalDecorators</code>), parameter decorators and <code>emitDecoratorMetadata</code> are a different dialect and are not implemented.</li>
+      <li>Measured gaps include <code>using</code> declarations, import attributes and some destructuring corners.</li>
+    </ul>
+
+    <p>A refused construct is an error with a location, never a silent guess.</p>
+
+    <h2 id="kts">TypeScript in <code>.kts</code></h2>
+
+    <p><code>.kts</code> files are <code>.kjs</code> files with TypeScript that disappears at compile time, plus <code>enum</code> and single-file <code>namespace</code>. They share the same pipeline with one extra stage at the front, and produce the same JavaScript, so the two extensions mix freely in one project.</p>
+
+    <div class="code">
+      <div class="code-label"><span>pipeline</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>.kts source
+  -&gt; TypeStripper   erases types, preserving every offset
+  -&gt; Lexer -&gt; Parser -&gt; Analyzer -&gt; Generator
+  -&gt; JavaScript</code></pre>
+    </div>
+
+    <p>The rule: apart from enums and namespaces, TypeScript-specific syntax must erase. Because characters are replaced with spaces rather than deleted, offsets, lines and columns are identical to the original, so a syntax error on line 12 of a <code>.kts</code> file is reported on line 12 with the original source line.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Accepted</th><th>Erased as</th></tr></thead>
+        <tbody>
+          <tr><td>Parameter, return and variable annotations</td><td>removed</td></tr>
+          <tr><td>Optional parameters and properties (<code>a?: T</code>)</td><td><code>?</code> removed with the annotation</td></tr>
+          <tr><td><code>interface</code>, <code>type</code> aliases, <code>import type</code>, <code>export type</code></td><td>removed whole</td></tr>
+          <tr><td><code>x as T</code>, <code>x satisfies T</code></td><td>removed with the type</td></tr>
+          <tr><td>Type parameter lists on function declarations</td><td>removed</td></tr>
+          <tr><td>Non-null assertion (<code>x!.y</code>)</td><td><code>!</code> removed</td></tr>
+          <tr><td>Class field and member types</td><td>removed with the annotation</td></tr>
+          <tr><td><code>readonly</code>, <code>public</code>, <code>private</code>, <code>protected</code></td><td>removed; they carry no runtime code</td></tr>
+          <tr><td><code>enum</code> / <code>const enum</code></td><td>replaced by the plain JavaScript object TypeScript emits</td></tr>
+          <tr><td><code>namespace</code> / <code>module</code>, single file</td><td>replaced by the plain object TypeScript emits</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Refused</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td><code>declare ...</code>, <code>declare namespace</code>, <code>declare global</code>, <code>declare module 'x'</code></td><td>Ambient: they describe code that exists elsewhere and emit nothing.</td></tr>
+          <tr><td><code>abstract</code>, <code>implements</code></td><td>They change class semantics, which would need emitted code.</td></tr>
+          <tr><td>Legacy decorators and <code>emitDecoratorMetadata</code></td><td>A different dialect; use standard class decorators.</td></tr>
+          <tr><td>Generic arrow functions (<code>&lt;T&gt;(x) =&gt; x</code>)</td><td><code>&lt;T&gt;(</code> is indistinguishable from JSX.</td></tr>
+          <tr><td>Call-site type arguments (<code>f&lt;T&gt;(x)</code>)</td><td><code>&lt;</code> is indistinguishable from a comparison.</td></tr>
+          <tr><td>A type assertion inside an element attribute</td><td>The attribute reader rejects it; assign the value to a variable first.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Enums</h3>
+
+    <div class="code">
+      <div class="code-label"><span>source and output</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>// source
+enum Status { Ok = 200, Created, Accepted = 202, Done }
+
+// output
+var Status;
+(function (Status) {
+  Status[Status["Ok"] = 200] = "Ok";
+  Status[Status["Created"] = 201] = "Created";
+  Status[Status["Accepted"] = 202] = "Accepted";
+  Status[Status["Done"] = 203] = "Done";
+})(Status || (Status = {  }));</code></pre>
+    </div>
+
+    <ul>
+      <li>Numeric members get a reverse mapping, so <code>Status[200]</code> is <code>"Ok"</code>.</li>
+      <li>A member with no initializer continues from the previous numeric constant, starting at <code>0</code>.</li>
+      <li>A string member sets the key only: <code>enum Kind { A = "alpha" }</code> gives <code>Kind.A === "alpha"</code> and no <code>Kind["alpha"]</code>.</li>
+      <li>A computed initializer is allowed; constant arithmetic, bitwise operators, parentheses and earlier constant members are folded at compile time. A member with no initializer after a non-constant or string member is an error, because there is no value to count from.</li>
+      <li><code>const enum</code> emits exactly like <code>enum</code>. Nothing is inlined, so it always exists as an object at runtime.</li>
+    </ul>
+
+    <h3>Namespaces</h3>
+
+    <p><code>namespace Name { ... }</code> (and <code>module Name { ... }</code>) lowers to the plain object TypeScript emits for a namespace in a module. Only <code>export</code>ed members are copied onto the object. Two blocks with the same name in one file merge. A namespace sharing its name with a class, function or enum is an error. A namespace is module-local: cross-file merging needs globals, and the ambient forms are refused instead of half-supported. <code>import</code> inside a namespace, <code>export default</code>, <code>export *</code> and <code>export =</code> are refused with located errors.</p>
+
+    <h3>Editor and type checking</h3>
+
+    <p><code>.kts</code> is not a TypeScript extension, so <code>tsc</code> will not read it. Two things make it usable:</p>
+
+    <ul>
+      <li>The package ships <code>types/index.d.ts</code>, so imports of <code>kernixjs/runtime</code> and <code>kernixjs/server</code> get completion and hover.</li>
+      <li>Associate the extension with TypeScript in your editor: <code>{"files.associations": {"*.kts": "typescript"}}</code>.</li>
+    </ul>
+
+    <p>For checking, install TypeScript in the project and run the framework's checker:</p>
+
+    <div class="code">
+      <div class="code-label"><span>shell</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>npm install --save-dev typescript
+npx kernixjs check</code></pre>
+    </div>
+
+    <p><code>check</code> mirrors <code>src</code> into <code>.kernix/check/src</code> (<code>.kts</code> becomes <code>.tsx</code>, <code>.kjs</code> becomes <code>.js</code>, specifiers rewritten), writes a <code>tsconfig.json</code> and a JSX namespace declaration, and runs the project's own <code>tsc</code>. Diagnostics come back against the original paths and line numbers. The framework keeps no TypeScript dependency: the language policy still runs first, so TypeScript that cannot be erased fails before <code>tsc</code> is invoked at all.</p>
+
+    <h2 id="decorators">Decorators</h2>
+
+    <p>KernixJS implements the TC39 Stage 3 decorators dialect, the same one recent TypeScript versions use without <code>experimentalDecorators</code>. It is a supported subset of the proposal, not a claim of full conformance, and the compiler emits JavaScript without adding a dependency.</p>
+
+    <div class="code">
+      <div class="code-label"><span>src/lib/price-rules.kts</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>function nonNegative(_value: undefined) {
+  return (amount: number) =&gt; Math.max(0, amount);
+}
+
+export class PriceRules {
+  @nonNegative
+  adjustment: number = -10;
+}
+
+new PriceRules().adjustment; // 0</code></pre>
+    </div>
+
+    <ul>
+      <li>Decorate named, default-exported or expression classes, and their methods, getters, setters, fields and <code>accessor</code> properties. A class decorator goes before or after <code>export</code>, not on both sides.</li>
+      <li>Write <code>@decorate</code>, <code>@group.decorate</code>, <code>@configure(arg)</code> or <code>@(expression)</code>. Member decorators go before modifiers such as <code>static</code>.</li>
+      <li>Each decorator receives the value and a context with <code>kind</code>, <code>name</code> and <code>addInitializer</code>; member contexts also have <code>static</code>, <code>private</code> and <code>access</code>. <code>context.metadata</code> is shared by the class and its member decorators.</li>
+      <li>A field decorator receives <code>undefined</code> and can return an initializer. An auto-accessor decorator receives <code>{ get, set }</code> and can return new <code>get</code>, <code>set</code> or <code>init</code> functions. A class decorator may return another constructor. Returning <code>undefined</code> leaves the original in place.</li>
+      <li>Order: decorator expressions and computed keys evaluate in source order, class decorators before <code>extends</code>. Calls run on static methods and accessors, then their instance equivalents, then static fields, then instance fields, then the class. Within each element a stack calls bottom to top.</li>
+      <li>Not accepted: decorators on parameters, constructors and static blocks, legacy <code>experimentalDecorators</code>, and <code>emitDecoratorMetadata</code>. <code>await</code>, <code>yield</code> and direct <code>eval</code> during a lowered class's heritage, a computed member name or a decorator expression are unsupported and report the source location.</li>
+    </ul>
+
+    <h2 id="diagnostics">Diagnostics</h2>
+
+    <p>Every error carries a category, the file, the 1-based line and column, and the source line:</p>
+
+    <div class="code">
+      <div class="code-label"><span>output</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>SyntaxError: Mismatched closing tag: expected &lt;/span&gt; but found &lt;/div&gt;
+  at pages/bad.kjs:2:9
+  &lt;span&gt;hi&lt;/div&gt;</code></pre>
+    </div>
+
+    <p>Every compiled module also gets a source map next to it, with the original source, including typed <code>.kts</code>, in <code>sourcesContent</code>, so a stack trace points at the code you wrote. Mappings are per line rather than per character. <code>sourceMaps: false</code> turns the whole step off.</p>
+
+    <div class="pager">
+      <a href="api.html">← API reference</a>
+      <a href="index.html">Overview →</a>
+    </div>
+  </main>
+</div>
+
+<footer class="footer">
+  KernixJS 0.10.0 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+</footer>
+
+</body>
+</html>
