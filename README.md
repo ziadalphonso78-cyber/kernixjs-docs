@@ -1,13 +1,13 @@
 # KernixJS docs
 
-The public documentation site for [KernixJS](https://www.npmjs.com/package/kernixjs) 0.10.0, served by GitHub Pages.
+The public documentation site for [KernixJS](https://www.npmjs.com/package/kernixjs) 0.10.1, served by GitHub Pages.
 
 Plain static HTML, CSS and one small script. No build step, no dependencies, no framework: Pages serves these files as they are.
 
 ## Files
 
 ```text
-index.html        overview, install, first page, what works in 0.10.0
+index.html        overview, install, first page, what works in 0.10.1
 guide.html        project layout, request lifecycle, routing, actions,
                   layouts and the index.html shell, CSS imports, sessions,
                   CSRF, error pages, static/hybrid/SPA
@@ -34,6 +34,6 @@ python3 -m http.server 8099
 
 ## Keeping it accurate
 
-Every page documents the API of the published package, version 0.10.0. Each signature, default, status code and error rule was checked against that version's source, and the examples were run against it. When the framework changes, update the version chip in each page's header, `index.html#status`, `cli.html#config`, `api.html`, and the footer on every page, then re-read the changed module before editing its page.
+Every page documents the API of the published package, version 0.10.1. Each signature, default, status code and error rule was checked against that version's source, and the examples were run against it. When the framework changes, update the version chip in each page's header, `index.html#status`, `cli.html#config`, `api.html`, and the footer on every page, then re-read the changed module before editing its page.
 
 The framework source stays private; this repository holds the documentation only.
