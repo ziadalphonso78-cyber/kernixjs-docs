@@ -1,3 +1,39 @@
 # KernixJS docs
 
-Public documentation site for KernixJS. Files are uploaded in the next commit.
+The public documentation site for [KernixJS](https://www.npmjs.com/package/kernixjs) 0.10.0, served by GitHub Pages.
+
+Plain static HTML, CSS and one small script. No build step, no dependencies, no framework: Pages serves these files as they are.
+
+## Files
+
+```text
+index.html        overview, install, first page, what works in 0.10.0
+guide.html        project layout, request lifecycle, routing, actions,
+                  layouts and the index.html shell, CSS imports, sessions,
+                  CSRF, error pages, static/hybrid/SPA
+cli.html          the six commands and every kernix.config.js key
+api.html          every export of kernixjs and its subpaths, plus the types
+                  and the error classes
+language.html     .kjs, elements, early errors, refused syntax, .kts, decorators
+kernix-docs.css   the stylesheet
+kernix-docs.js    theme toggle, mobile navigation, copy buttons
+```
+
+The site is at <https://ziadalphonso78-cyber.github.io/kernixjs-docs/>.
+
+## Publishing
+
+Pages is configured for this repository with **Settings → Pages → Deploy from a branch**, branch `main`, folder `/ (root)`. Every push to `main` republishes within about a minute.
+
+To change the docs, edit the HTML here and commit. To preview locally:
+
+```bash
+python3 -m http.server 8099
+# http://localhost:8099/
+```
+
+## Keeping it accurate
+
+Every page documents the API of the published package, version 0.10.0. Each signature, default, status code and error rule was checked against that version's source, and the examples were run against it. When the framework changes, update the version chip in each page's header, `index.html#status`, `cli.html#config`, `api.html`, and the footer on every page, then re-read the changed module before editing its page.
+
+The framework source stays private; this repository holds the documentation only.
