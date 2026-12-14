@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API reference — KernixJS</title>
+<meta name="description" content="Every export of the kernixjs package and its subpaths: runtime, client runtime, server, compiler, route helpers and types.">
+<link rel="stylesheet" href="kernix-docs.css">
+<script src="kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="index.html"><span class="brand-mark"></span>KernixJS<span class="version-chip">0.10.0</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">Install</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="Toggle theme">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">Start</p>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="index.html#install">Install</a></li>
+        <li><a href="index.html#first-page">Your first page</a></li>
+        <li><a href="index.html#status">What works</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Guide</p>
+      <ul>
+        <li><a href="guide.html#project">Project layout</a></li>
+        <li><a href="guide.html#requests">How a request runs</a></li>
+        <li><a href="guide.html#routing">Routing</a></li>
+        <li><a href="guide.html#actions">Actions and forms</a></li>
+        <li><a href="guide.html#layouts">Layouts and the HTML shell</a></li>
+        <li><a href="guide.html#css">CSS imports</a></li>
+        <li><a href="guide.html#sessions">Sessions and CSRF</a></li>
+        <li><a href="guide.html#errors">Error pages</a></li>
+        <li><a href="guide.html#modes">Static, hybrid and SPA</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Reference</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">Configuration</a></li>
+        <li><a class="active" href="api.html">API</a></li>
+        <li><a href="api.html#runtime">Runtime</a></li>
+        <li><a href="api.html#client">Client runtime</a></li>
+        <li><a href="api.html#server">Server</a></li>
+        <li><a href="api.html#build">Build and compiler</a></li>
+        <li><a href="api.html#types">Types</a></li>
+        <li><a href="api.html#errors">Errors</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Language</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="language.html#jsx">Elements</a></li>
+        <li><a href="language.html#boundaries">Refused syntax</a></li>
+        <li><a href="language.html#kts">TypeScript (.kts)</a></li>
+        <li><a href="language.html#decorators">Decorators</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="content">
+    <h1>API reference</h1>
+    <p class="lead">Everything the package exports, by entry point.</p>
+
+    <h2 id="entries">Entry points</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Specifier</th><th>Exports</th></tr></thead>
+        <tbody>
+          <tr><td><code>kernixjs</code></td><td>Runtime helpers, the compiler and its stages, configuration, the build, the server, route helpers, <code>VERSION</code>.</td></tr>
+          <tr><td><code>kernixjs/runtime</code></td><td>What compiled pages import: <code>h</code>, <code>Fragment</code>, <code>raw</code>, the renderer, prop helpers.</td></tr>
+          <tr><td><code>kernixjs/runtime/client</code></td><td>Browser-only: <code>hydrate</code>, <code>mount</code>, <code>startRouter</code>, <code>createStore</code>, <code>createEventBus</code>.</td></tr>
+          <tr><td><code>kernixjs/server</code></td><td>What an action imports: <code>redirect</code>, <code>json</code>, <code>text</code>, <code>html</code>, plus <code>createServer</code> and the session classes.</td></tr>
+          <tr><td><code>kernixjs/language</code></td><td>The language stages on their own: <code>Lexer</code>, <code>Parser</code>, <code>Analyzer</code>, <code>Generator</code>, <code>Compiler</code>, tokens.</td></tr>
+          <tr><td><code>kernixjs/compiler</code></td><td>The <code>Compiler</code> class on its own.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Type declarations ship with the package (<code>types/index.d.ts</code>) and are attached to each entry point, so an editor completes <code>kernixjs/runtime</code> and <code>kernixjs/server</code> imports and <code>kernixjs check</code> reuses the same declarations.</p>
+
+    <h2 id="runtime">Runtime</h2>
+
+    <p>Imported by compiled code as <code>kernixjs/runtime</code>, and available from <code>kernixjs</code> too. Every function here works on the server and in the browser.</p>
+
+    <div class="api-item">
+      <h3 id="h"><code>h(type, props, ...children)</code></h3>
+      <span class="sig">h(type: string | symbol | (props) =&gt; Child, props?: Props | null, ...children: Child[]): Child</span>
+      <p>Creates a virtual node. When <code>type</code> is a function it is called immediately with its props, which is how components compose; anything else becomes an element node. Children are flattened, and a single child is passed as <code>props.children</code> rather than an array.</p>
+      <p>This is what the compiler emits: <code>&lt;h1&gt;Shop&lt;/h1&gt;</code> becomes <code>h("h1", null, "Shop")</code>.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="fragment"><code>Fragment</code></h3>
+      <span class="sig">const Fragment: symbol</span>
+      <p>The marker a fragment compiles to. <code>&lt;&gt;a&lt;b /&gt;&lt;/&gt;</code> renders its children inline with no wrapper element.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="raw"><code>raw(html)</code></h3>
+      <span class="sig">raw(html: string): { __raw: string }</span>
+      <p>Marks a string as trusted HTML so the renderers insert it unchanged instead of escaping it. Everything else is escaped.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="isvnode"><code>isVNode(value)</code></h3>
+      <span class="sig">isVNode(value: unknown): value is VNode</span>
+      <p>True for an object whose <code>type</code> is a string or <code>Fragment</code>.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="rendertostring"><code>renderToString(node)</code></h3>
+      <span class="sig">renderToString(node: Child): string</span>
+      <p>Turns a tree into an HTML string. The rules:</p>
+      <ul>
+        <li>Strings, numbers and BigInts are escaped; <code>raw()</code> output is inserted verbatim.</li>
+        <li><code>null</code>, <code>undefined</code>, <code>false</code> and <code>true</code> render nothing, so <code>{condition &amp;&amp; &lt;p /&gt;}</code> works.</li>
+        <li>Arrays render in order, and fragments render their children inline.</li>
+        <li>Void elements (<code>img</code>, <code>br</code>, <code>input</code>, <code>link</code>, <code>meta</code> and the rest) have no closing tag.</li>
+        <li><code>on*</code> props are dropped on the server.</li>
+        <li><code>style={{ backgroundColor: 'red' }}</code> becomes <code>style="background-color: red"</code>.</li>
+        <li><code>className</code> and <code>class</code> both write <code>class</code>; <code>htmlFor</code> and <code>for</code> both write <code>for</code>. If a spread produces both spellings, the later one wins and only one attribute is written.</li>
+        <li><code>null</code>, <code>undefined</code> and <code>false</code> props are omitted; a <code>true</code> prop is written as a bare attribute.</li>
+        <li><code>children</code> and <code>key</code> are not attributes.</li>
+      </ul>
+    </div>
+
+    <div class="api-item">
+      <h3 id="escapehtml"><code>escapeHtml(value)</code></h3>
+      <span class="sig">escapeHtml(value: unknown): string</span>
+      <p>Escapes <code>&amp; &lt; &gt; " '</code>. The renderer uses it for text and attribute values.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="renderattributes"><code>renderAttributes(props)</code></h3>
+      <span class="sig">renderAttributes(props?: Props): string</span>
+      <p>The attribute string for a props object, following the rules above. Useful when building HTML by hand.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="mount"><code>mount(node, container)</code></h3>
+      <span class="sig">mount(node: Child, container: Element): Element</span>
+      <p>Renders a tree into a DOM container and attaches <code>on*</code> props as event listeners. It replaces the container's children on every call: there is no reconciliation, which is why client mounting is the smallest part of the runtime.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="prophelpers"><code>attributeName(name)</code>, <code>attributeEntries(props)</code></h3>
+      <span class="sig">attributeName(name: string): string
+attributeEntries(props?: Props): [string, unknown][]</span>
+      <p>One place resolves prop names for all three renderers (server string, <code>mount</code>, hydration), so they always write the same attribute. <code>attributeEntries</code> collapses <code>class</code>/<code>className</code> and <code>for</code>/<code>htmlFor</code> to one entry and skips <code>children</code> and <code>key</code>.</p>
+    </div>
+
+    <h2 id="client">Client runtime</h2>
+
+    <p><code>kernixjs/runtime/client</code> is the browser entry point. It re-exports <code>h</code>, <code>Fragment</code>, <code>raw</code>, <code>isVNode</code> and <code>mount</code>, and adds the pieces a browser alone can use.</p>
+
+    <div class="api-item">
+      <h3 id="hydrate"><code>hydrate(tree, container, options)</code></h3>
+      <span class="sig">hydrate(tree: Child, container: Element, options?: { childrenOnly?: boolean; expose?: unknown }): { adopted: number; created: number; listeners: number }</span>
+      <p>Adopts the server's DOM instead of rebuilding it: it walks the virtual tree and the DOM side by side, keeps every matching element, and attaches what the server cannot express, which is event listeners and live property values. Three rules make it safe on a real document: the walk is ordered so no node is adopted twice; nodes the tree does not describe are left alone, which is how the server's own <code>&lt;script&gt;</code> tags survive; and whitespace-only text is ignored when matching.</p>
+      <p>Where a node does not match, hydration creates a fresh node in its place, so a mismatch costs one subtree and never the page. It writes <code>data-kernix-hydrated</code>, <code>data-kernix-adopted</code> and <code>data-kernix-created</code> onto the root, and returns the counts.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="startrouter"><code>startRouter(options)</code></h3>
+      <span class="sig">startRouter(options?: { window?; fetch?; parseHtml?; importModule? }): { navigate(url, options?): Promise&lt;boolean&gt;; stop(): void }</span>
+      <p>Starts the client router and returns it. Calling it twice returns the same instance, because every navigation imports a fresh entry module and each entry calls it. <code>navigate(url, { push })</code> fetches the page, swaps the body and title, refreshes the framework's stylesheet links, pushes history and imports the new page's entry; <code>stop()</code> removes the listeners.</p>
+      <p>Everything it touches is injectable, which is what makes it testable without a browser. Without a <code>window</code> or <code>fetch</code> it returns a no-op router.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="shouldhandleclick"><code>shouldHandleClick(anchor, event, origin)</code></h3>
+      <span class="sig">shouldHandleClick(anchor: Element, event: MouseEvent, origin: string): boolean</span>
+      <p>Whether a click is the router's to handle. False for a modified click, a middle click, a <code>target</code> other than <code>_self</code>, a <code>download</code> attribute, another origin, or an <code>href</code> starting with <code>#</code>, <code>mailto:</code>, <code>tel:</code> or <code>javascript:</code>.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="createstore"><code>createStore(initialState)</code></h3>
+      <span class="sig">createStore&lt;S&gt;(initialState?: S): ClientStore&lt;S&gt;</span>
+      <p>A value plus a list of listeners. Client-only: during server rendering a page gets <code>store: null</code>.</p>
+      <dl class="props">
+        <dt>get(key?)</dt><dd>The whole state, or one key.</dd>
+        <dt>set(key, value) / set(patch)</dt><dd>Writes one key or merges an object, notifies listeners, and returns the new state. Writing an identical value notifies nobody.</dd>
+        <dt>update(key, updater)</dt><dd><code>set(key, updater(current))</code>.</dd>
+        <dt>subscribe(listener)</dt><dd>Called with <code>(state, previous)</code> after each change. Returns an unsubscribe function. A listener that throws does not stop the others.</dd>
+        <dt>size</dt><dd>How many listeners are attached.</dd>
+      </dl>
+    </div>
+
+    <div class="api-item">
+      <h3 id="createeventbus"><code>createEventBus()</code></h3>
+      <span class="sig">createEventBus(): EventBus</span>
+      <p>A map of event names to listeners, also client-only.</p>
+      <dl class="props">
+        <dt>on(event, handler)</dt><dd>Returns an unsubscribe function.</dd>
+        <dt>once(event, handler)</dt><dd>Same, and removes itself after the first call.</dd>
+        <dt>off(event, handler)</dt><dd>True when a handler was removed.</dd>
+        <dt>emit(event, payload?)</dt><dd>How many handlers ran.</dd>
+        <dt>count(event)</dt><dd>How many handlers are attached.</dd>
+      </dl>
+    </div>
+
+    <h2 id="server">Server</h2>
+
+    <p>Imported by actions as <code>kernixjs/server</code>.</p>
+
+    <div class="api-item">
+      <h3 id="responses">Response helpers</h3>
+      <span class="sig">redirect(to: string, status = 303): KernelResponse
+json(data: unknown, status = 200): KernelResponse
+text(body: string, status = 200): KernelResponse
+html(body: string, status = 200): KernelResponse
+isResponse(value: unknown): value is KernelResponse</span>
+      <p>What an action returns. A <code>KernelResponse</code> carries <code>status</code>, <code>body</code> and <code>headers</code>. <code>redirect</code> defaults to <code>303 See Other</code>, the right status for a form that changed state.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="createserver"><code>createServer({ projectDir, dev })</code></h3>
+      <span class="sig">createServer(options: { projectDir: string; dev?: boolean }): Promise&lt;{ server, manifest, registry, config, sessions }&gt;</span>
+      <p>Builds an HTTP server over an existing build. It reads <code>.kernix/routes.json</code>, serves pages and actions, and in <code>dev</code> re-reads the manifest and reloads modules on every request. Use it when you want to mount KernixJS inside your own process; otherwise <code>kernixjs dev</code> and <code>kernixjs preview</code> already do this.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="sessionstore"><code>SessionStore</code></h3>
+      <span class="sig">new SessionStore({ secret?, ttlMs?, dir? })</span>
+      <p>The session store behind <code>kernix.sid</code>: HMAC-signed ids, one JSON file per session when <code>dir</code> is set, in memory when it is not. Methods: <code>sign(id)</code>, <code>verifyCookieValue(value)</code>, <code>load(value)</code>, <code>create()</code>, <code>save(session)</code>, <code>forget(id)</code>, <code>prune()</code>, <code>cookieHeader(session)</code>.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="creatememorysession"><code>createMemorySession(initial)</code></h3>
+      <span class="sig">createMemorySession(initial?: Record&lt;string, unknown&gt;): Session</span>
+      <p>A session-shaped object for build-time rendering, which has no request. Static generation uses it.</p>
+    </div>
+
+    <h2 id="build">Build and compiler</h2>
+
+    <div class="api-item">
+      <h3 id="buildproject"><code>buildProject(projectDir, options)</code></h3>
+      <span class="sig">buildProject(projectDir: string, options?: { log?: (line: string) =&gt; void; dev?: boolean }): Promise&lt;{ config, manifest, pages, actions, layout, staticPages, client, outDir, serverDir, publicDir }&gt;</span>
+      <p>What <code>kernixjs build</code> runs. Compiles every <code>.kjs</code> and <code>.kts</code> file, copies <code>.js</code> and <code>.json</code> files, records the stylesheet graph, copies <code>public/</code> and <code>src/styles/</code>, renders static pages when the configuration asks for them, emits the client bundle for <code>spa</code> and <code>hybrid</code>, and writes <code>.kernix/routes.json</code>.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="compiler"><code>Compiler</code></h3>
+      <span class="sig">new Compiler({ runtimeSpecifier?, file? })
+
+compile(source, { file?, kind?: 'page' | 'module' }): { code, anchors, ast, file, erasedRanges }
+parse(source, { file?, originalSource? }): ast
+analyze(ast, { file?, kind? }): { ok: boolean }
+generate(ast, { file? }): string
+generateWithAnchors(ast, { file? }): { code, anchors }
+strip(source, { file? }): { code, erasedRanges }</span>
+      <p>The whole pipeline behind one object, so a tool can drive a stage on its own. <code>kind: 'page'</code> adds the rule that a page must have a default export.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="stages">Language stages</h3>
+      <span class="sig">import { Lexer, Parser, Analyzer, Generator, Compiler, Token, TokenType, KEYWORDS } from 'kernixjs'</span>
+      <p><code>new Lexer(source, { file }).tokenize()</code> is pull-based: <code>nextToken()</code> returns one token and keeps its position, and <code>resetTo(offset)</code> moves it, which is how the parser reads an element from the raw source and hands control back. <code>new Parser(source, { file }).parseProgram()</code> returns an AST whose nodes carry <code>loc.start</code> and <code>loc.end</code>.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="routes"><code>filePathToRoute</code>, <code>routeParams</code>, <code>matchRoute</code>, <code>Registry</code></h3>
+      <span class="sig">filePathToRoute('product/[id].kjs')            // '/product/:id'
+routeParams('/blog/:year/:slug')                 // ['year', 'slug']
+matchRoute('/product/:id', '/product/clay-cup')  // { id: 'clay-cup' }</span>
+      <p><code>Registry</code> holds the compiled pages, actions and layout, and is built from a manifest with <code>Registry.fromManifest(manifest)</code>.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="configfns"><code>resolveConfig</code>, <code>loadConfig</code>, <code>DEFAULT_CONFIG</code></h3>
+      <span class="sig">resolveConfig(config?: KernelConfig): KernelConfig
+loadConfig(projectDir: string): Promise&lt;KernelConfig&gt;
+DEFAULT_CONFIG: Readonly&lt;KernelConfig&gt;</span>
+      <p>Validate and fill in the configuration, or read <code>kernix.config.js</code> from a directory. See <a href="cli.html#config">Configuration</a>.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="version"><code>VERSION</code></h3>
+      <span class="sig">const VERSION = '0.10.0'</span>
+    </div>
+
+    <h2 id="types">Types</h2>
+
+    <p>Declared in <code>types/index.d.ts</code> and attached to each entry point.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Type</th><th>Shape</th></tr></thead>
+        <tbody>
+          <tr><td><code>Child</code></td><td><code>VNode | string | number | boolean | null | undefined</code></td></tr>
+          <tr><td><code>VNode</code></td><td><code>{ type, props, children }</code></td></tr>
+          <tr><td><code>Session</code></td><td><code>{ id, get(key, fallback?), set(key, value), delete(key) }</code></td></tr>
+          <tr><td><code>LoadContext</code></td><td><code>{ params, query, session, csrf, error, store, bus, request }</code></td></tr>
+          <tr><td><code>PageProps</code></td><td><code>{ data, params, query, session, csrf, error, store, bus, url }</code></td></tr>
+          <tr><td><code>LayoutProps</code></td><td>Page props without <code>data</code>, plus <code>children</code>, <code>data</code> and an optional <code>title</code></td></tr>
+          <tr><td><code>ActionContext</code></td><td><code>{ form, params, query, session, csrf, store, bus, request, url }</code></td></tr>
+          <tr><td><code>ErrorContext</code></td><td><code>{ status, message?, stack? }</code></td></tr>
+          <tr><td><code>KernelConfig</code></td><td>Every key in <a href="cli.html#config">Configuration</a></td></tr>
+          <tr><td><code>PageModule</code> / <code>ActionModule</code></td><td><code>{ load?, default }</code> and <code>{ default }</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>In hybrid and SPA mode the client entry builds a local mirror of the session from the page payload: reading works, and a write stays in the page until a form POST reaches the server. <code>store</code> and <code>bus</code> are <code>null</code> during server rendering, and the types say so, which is why a component that reads them has to guard.</p>
+
+    <h2 id="errors">Errors</h2>
+
+    <p>Every diagnostic is a <code>KernixError</code> carrying <code>category</code>, <code>file</code>, <code>line</code>, <code>column</code> and <code>excerpt</code>, with <code>format()</code> for printing and <code>toJSON()</code> for tooling.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Class</th><th>Category</th><th>Raised when</th></tr></thead>
+        <tbody>
+          <tr><td><code>ParserError</code></td><td><code>SyntaxError</code></td><td>The source does not parse, including a refused construct.</td></tr>
+          <tr><td><code>SemanticError</code></td><td><code>SemanticError</code></td><td>A capitalised element is not imported or declared, a name is declared twice, or a page has no default export.</td></tr>
+          <tr><td><code>CompileError</code></td><td><code>CompileError</code></td><td>A construct parses but cannot be generated.</td></tr>
+          <tr><td><code>ConfigError</code></td><td><code>ConfigurationError</code></td><td><code>kernix.config.js</code> asks for something the framework cannot do.</td></tr>
+          <tr><td><code>TypeScriptError</code></td><td><code>TypeScriptError</code></td><td><code>.kts</code> uses TypeScript that would emit code, or a form the stripper refuses.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Lexical problems report the category <code>LexicalError</code>. <code>format()</code> prints the whole diagnostic:</p>
+
+    <div class="code">
+      <div class="code-label"><span>output</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>SyntaxError: Mismatched closing tag: expected &lt;/span&gt; but found &lt;/div&gt;
+  at pages/bad.kjs:2:9
+  &lt;span&gt;hi&lt;/div&gt;</code></pre>
+    </div>
+
+    <div class="pager">
+      <a href="cli.html">← CLI and configuration</a>
+      <a href="language.html">Language →</a>
+    </div>
+  </main>
+</div>
+
+<footer class="footer">
+  KernixJS 0.10.0 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+</footer>
+
+</body>
+</html>
