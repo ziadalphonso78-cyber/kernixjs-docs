@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اللغة — KernixJS</title>
+<meta name="description" content="لغة KernixJS: AML للعلامات، ومجموعة موثّقة من JavaScript، ولهجة TypeScript في .kts تُمحى وقت الترجمة، وديكوريتورز قياسية.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../kernix-docs.css">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<script src="../kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
+  <a class="brand" href="index.html"><span class="brand-mark"></span>KernixJS<span class="version-chip">0.11.2</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">التثبيت</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="../language.html" hreflang="en" lang="en" title="English" aria-label="Switch to English">EN</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="تبديل المظهر">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">البداية</p>
+      <ul>
+        <li><a href="index.html">نظرة عامة</a></li>
+        <li><a href="index.html#install">التثبيت</a></li>
+        <li><a href="index.html#first-page">أول صفحة لك</a></li>
+        <li><a href="index.html#status">ما يعمل</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">الدليل</p>
+      <ul>
+        <li><a href="guide.html#project">هيكل المشروع</a></li>
+        <li><a href="guide.html#requests">كيف يُنفَّذ الطلب</a></li>
+        <li><a href="guide.html#routing">التوجيه</a></li>
+        <li><a href="guide.html#actions">actions والنماذج</a></li>
+        <li><a href="guide.html#layouts">layouts وقشرة HTML</a></li>
+        <li><a href="guide.html#css">استيراد CSS</a></li>
+        <li><a href="guide.html#sessions">الجلسات وCSRF</a></li>
+        <li><a href="guide.html#errors">صفحات الأخطاء</a></li>
+        <li><a href="guide.html#modes">static وhybrid وSPA</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">المرجع</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">الإعدادات</a></li>
+        <li><a href="api.html">API</a></li>
+        <li><a href="api.html#runtime">runtime</a></li>
+        <li><a href="api.html#client">client runtime</a></li>
+        <li><a href="api.html#server">server</a></li>
+        <li><a href="api.html#types">الأنواع</a></li>
+        <li><a href="api.html#errors">الأخطاء</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">اللغة</p>
+      <ul>
+        <li><a class="active" href="language.html">.kjs</a></li>
+        <li><a href="language.html#aml">AML</a></li>
+        <li><a href="language.html#errors">أخطاء مبكرة</a></li>
+        <li><a href="language.html#boundaries">الصياغة المرفوضة</a></li>
+        <li><a href="language.html#kts">TypeScript (.kts)</a></li>
+        <li><a href="language.html#decorators">الديكوريتورز</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="content">
+    <h1>اللغة</h1>
+    <p class="lead">ملفات <code>.js</code> و<code>.kjs</code> هي JavaScript حديثة. وتُكتب العلامات بـ <a href="#aml">AML</a>، وهو builder من الـ runtime، فصفحة <code>.js</code> عادية لا تحتاج مترجمًا على الإطلاق. والمترجم يقبل مجموعة موثّقة ويرفض كل ما عداها بخطأ يحدد موقعه. لا شيء يُقبل بصمت.</p>
+
+    <h2 id="modules">الوحدات</h2>
+
+    <div class="code">
+      <div class="code-label"><span>src/pages/shop.kjs</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>import Card from './Card.kjs';
+import { products } from '../data/products.js';
+import * as helpers from './helpers.js';
+import './shop.css';
+
+export const title = 'Shop';
+export function load() { return { products, title }; }
+export default function Page({ data }) { return &lt;main&gt;{data.title}&lt;/main&gt;; }
+export { title as pageTitle };</code></pre>
+    </div>
+
+    <ul>
+      <li><code>import './x.css'</code> استيراد لملف أنماط وقت البناء، وليس ارتباطًا في JavaScript. راجع <a href="guide.html#css">استيراد CSS</a>.</li>
+      <li>استيرادات ملفات <code>.kjs</code> و<code>.kts</code> تُعاد كتابتها إلى <code>.js</code> في المخرجات، فيعمل المُحدِّد نفسه قبل الترجمة وبعدها.</li>
+      <li>المُحدِّدات النصية لـ <code>.kjs</code>/<code>.kts</code> داخل <code>import()</code> تُعاد كتابتها أيضًا؛ أما المسار المحسوب فيجب أن يُحلّ وقت التشغيل.</li>
+    </ul>
+
+    <h2 id="statements">التعليمات والتعبيرات</h2>
+
+    <p>المقبول اليوم:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المجال</th><th>ما يعمل</th></tr></thead>
+        <tbody>
+          <tr><td>التعريفات</td><td><code>const</code> و<code>let</code> و<code>var</code>، مع تفكيك الكائنات والمصفوفات في التعريفات والمعاملات وأهداف <code>for ... of</code>.</td></tr>
+          <tr><td>الدوال</td><td>التعريفات والتعبيرات والأسهم (معامل واحد أو بين أقواس، وجسم كتلة أو تعبير)، والقيم الافتراضية للمعاملات، والتفكيك الافتراضي، و<code>async</code>/<code>await</code>، والمولّدات (generators) مع <code>yield</code> و<code>yield*</code>.</td></tr>
+          <tr><td>التحكم في التدفق</td><td><code>if</code>/<code>else</code>، <code>for</code>، <code>for ... of</code>، <code>for ... in</code>، <code>for await</code>، <code>while</code>، <code>do</code>/<code>while</code>، <code>switch</code> مع الانتقال للسطر التالي، <code>try</code>/<code>catch</code>/<code>finally</code> (بما في ذلك <code>catch {</code>)، <code>break</code>، <code>continue</code>، والتسميات (labels).</td></tr>
+          <tr><td>الكلاسات</td><td>التعريفات والتعبيرات، <code>extends</code>، <code>super</code>، والمُنشئ، والطرق، و<code>get</code>/<code>set</code>، والأعضاء <code>static</code>، والحقول، والأسماء <code>#private</code>، وstatic blocks، والمفاتيح المحسوبة.</td></tr>
+          <tr><td>التعبيرات</td><td>الأرقام (عشرية وسداسية عشرية وثنائية وثمانية وبفواصل)، وBigInt، والنصوص، وtemplate literals بتعويضات متداخلة، والوسوم على templates، وregex literals، والمصفوفات، والكائنات (اختصار، وطرق، وaccessors، وspread، ومفاتيح محسوبة)، والوصول للأعضاء بـ <code>?.</code>، والنداءات، و<code>new</code>، و<code>new.target</code>، والمعاملات الأحادية والثنائية بأسبقية JavaScript، والمعامل الشرطي، ومعاملات الإسناد، والـ spread، والتسلسل بالفاصلة، و<code>import()</code>، و<code>import.meta</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>كل ما في تلك القائمة يُترجم إلى JavaScript أصلية. والكود الناتج مقروء: إزاحة بمسافتين، وتعليمة واحدة في كل سطر، والأسماء الأصلية كما هي.</p>
+
+    <h2 id="aml">AML</h2>
+
+    <p>العلامات تُبنى بـ <strong>AML</strong>، وهو builder يُستورد من الـ runtime. لا توجد صياغة خاصة للعلامات ولا شيء يُترجم: الصفحة JavaScript عادية، وصفحة <code>.js</code> العادية تُقدَّم كما هي.</p>
+
+    <div class="code">
+      <div class="code-label"><span>src/pages/index.js</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>import { defineAML } from 'kernixjs/runtime';
+import Row from '../components/Row.js';
+
+export default defineAML((aml, { data }) =&gt; {
+  aml.section({ className: 'card', data: { id: data.product.id } }, () =&gt; {
+    aml.h1({}, data.product.name);
+    for (const item of data.items) aml.component(Row, { item });
+  });
+});</code></pre>
+    </div>
+
+    <p>كل نداء يُضيف إلى العنصر الذي أنت داخله، فالتداخل هو الـ callback والقائمة هي حلقة. والـ builder يُعيد الشجرة نفسها التي ينتجها <code>h()</code>، ولهذا تُصيّر الصفحة نفسها إلى HTML على الخادم ثم يُهدرن المتصفح ذلك HTML.</p>
+
+    <ul>
+      <li><code>aml.&lt;tag&gt;(attrs, children)</code> يعمل لأي وسم عبر Proxy: <code>aml.div</code>، <code>aml.input</code>، <code>aml.myElement</code>. و<code>children</code> إما callback أو نص أو رقم.</li>
+      <li>الخصائص كائن: <code>className</code>، <code>htmlFor</code>، وكائنات <code>style</code>، والخصائص المنطقية (boolean attributes)، وخصائص بنمط <code>onClick</code>. و<code>aml.classList</code> و<code>aml.data</code> و<code>aml.aria</code> و<code>aml.style</code> و<code>aml.on</code> اختصارات للأشياء نفسها.</li>
+      <li>اكتب <code>className</code>. ومفتاح <code>class</code> داخل كائن الخصائص خطأ يحدد الملف والسطر والعمود، وصفحة <code>.js</code> العادية تحصل على الرسالة نفسها من الـ builder وقت التشغيل. أما تعريفات كلاس JavaScript فلا تتأثر.</li>
+      <li><code>aml.text(value)</code> يضيف ابنًا نصيًا مُهرَّبًا، و<code>aml.write(html)</code> يُدرج HTML موثوقًا، و<code>aml.embed(tree)</code> يلحم شجرة موجودة (صفحة داخل layout)، و<code>aml.fragment(cb)</code> يجمع الأبناء بدون عنصر غلاف.</li>
+      <li>المكوّن دالة تستقبل الـ builder وتُضيف إليه: <code>function Card(aml, props) { ... }</code>، وتُنادى بـ <code>aml.component(Card, props)</code>.</li>
+      <li>قشرة المستند الاختيارية <code>index.html</code> هي HTML عادي، فتستخدم <code>class</code>.</li>
+    </ul>
+
+    <p>أُزيل JSX في <strong>0.11.2</strong>. وأي صفحة لا تزال مكتوبة بـ JSX تفشل وقت البناء بخطأ يحدد موقعه، يشير إلى العنصر المخالف ويذكر AML بدل تصيير شجرة قديمة. والـ backend‑ان وجدول الـ API وجدول الترحيل من JSX إلى AML في مستودع الإطار في <code>docs/rendering/aml.md</code>.</p>
+
+    <h2 id="errors">أخطاء مبكرة</h2>
+
+    <p>كل قاعدة أدناه تُفرض أثناء الترجمة، قبل كتابة أي مخرجات، وتبلّغ بالملف والسطر والعمود.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المجال</th><th>القاعدة</th></tr></thead>
+        <tbody>
+          <tr><td>الوحدات</td><td><code>import</code> و<code>export</code> في المستوى الأعلى من الوحدة فقط. و<code>import.meta</code> يرفض <code>meta</code> مكتوبة بحرف مهرَّب. والتصدير الافتراضي لتعبير بفاصلة يحتاج أقواسًا.</td></tr>
+          <tr><td>إعادة التعريف</td><td>لا يمكن لارتباط <code>let</code> أو <code>const</code> أو <code>class</code> أو <code>function</code> على مستوى الكتلة أو <code>import</code> أن يتعارض مع تعريف آخر في النطاق نفسه، بما في ذلك <code>var</code> يرتفع عبره. وجسم <code>switch</code> نطاق واحد. أما تعريفان <code>var</code> لنفس الاسم، أو دالتان في المستوى الأعلى، فيبقيان مسموحين.</td></tr>
+          <tr><td>الكلاسات</td><td>مُنشئ واحد لكل كلاس. و<code>static prototype</code>، وحقل باسم <code>constructor</code>، ومُنشئ يكون accessor أو مولّدًا أو async، واسم خاص مكرر، كلها أخطاء. و<code>super</code> في نداء مُنشئ مشتق، أو جسم طريقة، أو تهيئة حقل كوصول لخاصية، فقط. و<code>arguments</code> و<code>await</code> مرفوضان في تهيئة حقل وفي static block.</td></tr>
+          <tr><td>التفكيك</td><td>اسم ارتباط لا يمكن أن يكون كلمة محجوزة أو <code>eval</code>/<code>arguments</code>، والكلمة المحجوزة لا تُكتب بحرف Unicode مهرَّب. وعنصر rest يجب أن يكون الأخير ولا يكون له قيمة افتراضية. وأنماط الكائنات تقبل المفاتيح المحسوبة والنصية والرقمية.</td></tr>
+          <tr><td>الوضع الصارم</td><td>دالة بقائمة معاملات غير بسيطة لا يمكن أن تحمل توجيه <code>"use strict"</code>. و<code>delete</code> لا يأخذ عضوًا خاصًا.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="boundaries">الصياغة المرفوضة</h2>
+
+    <p>KernixJS مجموعة موثّقة من JavaScript، وليس مترجمًا عامًا لـ JavaScript.</p>
+
+    <ul>
+      <li><code>with</code> ممنوعة، كما هي في وحدات ES الصارمة.</li>
+      <li>كائنات خصائص AML تقبل <code>className</code> فقط؛ و<code>class</code> خطأ يحدد موقعه.</li>
+      <li><code>.kjs</code> لا يقبل تعريفات الأنواع ولا <code>enum</code> ولا <code>namespace</code>؛ فهذه مكانها <code>.kts</code>.</li>
+      <li>ديكوريتورز TypeScript القديمة (<code>experimentalDecorators</code>)، وديكوريتورز المعاملات، و<code>emitDecoratorMetadata</code> لهجة مختلفة غير مُنفَّذة.</li>
+      <li>من الفجوات المقيسة: تعريفات <code>using</code>، وimport attributes، وبعض حالات التفكيك الطرفية.</li>
+    </ul>
+
+    <p>أي تركيب مرفوض خطأ بموقع محدد، وليس تخمينًا صامتًا.</p>
+
+    <h2 id="kts">TypeScript في <code>.kts</code></h2>
+
+    <p>ملفات <code>.kts</code> هي ملفات <code>.kjs</code> مع TypeScript يختفي وقت الترجمة، مع <code>enum</code> و<code>namespace</code> في ملف واحد. تشترك في خط الأنابيب نفسه مع مرحلة إضافية في المقدمة، وتُنتج JavaScript نفسها، فيختلط الامتدادان بحرية في مشروع واحد.</p>
+
+    <div class="code">
+      <div class="code-label"><span>pipeline</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>.kts source
+  -&gt; TypeStripper   erases types, preserving every offset
+  -&gt; Lexer -&gt; Parser -&gt; Analyzer -&gt; Generator
+  -&gt; JavaScript</code></pre>
+    </div>
+
+    <p>القاعدة: بصرف النظر عن enums وnamespaces، صياغة TypeScript الخاصة يجب أن تُمحى. ولأن الحروف تُستبدل بمسافات ولا تُحذف، تبقى المواضع والأسطر والأعمدة مطابقة للأصل، فخطأ نحوي في السطر 12 من ملف <code>.kts</code> يُبلَّغ عنه في السطر 12 مع سطر الكود الأصلي.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>مقبول</th><th>يُمحى كـ</th></tr></thead>
+        <tbody>
+          <tr><td>تعريفات أنواع المعاملات والقيم المُعادة والمتغيرات</td><td>تُحذف</td></tr>
+          <tr><td>المعاملات والخصائص الاختيارية (<code>a?: T</code>)</td><td>تُحذف <code>?</code> مع تعريف النوع</td></tr>
+          <tr><td><code>interface</code>، و<code>type</code> aliases، و<code>import type</code>، و<code>export type</code></td><td>تُحذف بالكامل</td></tr>
+          <tr><td><code>x as T</code>، <code>x satisfies T</code></td><td>تُحذف مع النوع</td></tr>
+          <tr><td>قوائم معاملات النوع على تعريفات الدوال</td><td>تُحذف</td></tr>
+          <tr><td>تأكيد عدم الـ null (<code>x!.y</code>)</td><td>تُحذف <code>!</code></td></tr>
+          <tr><td>أنواع الحقول والأعضاء في الكلاس</td><td>تُحذف مع تعريف النوع</td></tr>
+          <tr><td><code>readonly</code>، <code>public</code>، <code>private</code>، <code>protected</code></td><td>تُحذف؛ لا تحمل كودًا وقت التشغيل</td></tr>
+          <tr><td><code>enum</code> / <code>const enum</code></td><td>تُستبدل بكائن JavaScript العادي الذي يُخرجه TypeScript</td></tr>
+          <tr><td><code>namespace</code> / <code>module</code>، في ملف واحد</td><td>يُستبدل بالكائن العادي الذي يُخرجه TypeScript</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>مرفوض</th><th>السبب</th></tr></thead>
+        <tbody>
+          <tr><td><code>declare ...</code>، <code>declare namespace</code>، <code>declare global</code>، <code>declare module 'x'</code></td><td>بيئية (ambient): تصف كودًا موجودًا في مكان آخر ولا تُخرج شيئًا.</td></tr>
+          <tr><td><code>abstract</code>، <code>implements</code></td><td>تغيّر دلالات الكلاس، وهذا يحتاج كودًا مُخرَجًا.</td></tr>
+          <tr><td>الديكوريتورز القديمة و<code>emitDecoratorMetadata</code></td><td>لهجة مختلفة؛ استخدم ديكوريتورز الكلاسات القياسية.</td></tr>
+          <tr><td>دوال السهم العامة (<code>&lt;T&gt;(x) =&gt; x</code>)</td><td>ليست في المجموعة المقبولة؛ اكتب نوع المعامل بدلًا منها (<code>(x: T) =&gt; x</code>).</td></tr>
+          <tr><td>معاملات النوع عند النداء (<code>f&lt;T&gt;(x)</code>)</td><td>لا يمكن تمييز <code>&lt;</code> عن المقارنة.</td></tr>
+          <tr><td>تأكيد نوع داخل خاصية عنصر</td><td>قارئ الخصائص يرفضه؛ أسند القيمة إلى متغير أولًا.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>الـ enums</h3>
+
+    <div class="code">
+      <div class="code-label"><span>المصدر والمخرجات</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>// source
+enum Status { Ok = 200, Created, Accepted = 202, Done }
+
+// output
+var Status;
+(function (Status) {
+  Status[Status["Ok"] = 200] = "Ok";
+  Status[Status["Created"] = 201] = "Created";
+  Status[Status["Accepted"] = 202] = "Accepted";
+  Status[Status["Done"] = 203] = "Done";
+})(Status || (Status = {  }));</code></pre>
+    </div>
+
+    <ul>
+      <li>الأعضاء الرقمية تحصل على خريطة عكسية، فـ <code>Status[200]</code> تساوي <code>"Ok"</code>.</li>
+      <li>العضو بلا قيمة ابتدائية يكمل من الثابت الرقمي السابق، بدءًا من <code>0</code>.</li>
+      <li>العضو النصي يضبط المفتاح فقط: <code>enum Kind { A = "alpha" }</code> يعطي <code>Kind.A === "alpha"</code> وبلا <code>Kind["alpha"]</code>.</li>
+      <li>القيمة الابتدائية المحسوبة مسموحة؛ والحساب الثابت والمعاملات البتية والأقواس والأعضاء الثابتة السابقة تُطوى وقت الترجمة. أما عضو بلا قيمة ابتدائية بعد عضو غير ثابت أو نصي فهو خطأ، لأنه لا توجد قيمة يُعدّ منها.</li>
+      <li><code>const enum</code> يُخرج مثل <code>enum</code> تمامًا. لا شيء يُضمَّن (inlined)، فهو موجود دائمًا ككائن وقت التشغيل.</li>
+    </ul>
+
+    <h3>الـ namespaces</h3>
+
+    <p><code>namespace Name { ... }</code> (و<code>module Name { ... }</code>) يُترجم إلى الكائن العادي الذي يُخرجه TypeScript لـ namespace في وحدة. وتُنسخ الأعضاء <code>export</code>ed فقط إلى الكائن. وكتلتان بالاسم نفسه في ملف واحد تندمجان. وnamespace يتشارك اسمه مع كلاس أو دالة أو enum خطأ. والـ namespace محلي للوحدة: الدمج بين الملفات يحتاج globals، والصيغ البيئية مرفوضة بدل أن تُدعم نصف دعم. و<code>import</code> داخل namespace، و<code>export default</code>، و<code>export *</code>، و<code>export =</code> مرفوضة بأخطاء تحدد موقعها.</p>
+
+    <h3>المحرر وفحص الأنواع</h3>
+
+    <p><code>.kts</code> ليس امتدادًا لـ TypeScript، فلن يقرأه <code>tsc</code>. شيئان يجعلانه قابلًا للاستخدام:</p>
+
+    <ul>
+      <li>الحزمة تأتي مع <code>types/index.d.ts</code>، فتحصل استيرادات <code>kernixjs/runtime</code> و<code>kernixjs/server</code> على الإكمال والشرح عند التحويم.</li>
+      <li>اربط الامتداد بـ TypeScript في محررك: <code>{"files.associations": {"*.kts": "typescript"}}</code>.</li>
+    </ul>
+
+    <p>وللفحص، ثبّت TypeScript في المشروع وشغّل فاحص الإطار:</p>
+
+    <div class="code">
+      <div class="code-label"><span>shell</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>npm install --save-dev typescript
+npx kernixjs check</code></pre>
+    </div>
+
+    <p>الأمر <code>check</code> ينسخ <code>src</code> إلى <code>.kernix/check/src</code> (فيصبح <code>.kts</code> ملف <code>.ts</code>، و<code>.kjs</code> ملف <code>.js</code>، مع إعادة كتابة المُحدِّدات)، ويكتب <code>tsconfig.json</code>، ويشغّل <code>tsc</code> الخاص بالمشروع. ولا يضبط خيار <code>jsx</code> ولا يعرّف أي JSX namespace، لأن العلامات بـ AML. والتشخيصات تعود على المسارات وأرقام الأسطر الأصلية. والإطار لا يحتفظ بأي اعتمادية على TypeScript: سياسة اللغة تبقى أولًا، فأي TypeScript لا يمكن محوه يفشل قبل أن يُنادى <code>tsc</code> أصلًا.</p>
+
+    <h2 id="decorators">الديكوريتورز</h2>
+
+    <p>ينفّذ KernixJS لهجة ديكوريتورز TC39 Stage 3، وهي نفسها التي تستخدمها إصدارات TypeScript الحديثة بدون <code>experimentalDecorators</code>. وهو مجموعة مدعومة من المقترح، وليس ادّعاء مطابقة كاملة، والمترجم يُخرج JavaScript بدون إضافة أي اعتمادية.</p>
+
+    <div class="code">
+      <div class="code-label"><span>src/lib/price-rules.kts</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>function nonNegative(_value: undefined) {
+  return (amount: number) =&gt; Math.max(0, amount);
+}
+
+export class PriceRules {
+  @nonNegative
+  adjustment: number = -10;
+}
+
+new PriceRules().adjustment; // 0</code></pre>
+    </div>
+
+    <ul>
+      <li>زيّن الكلاسات المسمّاة، أو المصدَّرة افتراضيًا، أو التعبيرات، وطرقها وgettersها وsettersها وحقولها وخصائص <code>accessor</code>. وديكوريتور الكلاس يُكتب قبل <code>export</code> أو بعده، لا على الجانبين.</li>
+      <li>اكتب <code>@decorate</code>، أو <code>@group.decorate</code>، أو <code>@configure(arg)</code>، أو <code>@(expression)</code>. وديكوريتورز الأعضاء تُكتب قبل المُحدِّدات مثل <code>static</code>.</li>
+      <li>كل ديكوريتور يستقبل القيمة وسياقًا فيه <code>kind</code> و<code>name</code> و<code>addInitializer</code>؛ وسياقات الأعضاء فيها أيضًا <code>static</code> و<code>private</code> و<code>access</code>. و<code>context.metadata</code> مشترك بين الكلاس وديكوريتورز أعضائه.</li>
+      <li>ديكوريتور الحقل يستقبل <code>undefined</code> ويمكنه أن يُعيد دالة تهيئة. وديكوريتور auto-accessor يستقبل <code>{ get, set }</code> ويمكنه أن يُعيد دوال <code>get</code> أو <code>set</code> أو <code>init</code> جديدة. وديكوريتور الكلاس يمكنه أن يُعيد مُنشئًا آخر. وإعادة <code>undefined</code> تُبقي الأصل في مكانه.</li>
+      <li>الترتيب: تعبيرات الديكوريتورز والمفاتيح المحسوبة تُقيَّم بترتيب المصدر، وديكوريتورز الكلاس قبل <code>extends</code>. والنداءات تُجرى على الطرق والأعضاء static ثم مثيلاتها، ثم الحقول static، ثم حقول المثيل، ثم الكلاس. وداخل كل عنصر تُنادى المكدّسة من الأسفل إلى الأعلى.</li>
+      <li>غير مقبول: ديكوريتورز على المعاملات والمُنشئات وstatic blocks، و<code>experimentalDecorators</code> القديمة، و<code>emitDecoratorMetadata</code>. و<code>await</code> و<code>yield</code> و<code>eval</code> المباشر أثناء وراثة كلاس مُنزَّل، أو في اسم عضو محسوب، أو في تعبير ديكوريتور، غير مدعومة وتبلّغ بموقع المصدر.</li>
+    </ul>
+
+    <h2 id="diagnostics">التشخيصات</h2>
+
+    <p>كل خطأ يحمل فئة، واسم الملف، والسطر والعمود (بدءًا من 1)، وسطر الكود:</p>
+
+    <div class="code">
+      <div class="code-label"><span>output</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>SyntaxError: Mismatched closing tag: expected &lt;/span&gt; but found &lt;/div&gt;
+  at pages/bad.kjs:2:9
+  &lt;span&gt;hi&lt;/div&gt;</code></pre>
+    </div>
+
+    <p>وكل وحدة مترجمة تحصل أيضًا على source map بجوارها، مع الكود الأصلي، بما فيه <code>.kts</code> المكتوب بأنواع، في <code>sourcesContent</code>، فيشير أي stack trace إلى الكود الذي كتبته. والـ mappings لكل سطر لا لكل حرف. و<code>sourceMaps: false</code> يوقف هذه الخطوة بالكامل.</p>
+
+    <div class="pager">
+      <a href="api.html">→ مرجع API</a>
+      <a href="index.html">نظرة عامة ←</a>
+    </div>
+  </main>
+</div>
+
+<footer class="footer">
+  KernixJS 0.11.2 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+</footer>
+
+</body>
+</html>

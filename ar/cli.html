@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLI والإعدادات — KernixJS</title>
+<meta name="description" content="سطر أوامر kernixjs: dev، build، check، preview، compile، create. وكل مفتاح في kernix.config.js، وقيمته الافتراضية، وقاعدة التحقق منه.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../kernix-docs.css">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<script src="../kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
+  <a class="brand" href="index.html"><span class="brand-mark"></span>KernixJS<span class="version-chip">0.11.2</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">التثبيت</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="../cli.html" hreflang="en" lang="en" title="English" aria-label="Switch to English">EN</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="تبديل المظهر">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">البداية</p>
+      <ul>
+        <li><a href="index.html">نظرة عامة</a></li>
+        <li><a href="index.html#install">التثبيت</a></li>
+        <li><a href="index.html#first-page">أول صفحة لك</a></li>
+        <li><a href="index.html#status">ما يعمل</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">الدليل</p>
+      <ul>
+        <li><a href="guide.html#project">هيكل المشروع</a></li>
+        <li><a href="guide.html#requests">كيف يُنفَّذ الطلب</a></li>
+        <li><a href="guide.html#routing">التوجيه</a></li>
+        <li><a href="guide.html#actions">actions والنماذج</a></li>
+        <li><a href="guide.html#layouts">layouts وقشرة HTML</a></li>
+        <li><a href="guide.html#css">استيراد CSS</a></li>
+        <li><a href="guide.html#sessions">الجلسات وCSRF</a></li>
+        <li><a href="guide.html#errors">صفحات الأخطاء</a></li>
+        <li><a href="guide.html#modes">static وhybrid وSPA</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">المرجع</p>
+      <ul>
+        <li><a class="active" href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">الإعدادات</a></li>
+        <li><a href="api.html">API</a></li>
+        <li><a href="api.html#runtime">runtime</a></li>
+        <li><a href="api.html#client">client runtime</a></li>
+        <li><a href="api.html#server">server</a></li>
+        <li><a href="api.html#types">الأنواع</a></li>
+        <li><a href="api.html#errors">الأخطاء</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">اللغة</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="language.html#aml">AML</a></li>
+        <li><a href="language.html#boundaries">الصياغة المرفوضة</a></li>
+        <li><a href="language.html#kts">TypeScript (.kts)</a></li>
+        <li><a href="language.html#decorators">الديكوريتورز</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="content">
+    <h1>CLI والإعدادات</h1>
+    <p class="lead">ستة أوامر وملف إعدادات واحد.</p>
+
+    <h2 id="cli">سطر الأوامر</h2>
+
+    <p>الأمر <code>kernixjs</code> يأتي مع الحزمة. كل أمر يقبل مجلد المشروع اختياريًا، ويستخدم المجلد الحالي إن لم تحدده.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الأمر</th><th>ما يفعله</th></tr></thead>
+        <tbody>
+          <tr><td><code>kernixjs dev [dir] [--port 3000]</code></td><td>يبني المشروع، ويقدّمه، ويراقب <code>src/</code> وملف <code>index.html</code> في الجذر. أي تغيير يُعيد البناء بعد مهلة قصيرة، ويظهر في الطلب التالي.</td></tr>
+          <tr><td><code>kernixjs build [dir]</code></td><td>يترجم <code>.kjs</code> و<code>.kts</code> إلى <code>.kernix/</code>، وينسخ الملفات الساكنة، ويكتب <code>routes.json</code>، ويصيّر الصفحات الساكنة عندما تكون <code>rendering</code> مساوية لـ <code>static</code> أو <code>hybrid</code>.</td></tr>
+          <tr><td><code>kernixjs preview [dir] [--port 4000]</code></td><td>يبني، ثم يقدّم الناتج بدون مراقبة.</td></tr>
+          <tr><td><code>kernixjs check [dir]</code></td><td>يفحص أنواع ملفات <code>.kts</code> باستخدام TypeScript الخاص بالمشروع. يحتاج <code>typescript</code> مثبتًا في المشروع. ينتهي بكود غير صفري عند أول مشكلة.</td></tr>
+          <tr><td><code>kernixjs compile &lt;file&gt;</code></td><td>يطبع JavaScript لملف <code>.kjs</code> أو <code>.kts</code> واحد.</td></tr>
+          <tr><td><code>kernixjs create &lt;name&gt;</code></td><td>ينشئ مشروعًا من القالب المبدئي ويكتب ملف <code>package.json</code> الخاص به. يرفض مجلدًا موجودًا بالفعل.</td></tr>
+          <tr><td><code>kernixjs help</code></td><td>يطبع طريقة الاستخدام. و<code>--help</code> و<code>-h</code> يفعلان الشيء نفسه.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>الأمر <code>build</code> يطبع مسارات الصفحات والـ actions التي وجدها:</p>
+
+    <div class="code">
+      <div class="code-label"><span>output</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>[kernixjs] built 3 page(s) and 1 action(s)
+[kernixjs] compiled output: /path/my-app/.kernix/server
+[kernixjs] static assets:   /path/my-app/.kernix/public
+[kernixjs] static pages:    404/index.html, index.html
+  /404                 &lt;- pages/404.kjs
+  /                    &lt;- pages/index.kjs
+  /product/:id         &lt;- pages/product/[id].kjs</code></pre>
+    </div>
+
+    <p>أي خطأ من الإطار يطبع فئته واسم الملف والسطر والعمود وسطر الكود المصدر، ويجعل كود الخروج 1.</p>
+
+    <h2 id="config">الإعدادات</h2>
+
+    <p>ملف <code>kernix.config.js</code> في جذر المشروع هو ملف الإعدادات الوحيد. ويُقبل <code>kernix.config.mjs</code> كاسم بديل. الملف يُصدّر كائنًا افتراضيًا، ويُعاد قراءته كلما تغيّر وقت تعديله، فيلتقط <code>kernixjs dev</code> أي تعديل بدون إعادة تشغيل.</p>
+
+    <div class="code">
+      <div class="code-label"><span>kernix.config.js</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>export default {
+  mode: 'mpa',        // mpa | spa | hybrid
+  rendering: 'ssr',   // ssr | static | hybrid
+  components: { type: 'server' },
+  root: 'body',
+  strict: true,
+  session: { ttlMs: 1000 * 60 * 60 * 24 * 7 }
+};</code></pre>
+    </div>
+
+    <h3>المفاتيح</h3>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المفتاح</th><th>القيمة الافتراضية</th><th>المعنى</th></tr></thead>
+        <tbody>
+          <tr><td><code>mode</code></td><td><code>'mpa'</code></td><td><code>'mpa'</code> أو <code>'spa'</code> أو <code>'hybrid'</code>. و<code>spa</code> و<code>hybrid</code> يُخرجان حزمة client تُهدرن وتوجّه داخل المتصفح.</td></tr>
+          <tr><td><code>rendering</code></td><td><code>'ssr'</code></td><td><code>'ssr'</code> أو <code>'static'</code> أو <code>'hybrid'</code>. الأخيران يكتبان أيضًا ملفات HTML للـ routes التي لا تحتوي شرائح ديناميكية.</td></tr>
+          <tr><td><code>components.type</code></td><td><code>'server'</code></td><td><code>'server'</code> أو <code>'hybrid'</code> أو <code>'client'</code>. يُتحقَّق منه، لكن البناء لا يقرأه بعد.</td></tr>
+          <tr><td><code>root</code></td><td><code>'body'</code></td><td>مُحدِّد CSS غير فارغ. يُتحقَّق منه، لكن المصيّرات لا تقرأه بعد.</td></tr>
+          <tr><td><code>strict</code></td><td><code>true</code></td><td>يرفض التركيبات غير المدعومة بدل الرجوع إلى سلوك بديل بصمت. اليوم يفرض أن <code>mode: 'spa'</code> لا يمكن أن يعمل مع <code>rendering: 'static'</code>.</td></tr>
+          <tr><td><code>srcDir</code></td><td><code>'src'</code></td><td>مكان الصفحات والـ actions والمكوّنات والـ layouts والأنماط.</td></tr>
+          <tr><td><code>outDir</code></td><td><code>'.kernix'</code></td><td>مخرجات البناء. مولّدة، فأبقها خارج git.</td></tr>
+          <tr><td><code>runtimeSpecifier</code></td><td><code>'kernixjs/runtime'</code></td><td>المُحدِّد الذي يستورد منه المترجم <code>h</code> و<code>Fragment</code>.</td></tr>
+          <tr><td><code>port</code></td><td><code>3000</code></td><td>موجود في الإعداد الافتراضي. و<code>dev</code> و<code>preview</code> يأخذان <code>--port</code> من سطر الأوامر.</td></tr>
+          <tr><td><code>sourceMaps</code></td><td><code>true</code></td><td>يكتب ملف <code>.map</code> بجوار كل وحدة مترجمة، مع الكود الأصلي في <code>sourcesContent</code>.</td></tr>
+          <tr><td><code>csrf</code></td><td><code>true</code></td><td>يرفض أي <code>POST</code> لا يحمل رمز CSRF الخاص بالجلسة.</td></tr>
+          <tr><td><code>session.ttlMs</code></td><td><code>604800000</code></td><td>عمر الجلسة بالمللي ثانية، سبعة أيام.</td></tr>
+          <tr><td><code>session.dir</code></td><td><code>'sessions'</code></td><td>مجلد ملفات الجلسات، نسبةً إلى <code>outDir</code>.</td></tr>
+          <tr><td><code>session.secret</code></td><td><code>null</code></td><td>سر توقيع الكوكي. إن بقي <code>null</code> يُولَّد سر ويُخزَّن في <code>outDir</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>التحقق</h3>
+
+    <p>أي قيمة غير صحيحة تُطلق <code>ConfigError</code> بفئة <code>ConfigurationError</code> قبل بناء أي شيء:</p>
+
+    <ul>
+      <li><code>mode</code> و<code>rendering</code> و<code>components.type</code> يجب أن تكون إحدى قيمها المذكورة.</li>
+      <li><code>root</code> يجب أن يكون نصًا غير فارغ، و<code>strict</code> و<code>sourceMaps</code> و<code>csrf</code> يجب أن تكون قيم boolean.</li>
+      <li><code>session.ttlMs</code> يجب أن يكون عددًا صحيحًا موجبًا، و<code>session.dir</code> اسم مجلد غير فارغ.</li>
+      <li><code>session.secret</code> يجب أن يكون <code>null</code> أو نصًا من 16 حرفًا على الأقل.</li>
+      <li>مع <code>strict: true</code>، يُرفض الجمع بين <code>mode: 'spa'</code> و<code>rendering: 'static'</code>: <code>'mode "spa" needs a server: set rendering to "ssr", not "static".'</code></li>
+    </ul>
+
+    <div class="callout note">
+      <p><code>resolveConfig()</code> و<code>loadConfig()</code> مُصدَّرتان من الحزمة، فتستطيع أي أداة أن تحصل على نفس الإعدادات التي يستخدمها البناء.</p>
+    </div>
+
+    <div class="pager">
+      <a href="guide.html">→ الدليل</a>
+      <a href="api.html">مرجع API ←</a>
+    </div>
+  </main>
+</div>
+
+<footer class="footer">
+  KernixJS 0.11.2 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+</footer>
+
+</body>
+</html>

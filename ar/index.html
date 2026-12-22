@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KernixJS — التوثيق</title>
+<meta name="description" content="KernixJS إطار عمل هجين بين SPA وMPA، تُكتب العلامات فيه بـ AML: builder يُصيّر HTML على الخادم ثم يُهدرنه المتصفح. تصيير على الخادم، hydration، راوتر في المتصفح، بلا إعداد build وبلا اعتماديات في وقت التشغيل.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../kernix-docs.css">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<script src="../kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
+  <a class="brand" href="index.html"><span class="brand-mark"></span>KernixJS<span class="version-chip">0.11.2</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">التثبيت</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="../index.html" hreflang="en" lang="en" title="English" aria-label="Switch to English">EN</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="تبديل المظهر">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">البداية</p>
+      <ul>
+        <li><a class="active" href="index.html">نظرة عامة</a></li>
+        <li><a href="index.html#install">التثبيت</a></li>
+        <li><a href="index.html#first-page">أول صفحة لك</a></li>
+        <li><a href="index.html#status">ما يعمل</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">الدليل</p>
+      <ul>
+        <li><a href="guide.html#project">هيكل المشروع</a></li>
+        <li><a href="guide.html#requests">كيف يُنفَّذ الطلب</a></li>
+        <li><a href="guide.html#routing">التوجيه</a></li>
+        <li><a href="guide.html#actions">actions والنماذج</a></li>
+        <li><a href="guide.html#layouts">layouts وقشرة HTML</a></li>
+        <li><a href="guide.html#css">استيراد CSS</a></li>
+        <li><a href="guide.html#sessions">الجلسات وCSRF</a></li>
+        <li><a href="guide.html#errors">صفحات الأخطاء</a></li>
+        <li><a href="guide.html#modes">static وhybrid وSPA</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">المرجع</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">الإعدادات</a></li>
+        <li><a href="api.html">API</a></li>
+        <li><a href="api.html#runtime">runtime</a></li>
+        <li><a href="api.html#client">client runtime</a></li>
+        <li><a href="api.html#server">server</a></li>
+        <li><a href="api.html#types">الأنواع</a></li>
+        <li><a href="api.html#errors">الأخطاء</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">اللغة</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="language.html#aml">AML</a></li>
+        <li><a href="language.html#boundaries">الصياغة المرفوضة</a></li>
+        <li><a href="language.html#kts">TypeScript (.kts)</a></li>
+        <li><a href="language.html#decorators">الديكوريتورز</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="content">
+    <div class="hero">
+      <h1>KernixJS</h1>
+      <p class="lead">إطار عمل هجين بين SPA وMPA، تُكتب العلامات فيه بـ <strong>AML</strong>، وهو builder يُستورد من الـ runtime: الصفحة نفسها تُصيّر HTML على الخادم ثم يُهدرنه المتصفح. لا JSX، ولا تحويل للعلامات يحتاج إعدادًا، ولا اعتماديات في وقت التشغيل.</p>
+      <div class="hero-tags">
+        <span class="tag">v0.11.2</span>
+        <span class="tag">Node 20+</span>
+        <span class="tag">0 اعتماديات</span>
+        <span class="tag">MIT</span>
+      </div>
+    </div>
+
+    <div class="cards">
+      <a class="card" href="index.html#install">
+        <h3>التثبيت</h3>
+        <p>حزمة واحدة، أمر واحد، وتطبيق يعمل.</p>
+      </a>
+      <a class="card" href="guide.html">
+        <h3>الدليل</h3>
+        <p>التوجيه، والـ actions، والجلسات، وقشرة المستند.</p>
+      </a>
+      <a class="card" href="api.html">
+        <h3>مرجع API</h3>
+        <p>كل ما تصدّره الحزمة، ومساراتها الفرعية، وأنواعها.</p>
+      </a>
+      <a class="card" href="language.html">
+        <h3>اللغة</h3>
+        <p>مجموعة <code>.kjs</code>، وأنواع <code>.kts</code>، والديكوريتورز.</p>
+      </a>
+    </div>
+
+    <h2 id="install">التثبيت</h2>
+
+    <div class="code">
+      <div class="code-label"><span>shell</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>npm install kernixjs</code></pre>
+    </div>
+
+    <p>Node 20 أو أحدث. لا شيء آخر تثبّته: المترجم والـ runtime والخادم والـ CLI كلها وحدات ES عادية داخل هذه الحزمة.</p>
+
+    <p>ولبدء مشروع جديد بدل إضافة الحزمة إلى مشروع قائم:</p>
+
+    <div class="code">
+      <div class="code-label"><span>shell</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>npx kernixjs create my-app
+cd my-app
+npm install
+npm run dev          # http://localhost:3000</code></pre>
+    </div>
+
+    <p>الأمر <code>create</code> ينسخ المشروع المبدئي ويكتب ملف <code>package.json</code> يعتمد على هذه الحزمة، مع سكربتات <code>dev</code> و<code>build</code> و<code>preview</code> و<code>check</code>.</p>
+
+    <h2 id="first-page">أول صفحة لك</h2>
+
+    <p>أي ملف داخل <code>src/pages</code> هو route. يُصدّر الملف دالة <code>load()</code> اختيارية تُعيد بيانات، ويُصدّر افتراضيًا مكوّن <code>defineAML</code> الذي يبني علاماته بـ AML.</p>
+
+    <div class="code">
+      <div class="code-label"><span>src/pages/index.js</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>import { defineAML } from 'kernixjs/runtime';
+import Greeting from '../components/Greeting.js';
+
+export function load({ session }) {
+  return { title: 'KernixJS', name: session.get('name', ''), visits: session.get('visits', 0) };
+}
+
+export default defineAML((aml, { data, csrf }) =&gt; {
+  aml.section({ className: 'card' }, () =&gt; {
+    aml.h1({}, 'KernixJS is running');
+    aml.component(Greeting, { name: data.name, visits: data.visits });
+    aml.form({ method: 'post', action: '/greet' }, () =&gt; {
+      aml.input({ type: 'hidden', name: '_csrf', value: csrf });
+      aml.input({ type: 'text', name: 'name', value: data.name });
+      aml.button({ type: 'submit' }, 'Say hello');
+    });
+  });
+});</code></pre>
+    </div>
+
+    <p>الطرف المقابل للنموذج هو ملف داخل <code>src/actions</code>. يعمل على الخادم، ويغيّر الجلسة، ثم يعمل redirect.</p>
+
+    <div class="code">
+      <div class="code-label"><span>src/actions/greet.kjs</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>export default function greet({ form, session }) {
+  const name = typeof form.name === 'string' ? form.name.trim() : '';
+  if (name) session.set('name', name);
+  session.set('visits', session.get('visits', 0) + 1);
+  return { redirect: '/' };
+}</code></pre>
+    </div>
+
+    <p>وهذه هي الحلقة كاملة: الصفحة تُصيّر على الخادم، ونموذج HTML عادي يُرسل <code>POST</code> إلى action، والـ action يكتب في الجلسة ويرد بـ <code>303</code>. لا حاجة إلى أي JavaScript في المتصفح لأي جزء من ذلك.</p>
+
+    <h2 id="status">ما يعمل في 0.11.2</h2>
+
+    <h3>اللغة والمترجم</h3>
+    <ul>
+      <li>مُحلّل معجمي ومُحلّل نحوي وشجرة AST ومحلّل دلالي، مكتوبة يدويًا لـ <code>.kjs</code>، مع تشخيصات تحمل اسم الملف والسطر والعمود.</li>
+      <li>مجموعة موثّقة من JavaScript: الدوال والأسهم، و<code>if</code>/<code>else</code>، و<code>for</code>، و<code>for ... of</code>، و<code>for ... in</code>، و<code>for await</code>، و<code>while</code>، و<code>do</code>/<code>while</code>، و<code>switch</code>، و<code>try</code>/<code>catch</code>/<code>finally</code>، والحلقات المُسمّاة، والمولّدات (generators)، والكلاسات مع <code>extends</code>، وaccessors، والأعضاء static، والأسماء الخاصة، وstatic blocks، والتفكيك (destructuring)، والـ spread، وtemplate literals، وregex literals، و<code>import()</code>، و<code>import.meta</code>. وأي شيء خارج هذه المجموعة يُرفض بخطأ يحدد موقعه بدل التخمين.</li>
+      <li>AML، الـ builder الذي تُكتب به كل صفحة وlayout ومكوّن: <code>aml.div</code>، <code>aml.text</code>، <code>aml.on</code>، <code>aml.component</code>، <code>aml.embed</code>. وتُكتب الخصائص باسم <code>className</code>.</li>
+      <li>ديكوريتورز للكلاسات بمعيار TC39 (Stage 3) في <code>.kjs</code> و<code>.kts</code>.</li>
+      <li>ملفات <code>.kts</code>: اللغة نفسها، مع TypeScript يُمحى وقت الترجمة، مع <code>enum</code> و<code>namespace</code> في ملف واحد.</li>
+      <li>مخرجات ES modules مقروءة، وخريطة source map واحدة لكل وحدة، مع الكود الأصلي في <code>sourcesContent</code>.</li>
+      <li>استيراد CSS بأثر جانبي من صفحة أو مكوّن أو layout.</li>
+    </ul>
+
+    <h3>الخادم</h3>
+    <ul>
+      <li>تصيير على الخادم لصفحات MPA، مع layouts، وشرائح مسارات ديناميكية، وبيانات <code>load()</code>.</li>
+      <li>نماذج تعمل بدون JavaScript: طلب <code>POST</code> ينفّذ وحدة action، ثم يعمل redirect.</li>
+      <li>جلسات بكوكي موقّع ومخزّنة على القرص، فتظل السلة موجودة بعد تحديث الصفحة وإعادة تشغيل الخادم وعملية ثانية.</li>
+      <li>رمز CSRF في كل جلسة: أي <code>POST</code> بدونه يُرفض بـ <code>403</code> قبل أن ينفّذ الـ action.</li>
+      <li>صفحات أخطاء يملكها المشروع: <code>pages/404.kjs</code>، <code>pages/403.kjs</code>، <code>pages/500.kjs</code>.</li>
+    </ul>
+
+    <h3>أوضاع التسليم</h3>
+    <ul>
+      <li><code>mode: 'mpa'</code>: HTML من الخادم، بلا client runtime في الصفحة.</li>
+      <li><code>mode: 'hybrid'</code> أو <code>'spa'</code>: نفس HTML المُصيَّر على الخادم، مع حزمة client تُهدرنه. الـ hydration يتبنّى DOM الخادم بدل استبداله، والروابط من نفس المصدر تُوجَّه داخل المتصفح.</li>
+      <li><code>rendering: 'static'</code> أو <code>'hybrid'</code>: الأمر <code>kernixjs build</code> يكتب أيضًا ملفات HTML لكل route بلا شريحة ديناميكية.</li>
+      <li><code>createStore</code> و<code>createEventBus</code> لحالة المتصفح وأحداثه.</li>
+    </ul>
+
+    <h3>غير موجود بعد</h3>
+    <ul>
+      <li>الشرائح التي تلتقط الباقي (<code>[...rest]</code>)، والشرائح الاختيارية، ومجموعات الـ routes، والـ layouts المتداخلة.</li>
+      <li>اختيار وضع التصيير لكل route، وislands، ودورة حياة المكوّن، والمقارنة (reconciliation) في المتصفح.</li>
+      <li>CSS modules، والاستيراد المسمّى لـ CSS، وأي معالجة لـ CSS.</li>
+      <li>مخزن جلسات مشترك (Redis أو قاعدة بيانات)؛ الجلسات حاليًا ملف JSON لكل جلسة على القرص المحلي.</li>
+      <li>تحديد المعدّل (rate limiting)، والـ plugins، ومحوّل نشر (deployment adapter).</li>
+    </ul>
+
+    <div class="callout note">
+      <p><strong>الإصدار.</strong> هذه الصفحات توثّق KernixJS <strong>0.11.2</strong>، وهو الإصدار المنشور على npm. كل توقيع وقيمة افتراضية وقاعدة خطأ هنا تحقّقت مقابل كود الحزمة، والأمثلة شُغّلت عليه.</p>
+    </div>
+
+    <div class="pager">
+      <span></span>
+      <a href="guide.html">الدليل ←</a>
+    </div>
+  </main>
+</div>
+
+<footer class="footer">
+  KernixJS 0.11.2 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مرجع API — KernixJS</title>
+<meta name="description" content="كل ما تصدّره حزمة kernixjs ومساراتها الفرعية: runtime، وclient runtime، والخادم، والمترجم، ومساعدات التوجيه، والأنواع.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../kernix-docs.css">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<script src="../kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
+  <a class="brand" href="index.html"><span class="brand-mark"></span>KernixJS<span class="version-chip">0.11.2</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">التثبيت</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="../api.html" hreflang="en" lang="en" title="English" aria-label="Switch to English">EN</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="تبديل المظهر">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">البداية</p>
+      <ul>
+        <li><a href="index.html">نظرة عامة</a></li>
+        <li><a href="index.html#install">التثبيت</a></li>
+        <li><a href="index.html#first-page">أول صفحة لك</a></li>
+        <li><a href="index.html#status">ما يعمل</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">الدليل</p>
+      <ul>
+        <li><a href="guide.html#project">هيكل المشروع</a></li>
+        <li><a href="guide.html#requests">كيف يُنفَّذ الطلب</a></li>
+        <li><a href="guide.html#routing">التوجيه</a></li>
+        <li><a href="guide.html#actions">actions والنماذج</a></li>
+        <li><a href="guide.html#layouts">layouts وقشرة HTML</a></li>
+        <li><a href="guide.html#css">استيراد CSS</a></li>
+        <li><a href="guide.html#sessions">الجلسات وCSRF</a></li>
+        <li><a href="guide.html#errors">صفحات الأخطاء</a></li>
+        <li><a href="guide.html#modes">static وhybrid وSPA</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">المرجع</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">الإعدادات</a></li>
+        <li><a class="active" href="api.html">API</a></li>
+        <li><a href="api.html#runtime">runtime</a></li>
+        <li><a href="api.html#client">client runtime</a></li>
+        <li><a href="api.html#server">server</a></li>
+        <li><a href="api.html#build">البناء والمترجم</a></li>
+        <li><a href="api.html#types">الأنواع</a></li>
+        <li><a href="api.html#errors">الأخطاء</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">اللغة</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="language.html#aml">AML</a></li>
+        <li><a href="language.html#boundaries">الصياغة المرفوضة</a></li>
+        <li><a href="language.html#kts">TypeScript (.kts)</a></li>
+        <li><a href="language.html#decorators">الديكوريتورز</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="content">
+    <h1>مرجع API</h1>
+    <p class="lead">كل ما تصدّره الحزمة، مرتبًا حسب نقطة الدخول.</p>
+
+    <h2 id="entries">نقاط الدخول</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المُحدِّد</th><th>التصديرات</th></tr></thead>
+        <tbody>
+          <tr><td><code>kernixjs</code></td><td>مساعدات الـ runtime، والمترجم ومراحله، والإعدادات، والبناء، والخادم، ومساعدات التوجيه، و<code>VERSION</code>.</td></tr>
+          <tr><td><code>kernixjs/runtime</code></td><td>ما تستورده الصفحات المترجمة: <code>h</code>، <code>Fragment</code>، <code>raw</code>، والمصيّر، ومساعدات الخصائص.</td></tr>
+          <tr><td><code>kernixjs/runtime/client</code></td><td>للمتصفح فقط: <code>hydrate</code>، <code>mount</code>، <code>startRouter</code>، <code>createStore</code>، <code>createEventBus</code>.</td></tr>
+          <tr><td><code>kernixjs/server</code></td><td>ما يستورده الـ action: <code>redirect</code>، <code>json</code>، <code>text</code>، <code>html</code>، إضافةً إلى <code>createServer</code> وكلاسات الجلسة.</td></tr>
+          <tr><td><code>kernixjs/language</code></td><td>مراحل اللغة وحدها: <code>Lexer</code>، <code>Parser</code>، <code>Analyzer</code>، <code>Generator</code>، <code>Compiler</code>، والـ tokens.</td></tr>
+          <tr><td><code>kernixjs/compiler</code></td><td>كلاس <code>Compiler</code> وحده.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>ملفات تعريف الأنواع تأتي مع الحزمة (<code>types/index.d.ts</code>) ومرتبطة بكل نقطة دخول، فيكمل المحرر استيرادات <code>kernixjs/runtime</code> و<code>kernixjs/server</code>، ويعيد <code>kernixjs check</code> استخدام التعريفات نفسها.</p>
+
+    <h2 id="runtime">runtime</h2>
+
+    <p>يُستورد من الكود المترجم باسم <code>kernixjs/runtime</code>، ومتاح من <code>kernixjs</code> أيضًا. كل دالة هنا تعمل على الخادم وفي المتصفح.</p>
+
+    <div class="api-item">
+      <h3 id="createaml"><code>createAML(options?)</code></h3>
+      <span class="sig">createAML(options?: { backend?: 'string' | 'dom' | 'auto'; document?: Document }): AML</span>
+      <p>الـ builder الذي تُكتب به الصفحات. يُضيف إلى العنصر الذي أنت داخله: <code>aml.div({ className: 'card' }, () =&gt; { aml.h1({}, 'Hi'); })</code>. وbackend‑ان خلف واجهة واحدة: <code>string</code> (الافتراضي) يبني الشجرة نفسها التي ينتجها <code>h()</code>، للتصيير على الخادم والـ hydration، و<code>dom</code> يبني عُقد DOM حقيقية مع مستمعي الأحداث، للودجات التي تعمل في المتصفح وحده. و<code>auto</code> يختار <code>dom</code> عندما يوجد document.</p>
+      <p>الطرق: <code>tag</code>، <code>text</code>، <code>write</code>، <code>embed</code>، <code>fragment</code>، <code>classList</code>، <code>data</code>، <code>aria</code>، <code>style</code>، <code>on</code>، <code>component</code>، <code>typography</code>، <code>tree</code>، <code>toHTML</code>، <code>render</code>، <code>unrender</code>، <code>clear</code>، إضافةً إلى <code>aml.&lt;tag&gt;</code> لأي اسم عنصر. والـ builder حالة، فأنشئ واحدًا لكل تصيير؛ و<code>defineAML</code> يفعل ذلك بدلًا منك.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="defineaml"><code>defineAML(render)</code></h3>
+      <span class="sig">defineAML(render: (aml: AML, props: Props) =&gt; void | AMLNode | null | undefined): (props?: Props) =&gt; AMLNode</span>
+      <p>يلفّ دالة بناء في صورة مكوّن: الخادم يصيّره إلى HTML، والمتصفح ينادي الدالة نفسها ويُهدرن ذلك HTML. وهذا ما تصدّره الصفحة والـ layout والمكوّن افتراضيًا.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="aml"><code>AML</code></h3>
+      <span class="sig">type AML = AMLMethods &amp; { [tag: string]: any }</span>
+      <p>نوع الـ builder. المكوّنات تكتب نوع معاملها الأول به: <code>function Card(aml: AML, props: CardProps) { ... }</code>.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="h"><code>h(type, props, ...children)</code></h3>
+      <span class="sig">h(type: string | symbol | (props) =&gt; Child, props?: Props | null, ...children: Child[]): Child</span>
+      <p>ينشئ virtual node. وإذا كان <code>type</code> دالة تُنادى فورًا بخصائصها، وهكذا تتركّب المكوّنات؛ وأي شيء آخر يصبح عقدة عنصر. والأبناء تُسطَّح، والابن الواحد يُمرَّر كـ <code>props.children</code> بدل مصفوفة.</p>
+      <p>وAML و<code>renderToString</code> مبنيان على هذه الدالة: <code>aml.h1({}, "Shop")</code> ينتج العقدة نفسها التي ينتجها <code>h("h1", null, "Shop")</code>.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="fragment"><code>Fragment</code></h3>
+      <span class="sig">const Fragment: symbol</span>
+      <p>العلامة التي تحملها عقدة الـ fragment. و<code>aml.fragment(cb)</code> يصيّر أبناءه في المكان بدون عنصر غلاف.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="raw"><code>raw(html)</code></h3>
+      <span class="sig">raw(html: string): { __raw: string }</span>
+      <p>يعلّم نصًا بأنه HTML موثوق، فيُدرجه المصيّر كما هو بدل تهريبه. وكل ما عدا ذلك يُهرَّب.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="isvnode"><code>isVNode(value)</code></h3>
+      <span class="sig">isVNode(value: unknown): value is VNode</span>
+      <p>‏true لكائن يكون <code>type</code> فيه نصًا أو <code>Fragment</code>.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="rendertostring"><code>renderToString(node)</code></h3>
+      <span class="sig">renderToString(node: Child): string</span>
+      <p>يحوّل شجرة إلى نص HTML. والقواعد:</p>
+      <ul>
+        <li>النصوص والأرقام وBigInt تُهرَّب؛ ومخرجات <code>raw()</code> تُدرج كما هي.</li>
+        <li><code>null</code> و<code>undefined</code> و<code>false</code> و<code>true</code> لا تصيّر شيئًا، فالابن الفارغ الناتج عن شرط لا يضيف شيئًا.</li>
+        <li>المصفوفات تُصيَّر بترتيبها، والـ fragments تصيّر أبناءها في المكان.</li>
+        <li>العناصر الفارغة (void elements: <code>img</code>، <code>br</code>، <code>input</code>، <code>link</code>، <code>meta</code> وغيرها) بلا وسم إغلاق.</li>
+        <li>خصائص <code>on*</code> تُحذف على الخادم.</li>
+        <li><code>style={{ backgroundColor: 'red' }}</code> تصبح <code>style="background-color: red"</code>.</li>
+        <li><code>className</code> و<code>class</code> كلاهما يكتب <code>class</code>؛ و<code>htmlFor</code> و<code>for</code> كلاهما يكتب <code>for</code>. وإذا أنتج spread الصيغتين معًا، تفوز الأخيرة ويُكتب attribute واحد فقط.</li>
+        <li>خصائص <code>null</code> و<code>undefined</code> و<code>false</code> تُحذف؛ والخاصية <code>true</code> تُكتب كـ attribute مجرّد.</li>
+        <li><code>children</code> و<code>key</code> ليستا attributes.</li>
+      </ul>
+    </div>
+
+    <div class="api-item">
+      <h3 id="escapehtml"><code>escapeHtml(value)</code></h3>
+      <span class="sig">escapeHtml(value: unknown): string</span>
+      <p>يهرّب <code>&amp; &lt; &gt; " '</code>. ويستخدمه المصيّر للنصوص وقيم الخصائص.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="renderattributes"><code>renderAttributes(props)</code></h3>
+      <span class="sig">renderAttributes(props?: Props): string</span>
+      <p>نص الخصائص لكائن props، وفق القواعد أعلاه. مفيد عند بناء HTML يدويًا.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="mount"><code>mount(node, container)</code></h3>
+      <span class="sig">mount(node: Child, container: Element): Element</span>
+      <p>يصيّر شجرة داخل حاوية DOM، ويربط خصائص <code>on*</code> كمستمعي أحداث. ويستبدل أبناء الحاوية في كل نداء: لا توجد مقارنة (reconciliation)، ولهذا يُعدّ الـ mount في المتصفح أصغر جزء في الـ runtime.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="prophelpers"><code>attributeName(name)</code>، <code>attributeEntries(props)</code></h3>
+      <span class="sig">attributeName(name: string): string
+attributeEntries(props?: Props): [string, unknown][]</span>
+      <p>مكان واحد يحلّ أسماء الخصائص للمصيّرات الثلاثة (نص الخادم، و<code>mount</code>، والـ hydration)، فتكتب دائمًا نفس الـ attribute. و<code>attributeEntries</code> يدمج <code>class</code>/<code>className</code> و<code>for</code>/<code>htmlFor</code> في مدخل واحد، ويتجاوز <code>children</code> و<code>key</code>.</p>
+    </div>
+
+    <h2 id="client">client runtime</h2>
+
+    <p><code>kernixjs/runtime/client</code> هو نقطة دخول المتصفح. يعيد تصدير <code>h</code> و<code>Fragment</code> و<code>raw</code> و<code>isVNode</code> و<code>mount</code>، ويضيف ما لا يستطيع استخدامه إلا المتصفح.</p>
+
+    <div class="api-item">
+      <h3 id="hydrate"><code>hydrate(tree, container, options)</code></h3>
+      <span class="sig">hydrate(tree: Child, container: Element, options?: { childrenOnly?: boolean; expose?: unknown }): { adopted: number; created: number; listeners: number }</span>
+      <p>يتبنّى DOM الخادم بدل إعادة بنائه: يمشي على الشجرة الافتراضية وعلى DOM جنبًا إلى جنب، ويُبقي كل عنصر مطابق، ويربط ما لا يستطيع الخادم التعبير عنه، وهو مستمعو الأحداث وقيم الخصائص الحيّة. وثلاث قواعد تجعله آمنًا على مستند حقيقي: المشي مرتّب فلا تُتبنّى عقدة مرتين؛ والعُقد التي لا تصفها الشجرة تُترك كما هي، وهكذا تبقى وسوم <code>&lt;script&gt;</code> الخاصة بالخادم؛ والنص المكوّن من مسافات فقط يُتجاهل عند المطابقة.</p>
+      <p>وحيث لا تتطابق عقدة، يُنشئ الـ hydration عقدة جديدة في مكانها، فتكلفة عدم التطابق شجرة فرعية واحدة ولا تصل أبدًا إلى الصفحة كلها. ويكتب <code>data-kernix-hydrated</code> و<code>data-kernix-adopted</code> و<code>data-kernix-created</code> على الجذر، ويُعيد الأعداد.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="startrouter"><code>startRouter(options)</code></h3>
+      <span class="sig">startRouter(options?: { window?; fetch?; parseHtml?; importModule? }): { navigate(url, options?): Promise&lt;boolean&gt;; stop(): void }</span>
+      <p>يشغّل راوتر المتصفح ويُعيده. ونداؤه مرتين يُعيد النسخة نفسها، لأن كل تنقّل يستورد وحدة إدخال جديدة وكل وحدة تناديه. و<code>navigate(url, { push })</code> يجلب الصفحة، ويستبدل الـ body والعنوان، ويحدّث روابط ملفات أنماط الإطار، ويضيف إلى التاريخ، ويستورد وحدة إدخال الصفحة الجديدة؛ و<code>stop()</code> يزيل المستمعين.</p>
+      <p>وكل ما يلمسه قابل للحقن، وهذا ما يجعله قابلًا للاختبار بدون متصفح. وبدون <code>window</code> أو <code>fetch</code> يُعيد راوترًا لا يفعل شيئًا.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="shouldhandleclick"><code>shouldHandleClick(anchor, event, origin)</code></h3>
+      <span class="sig">shouldHandleClick(anchor: Element, event: MouseEvent, origin: string): boolean</span>
+      <p>هل النقرة من شأن الراوتر؟ النتيجة false لنقرة مع مفتاح تعديل، أو نقرة بالزر الأوسط، أو <code>target</code> غير <code>_self</code>، أو وجود <code>download</code>، أو مصدر آخر، أو <code>href</code> يبدأ بـ <code>#</code> أو <code>mailto:</code> أو <code>tel:</code> أو <code>javascript:</code>.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="createstore"><code>createStore(initialState)</code></h3>
+      <span class="sig">createStore&lt;S&gt;(initialState?: S): ClientStore&lt;S&gt;</span>
+      <p>قيمة مع قائمة مستمعين. للـ client فقط: أثناء التصيير على الخادم تستقبل الصفحة <code>store: null</code>.</p>
+      <dl class="props">
+        <dt>get(key?)</dt><dd>الحالة كلها، أو مفتاح واحد.</dd>
+        <dt>set(key, value) / set(patch)</dt><dd>يكتب مفتاحًا واحدًا أو يدمج كائنًا، ويُبلغ المستمعين، ويُعيد الحالة الجديدة. وكتابة قيمة مطابقة لا تُبلغ أحدًا.</dd>
+        <dt>update(key, updater)</dt><dd><code>set(key, updater(current))</code>.</dd>
+        <dt>subscribe(listener)</dt><dd>تُنادى بـ <code>(state, previous)</code> بعد كل تغيير، وتُعيد دالة إلغاء اشتراك. والمستمع الذي يرفع استثناءً لا يوقف الباقين.</dd>
+        <dt>size</dt><dd>عدد المستمعين المرتبطين.</dd>
+      </dl>
+    </div>
+
+    <div class="api-item">
+      <h3 id="createeventbus"><code>createEventBus()</code></h3>
+      <span class="sig">createEventBus(): EventBus</span>
+      <p>خريطة من أسماء الأحداث إلى مستمعين، وهي أيضًا للـ client فقط.</p>
+      <dl class="props">
+        <dt>on(event, handler)</dt><dd>تُعيد دالة إلغاء اشتراك.</dd>
+        <dt>once(event, handler)</dt><dd>مثلها، وتزيل نفسها بعد أول نداء.</dd>
+        <dt>off(event, handler)</dt><dd>‏true إن أُزيل معالج.</dd>
+        <dt>emit(event, payload?)</dt><dd>عدد المعالجات التي نُفّذت.</dd>
+        <dt>count(event)</dt><dd>عدد المعالجات المرتبطة.</dd>
+      </dl>
+    </div>
+
+    <h2 id="server">server</h2>
+
+    <p>يستورده الـ action باسم <code>kernixjs/server</code>.</p>
+
+    <div class="api-item">
+      <h3 id="responses">مساعدات الاستجابة</h3>
+      <span class="sig">redirect(to: string, status = 303): KernelResponse
+json(data: unknown, status = 200): KernelResponse
+text(body: string, status = 200): KernelResponse
+html(body: string, status = 200): KernelResponse
+isResponse(value: unknown): value is KernelResponse</span>
+      <p>ما يُعيده الـ action. و<code>KernelResponse</code> يحمل <code>status</code> و<code>body</code> و<code>headers</code>. و<code>redirect</code> يستخدم <code>303 See Other</code> افتراضيًا، وهو كود الحالة الصحيح لنموذج غيّر الحالة.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="createserver"><code>createServer({ projectDir, dev })</code></h3>
+      <span class="sig">createServer(options: { projectDir: string; dev?: boolean }): Promise&lt;{ server, manifest, registry, config, sessions }&gt;</span>
+      <p>يبني خادم HTTP فوق بناء موجود. يقرأ <code>.kernix/routes.json</code>، ويقدّم الصفحات والـ actions، وفي وضع <code>dev</code> يعيد قراءة الـ manifest وتحميل الوحدات في كل طلب. استخدمه إن أردت تركيب KernixJS داخل عمليتك الخاصة؛ وإلا فالأمران <code>kernixjs dev</code> و<code>kernixjs preview</code> يفعلان ذلك بالفعل.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="sessionstore"><code>SessionStore</code></h3>
+      <span class="sig">new SessionStore({ secret?, ttlMs?, dir? })</span>
+      <p>مخزن الجلسات الذي يقف خلف <code>kernix.sid</code>: معرّفات موقّعة بـ HMAC، وملف JSON لكل جلسة عند ضبط <code>dir</code>، وفي الذاكرة إن لم يُضبط. الطرق: <code>sign(id)</code>، <code>verifyCookieValue(value)</code>، <code>load(value)</code>، <code>create()</code>، <code>save(session)</code>، <code>forget(id)</code>، <code>prune()</code>، <code>cookieHeader(session)</code>.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="creatememorysession"><code>createMemorySession(initial)</code></h3>
+      <span class="sig">createMemorySession(initial?: Record&lt;string, unknown&gt;): Session</span>
+      <p>كائن بشكل جلسة للتصيير وقت البناء، حيث لا يوجد طلب. والتوليد الساكن يستخدمه.</p>
+    </div>
+
+    <h2 id="build">البناء والمترجم</h2>
+
+    <div class="api-item">
+      <h3 id="buildproject"><code>buildProject(projectDir, options)</code></h3>
+      <span class="sig">buildProject(projectDir: string, options?: { log?: (line: string) =&gt; void; dev?: boolean }): Promise&lt;{ config, manifest, pages, actions, layout, staticPages, client, outDir, serverDir, publicDir }&gt;</span>
+      <p>ما يشغّله الأمر <code>kernixjs build</code>. يترجم كل ملف <code>.kjs</code> و<code>.kts</code>، وينسخ ملفات <code>.js</code> و<code>.json</code>، ويسجّل رسم ملفات الأنماط، وينسخ <code>public/</code> و<code>src/styles/</code>، ويصيّر الصفحات الساكنة إن طلبت الإعدادات ذلك، ويُخرج حزمة client في وضعي <code>spa</code> و<code>hybrid</code>، ويكتب <code>.kernix/routes.json</code>.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="compiler"><code>Compiler</code></h3>
+      <span class="sig">new Compiler({ runtimeSpecifier?, file? })
+
+compile(source, { file?, kind?: 'page' | 'module' }): { code, anchors, ast, file, erasedRanges }
+parse(source, { file?, originalSource? }): ast
+analyze(ast, { file?, kind? }): { ok: boolean }
+generate(ast, { file? }): string
+generateWithAnchors(ast, { file? }): { code, anchors }
+strip(source, { file? }): { code, erasedRanges }</span>
+      <p>خط الأنابيب كله خلف كائن واحد، فتستطيع أي أداة تشغيل مرحلة وحدها. و<code>kind: 'page'</code> يضيف قاعدة أن الصفحة يجب أن تصدّر قيمة افتراضية.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="stages">مراحل اللغة</h3>
+      <span class="sig">import { Lexer, Parser, Analyzer, Generator, Compiler, Token, TokenType, KEYWORDS } from 'kernixjs'</span>
+      <p><code>new Lexer(source, { file }).tokenize()</code> يعمل بالسحب: <code>nextToken()</code> يُعيد token واحدًا ويحفظ موضعه، و<code>resetTo(offset)</code> ينقله، وهكذا يقرأ المُحلّل النحوي عنصرًا من المصدر الخام ويعيد التحكم. و<code>new Parser(source, { file }).parseProgram()</code> يُعيد AST تحمل عُقده <code>loc.start</code> و<code>loc.end</code>.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="routes"><code>filePathToRoute</code>، <code>routeParams</code>، <code>matchRoute</code>، <code>Registry</code></h3>
+      <span class="sig">filePathToRoute('product/[id].kjs')            // '/product/:id'
+routeParams('/blog/:year/:slug')                 // ['year', 'slug']
+matchRoute('/product/:id', '/product/clay-cup')  // { id: 'clay-cup' }</span>
+      <p><code>Registry</code> يحفظ الصفحات والـ actions والـ layout المترجمة، ويُبنى من manifest بـ <code>Registry.fromManifest(manifest)</code>.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="configfns"><code>resolveConfig</code>، <code>loadConfig</code>، <code>DEFAULT_CONFIG</code></h3>
+      <span class="sig">resolveConfig(config?: KernelConfig): KernelConfig
+loadConfig(projectDir: string): Promise&lt;KernelConfig&gt;
+DEFAULT_CONFIG: Readonly&lt;KernelConfig&gt;</span>
+      <p>تحقّق من الإعدادات وملء قيمها، أو اقرأ <code>kernix.config.js</code> من مجلد. راجع <a href="cli.html#config">الإعدادات</a>.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="version"><code>VERSION</code></h3>
+      <span class="sig">const VERSION = '0.11.2'</span>
+    </div>
+
+    <h2 id="types">الأنواع</h2>
+
+    <p>مُعرَّفة في <code>types/index.d.ts</code> ومرتبطة بكل نقطة دخول.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>النوع</th><th>شكله</th></tr></thead>
+        <tbody>
+          <tr><td><code>Child</code></td><td><code>VNode | string | number | boolean | null | undefined</code></td></tr>
+          <tr><td><code>VNode</code></td><td><code>{ type, props, children }</code></td></tr>
+          <tr><td><code>Session</code></td><td><code>{ id, get(key, fallback?), set(key, value), delete(key) }</code></td></tr>
+          <tr><td><code>LoadContext</code></td><td><code>{ params, query, session, csrf, error, store, bus, request }</code></td></tr>
+          <tr><td><code>PageProps</code></td><td><code>{ data, params, query, session, csrf, error, store, bus, url }</code></td></tr>
+          <tr><td><code>LayoutProps</code></td><td>خصائص الصفحة بدون <code>data</code>، مع <code>children</code> و<code>data</code> و<code>title</code> اختياري</td></tr>
+          <tr><td><code>ActionContext</code></td><td><code>{ form, params, query, session, csrf, store, bus, request, url }</code></td></tr>
+          <tr><td><code>ErrorContext</code></td><td><code>{ status, message?, stack? }</code></td></tr>
+          <tr><td><code>KernelConfig</code></td><td>كل مفتاح في <a href="cli.html#config">الإعدادات</a></td></tr>
+          <tr><td><code>PageModule</code> / <code>ActionModule</code></td><td><code>{ load?, default }</code> و<code>{ default }</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>في وضعي hybrid وSPA تبني وحدة إدخال المتصفح نسخة محلية من الجلسة انطلاقًا من بيانات الصفحة: القراءة تعمل، والكتابة تبقى في الصفحة حتى يصل <code>POST</code> من نموذج إلى الخادم. و<code>store</code> و<code>bus</code> تكون <code>null</code> أثناء التصيير على الخادم، والأنواع تقول ذلك، ولهذا يجب على أي مكوّن يقرأهما أن يتحقق من وجودهما.</p>
+
+    <h2 id="errors">الأخطاء</h2>
+
+    <p>كل تشخيص هو <code>KernixError</code> يحمل <code>category</code> و<code>file</code> و<code>line</code> و<code>column</code> و<code>excerpt</code>، مع <code>format()</code> للطباعة و<code>toJSON()</code> للأدوات.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الكلاس</th><th>الفئة</th><th>يُطلق عندما</th></tr></thead>
+        <tbody>
+          <tr><td><code>ParserError</code></td><td><code>SyntaxError</code></td><td>المصدر لا يُحلَّل، بما في ذلك أي تركيب مرفوض.</td></tr>
+          <tr><td><code>SemanticError</code></td><td><code>SemanticError</code></td><td>عنصر بحرف كبير غير مستورد ولا معرَّف، أو اسم معرَّف مرتين، أو صفحة بلا تصدير افتراضي.</td></tr>
+          <tr><td><code>CompileError</code></td><td><code>CompileError</code></td><td>تركيب يُحلَّل لكن لا يمكن توليده.</td></tr>
+          <tr><td><code>ConfigError</code></td><td><code>ConfigurationError</code></td><td><code>kernix.config.js</code> يطلب شيئًا لا يستطيعه الإطار.</td></tr>
+          <tr><td><code>TypeScriptError</code></td><td><code>TypeScriptError</code></td><td><code>.kts</code> يستخدم TypeScript كان سيُخرج كودًا، أو صيغة يرفضها ماحي الأنواع.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>المشاكل المعجمية تُبلَّغ بفئة <code>LexicalError</code>. و<code>format()</code> يطبع التشخيص كاملًا:</p>
+
+    <div class="code">
+      <div class="code-label"><span>output</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>SyntaxError: Mismatched closing tag: expected &lt;/span&gt; but found &lt;/div&gt;
+  at pages/bad.kjs:2:9
+  &lt;span&gt;hi&lt;/div&gt;</code></pre>
+    </div>
+
+    <div class="pager">
+      <a href="cli.html">→ CLI والإعدادات</a>
+      <a href="language.html">اللغة ←</a>
+    </div>
+  </main>
+</div>
+
+<footer class="footer">
+  KernixJS 0.11.2 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+</footer>
+
+</body>
+</html>

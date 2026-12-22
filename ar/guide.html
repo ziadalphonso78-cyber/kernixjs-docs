@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الدليل — KernixJS</title>
+<meta name="description" content="كيف يُرتَّب مشروع KernixJS، وكيف يُنفَّذ الطلب، وكيف يعمل التوجيه والـ actions والـ layouts واستيراد CSS والجلسات وCSRF وصفحات الأخطاء.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../kernix-docs.css">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<script src="../kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
+  <a class="brand" href="index.html"><span class="brand-mark"></span>KernixJS<span class="version-chip">0.11.2</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">التثبيت</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="../guide.html" hreflang="en" lang="en" title="English" aria-label="Switch to English">EN</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="تبديل المظهر">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">البداية</p>
+      <ul>
+        <li><a href="index.html">نظرة عامة</a></li>
+        <li><a href="index.html#install">التثبيت</a></li>
+        <li><a href="index.html#first-page">أول صفحة لك</a></li>
+        <li><a href="index.html#status">ما يعمل</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">الدليل</p>
+      <ul>
+        <li><a href="guide.html#project">هيكل المشروع</a></li>
+        <li><a href="guide.html#requests">كيف يُنفَّذ الطلب</a></li>
+        <li><a href="guide.html#routing">التوجيه</a></li>
+        <li><a href="guide.html#actions">actions والنماذج</a></li>
+        <li><a href="guide.html#layouts">layouts وقشرة HTML</a></li>
+        <li><a href="guide.html#css">استيراد CSS</a></li>
+        <li><a href="guide.html#sessions">الجلسات وCSRF</a></li>
+        <li><a href="guide.html#errors">صفحات الأخطاء</a></li>
+        <li><a href="guide.html#modes">static وhybrid وSPA</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">المرجع</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">الإعدادات</a></li>
+        <li><a href="api.html">API</a></li>
+        <li><a href="api.html#runtime">runtime</a></li>
+        <li><a href="api.html#client">client runtime</a></li>
+        <li><a href="api.html#server">server</a></li>
+        <li><a href="api.html#types">الأنواع</a></li>
+        <li><a href="api.html#errors">الأخطاء</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">اللغة</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="language.html#aml">AML</a></li>
+        <li><a href="language.html#boundaries">الصياغة المرفوضة</a></li>
+        <li><a href="language.html#kts">TypeScript (.kts)</a></li>
+        <li><a href="language.html#decorators">الديكوريتورز</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="content">
+    <h1>الدليل</h1>
+    <p class="lead">كيف يُرتَّب المشروع، وكيف يمرّ الطلب الواحد عبر الخادم، وماذا يفعل كل مجلد.</p>
+
+    <h2 id="project">هيكل المشروع</h2>
+
+    <div class="code">
+      <div class="code-label"><span>project</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>my-app/
+  kernix.config.js          configuration, the only config file
+  index.html                optional plain HTML document shell
+  src/
+    layouts/root.kjs        optional layout wrapped around every page
+    pages/index.kjs         -> /
+    pages/404.kjs           -> the not-found page
+    pages/product/[id].kts  -> /product/:id  (TypeScript, erased at compile time)
+    pages/product/[id].kjs  -> /product/:id
+    actions/cart/add.kjs    -> POST /cart/add
+    components/Card.kjs
+    data/products.js        plain ES modules are copied as they are
+    styles/app.css          copied to /styles/app.css
+  public/                   copied to the root of the served site</code></pre>
+    </div>
+
+    <p>الأمر <code>kernixjs build</code> يكتب كل شيء داخل <code>.kernix/</code>، وهو مجلد مولَّد مكانه في <code>.gitignore</code>:</p>
+
+    <div class="code">
+      <div class="code-label"><span>.kernix</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>.kernix/
+  server/        compiled JavaScript, mirroring src/
+  public/        static assets, and rendered HTML when rendering is static or hybrid
+  routes.json    the page and action routes the server reads
+  sessions/      one JSON file per session
+  session-secret the cookie signing secret, written on first use</code></pre>
+    </div>
+
+    <p>الملفات المنتهية بـ <code>.kjs</code> و<code>.kts</code> تُترجم. أما ملفات <code>.js</code> و<code>.json</code> العادية داخل <code>src/</code> فتُنسخ بجوار المخرجات المترجمة، فتبقى الاستيرادات بينها عاملة.</p>
+
+    <h2 id="requests">كيف يُنفَّذ الطلب</h2>
+
+    <p>طلب <code>GET</code> لصفحة:</p>
+    <ol>
+      <li>الراوتر يطابق المسار مع routes الصفحات المترجمة ويستخرج الشرائح الديناميكية، فيطابق <code>/product/clay-cup</code> الملف <code>pages/product/[id].kjs</code> مع <code>{ id: 'clay-cup' }</code>.</li>
+      <li>تُنفَّذ <code>load(context)</code> في وحدة الصفحة، إن كانت تصدّرها، وتُعيد البيانات.</li>
+      <li>يُنادى التصدير الافتراضي بخصائص الصفحة، ويُعيد شجرة من الـ virtual nodes.</li>
+      <li>الملف <code>src/layouts/root.kjs</code> يلفّ هذه الشجرة ويستقبلها كـ <code>children</code>؛ أو يستقبل ملف <code>index.html</code> في جذر المشروع الصفحة المصيَّرة في موضع الصفحة. وإن لم يوجد أيٌّ منهما يُستخدم مستند افتراضي.</li>
+      <li>المصيّر يحوّل الشجرة إلى HTML، والاستجابة تحمل كوكي الجلسة.</li>
+    </ol>
+
+    <p>أما طلب <code>POST</code> إلى مسار action فيتجاوز كل ذلك: تُنادى الوحدة المطابقة داخل <code>src/actions</code> بـ <code>{ form, params, query, session, csrf, request, url }</code>، وتصبح قيمتها المُعادة هي الاستجابة.</p>
+
+    <p>وكل ما عدا ذلك:</p>
+    <ul>
+      <li>طلب <code>GET</code> أو <code>HEAD</code> لمسار له امتداد ملف يُقدَّم من <code>.kernix/public</code> إن كان الملف موجودًا، قبل النظر في أي route.</li>
+      <li>طلب <code>POST</code> لمسار بلا action يرد بـ <code>405</code>، وتُصيّره <code>pages/405.kjs</code> إن كان موجودًا في المشروع.</li>
+      <li>حجم جسم الطلب محدود بـ 1 MB.</li>
+    </ul>
+
+    <h2 id="routing">التوجيه</h2>
+
+    <p>التوجيه قائم على الملفات. أي ملف داخل <code>src/pages</code> يصبح route:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الملف</th><th>المسار</th></tr></thead>
+        <tbody>
+          <tr><td><code>pages/index.kjs</code></td><td><code>/</code></td></tr>
+          <tr><td><code>pages/cart.kjs</code></td><td><code>/cart</code></td></tr>
+          <tr><td><code>pages/product/[id].kjs</code></td><td><code>/product/:id</code></td></tr>
+          <tr><td><code>pages/blog/2026/[slug].kjs</code></td><td><code>/blog/2026/:slug</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>الـ route الثابت يفوز على الديناميكي عند تطابق الاثنين، فيغلب <code>pages/product/new.kjs</code> على <code>pages/product/[id].kjs</code>. وتصل المعاملات في <code>load({ params })</code> وفي خصائص الصفحة، بعد فك ترميزها.</p>
+
+    <p>ويمكن للصفحة أن تصدّر <code>load</code>، أو مكوّنًا افتراضيًا، أو كليهما. وترجمة ملف داخل <code>pages/</code> بلا تصدير افتراضي خطأ.</p>
+
+    <h3>غير مُنفَّذ</h3>
+    <ul>
+      <li>الشرائح التي تلتقط الباقي (<code>[...rest]</code>)، والشرائح الاختيارية، ومجموعات الـ routes.</li>
+      <li>الـ layouts المتداخلة، واختيار وضع التصيير لكل route.</li>
+    </ul>
+
+    <h2 id="actions">actions والنماذج</h2>
+
+    <p>أي ملف داخل <code>src/actions</code> يصبح نقطة <code>POST</code> على المسار الذي يحدده اسمه:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الملف</th><th>نقطة الوصول</th></tr></thead>
+        <tbody>
+          <tr><td><code>actions/cart/add.kjs</code></td><td><code>POST /cart/add</code></td></tr>
+          <tr><td><code>actions/checkout/place.kjs</code></td><td><code>POST /checkout/place</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>يستقبل التصدير الافتراضي <code>{ form, params, query, session, csrf, request, url }</code>. جسم الطلب المُرمَّز بـ URL يُفكّ إلى <code>form</code> كسلاسل نصية؛ والمفتاح المتكرر يصبح مصفوفة. أما الجسم المُرسل كـ <code>application/json</code> فيُفكّ كـ JSON.</p>
+
+    <p>ويمكنه أن يُعيد:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>القيمة المُعادة</th><th>الاستجابة</th></tr></thead>
+        <tbody>
+          <tr><td><code>redirect('/path')</code> من <code>kernixjs/server</code></td><td><code>303</code> مع <code>Location</code></td></tr>
+          <tr><td><code>json(data)</code>، <code>text(body)</code>، <code>html(body)</code></td><td>ذلك الجسم بنوع المحتوى المطابق</td></tr>
+          <tr><td><code>{ redirect: '/path' }</code></td><td><code>303</code> مع <code>Location</code></td></tr>
+          <tr><td>لا شيء</td><td><code>303</code> إلى <code>Referer</code>، أو إلى <code>/</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="code">
+      <div class="code-label"><span>src/actions/cart/add.kjs</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>import { addToCart } from '../../lib/cart.js';
+import { redirect } from 'kernixjs/server';
+
+export default function addToCartAction({ form, session }) {
+  if (form.id) addToCart(session, form.id);
+  return redirect('/cart');
+}</code></pre>
+    </div>
+
+    <p>يجب أن يحمل النموذج رمز CSRF الخاص بالجلسة، في حقل <code>_csrf</code> مخفي أو في ترويسة <code>x-kernix-csrf</code>. راجع <a href="guide.html#sessions">الجلسات وCSRF</a>.</p>
+
+    <h2 id="layouts">layouts وقشرة HTML</h2>
+
+    <h3>layout بـ <code>.kjs</code></h3>
+
+    <p>الملف <code>src/layouts/root.kjs</code> يُعيد المستند كاملًا ويستقبل الصفحة كـ <code>children</code>. ويحفظ doctype و<code>lang</code> و<code>dir</code> في مكان واحد، وهكذا يصبح موقع من اليمين إلى اليسار خاصية واحدة.</p>
+
+    <div class="code">
+      <div class="code-label"><span>src/layouts/root.kjs</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>export default function RootLayout({ children, data }) {
+  const title = data &amp;&amp; data.title ? data.title : 'My site';
+  return (
+    &lt;html lang="en"&gt;
+      &lt;head&gt;
+        &lt;meta charset="utf-8" /&gt;
+        &lt;title&gt;{title}&lt;/title&gt;
+        &lt;link rel="stylesheet" href="/styles/app.css" /&gt;
+      &lt;/head&gt;
+      &lt;body&gt;&lt;main&gt;{children}&lt;/main&gt;&lt;/body&gt;
+    &lt;/html&gt;
+  );
+}</code></pre>
+    </div>
+
+    <h3>قشرة HTML عادية</h3>
+
+    <p>ضع ملف <code>index.html</code> في جذر المشروع، بجوار <code>package.json</code>، فيحلّ محل الـ layout. وهو HTML عادي، فيستخدم <code>class</code> لا <code>className</code>.</p>
+
+    <div class="code">
+      <div class="code-label"><span>index.html</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="utf-8"&gt;
+    &lt;title&gt;&lt;!-- kernix:title --&gt;&lt;/title&gt;
+    &lt;link rel="stylesheet" href="/styles/app.css"&gt;
+  &lt;/head&gt;
+  &lt;body class="site"&gt;
+    &lt;header&gt;My site&lt;/header&gt;
+    &lt;section&gt;
+      &lt;!-- kernix:page --&gt;
+    &lt;/section&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+    </div>
+
+    <ul>
+      <li>تعليق <code>&lt;!-- kernix:page --&gt;</code> واحد بالضبط يوضع في الـ body، في موضع يقبل محتوى block. غيابه أو تكراره أو وضعه في مكان خاطئ يُفشل البناء مع تحديد الموقع في <code>index.html</code>. وأي نص يشبهه داخل سكربت أو خاصية أو template لا يُحتسب.</li>
+      <li>الموضع الاختياري <code>&lt;title&gt;&lt;!-- kernix:title --&gt;&lt;/title&gt;</code> يستخدم النص غير الفارغ المُعاد باسم <code>title</code> من <code>load()</code>، مع تهريبه كنص. وإن غاب أو كان فارغًا يصبح العنوان <code>KernixJS</code>. وأي <code>&lt;title&gt;</code> مكتوب حرفيًا يبقى كما هو.</li>
+      <li>القشرة لا تُترجم ولا يُعاد تنسيقها. وباستثناء ملء المواضع وإضافة علامات الإطار في استجابات hybrid أو SPA، تُخرج كما كُتبت.</li>
+      <li>بوجود قشرة لا يلفّ الـ root layout الصفحة، فكل شيء مشترك مكانه <code>index.html</code>.</li>
+      <li>الأمر <code>kernixjs dev</code> يعيد البناء عند تغيّر <code>index.html</code> في الجذر.</li>
+    </ul>
+
+    <h2 id="css">استيراد CSS</h2>
+
+    <p>استيراد ثابت بأثر جانبي في وحدة <code>.kjs</code> أو <code>.kts</code> يربط ملف أنماط بالصفحة التي تستورده، مباشرة أو عبر مكوّن أو عبر الـ layout النشط.</p>
+
+    <div class="code">
+      <div class="code-label"><span>src/pages/index.kjs</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>import '../styles/base.css';
+import Card from '../components/Card.kts';
+import './home.css';
+
+export default function Home() {
+  return &lt;main className="home"&gt;&lt;Card /&gt;&lt;/main&gt;;
+}</code></pre>
+    </div>
+
+    <ul>
+      <li>المسار نسبةً إلى الملف المستورِد، ويجب أن يشير إلى ملف <code>.css</code> داخل مجلد المصدر (<code>src</code> افتراضيًا). غياب الملف، أو مسار خارج هذه الشجرة، يوقف البناء عند سطر الاستيراد.</li>
+      <li>CSS modules، والاستيراد المسمّى والافتراضي، والاستيراد الديناميكي، واللواحق مثل query أو fragment، غير مدعومة.</li>
+      <li>يُحذف الاستيراد من JavaScript ويُكتب ملف الأنماط كما هو. وتحصل الصفحة على <code>&lt;link rel="stylesheet"&gt;</code> في الـ head، سواء استخدمت <code>index.html</code> أو root layout أو المستند الافتراضي. لا يوجد عزل (scoping) ولا معالجة ولا تضمين.</li>
+      <li>بدءًا من الـ layout النشط ثم الصفحة، يمشي البناء على الاستيرادات الثابتة وإعادة التصدير بترتيب المصدر، بالعمق أولًا، ويُخرج أول ظهور لكل ملف أنماط فعلي مرة واحدة في كل صفحة. والاستيرادات الثابتة تُحتسب حتى لو كان المكوّن يُصيّر شرطيًا.</li>
+      <li>الأمر <code>kernixjs build</code> يكتب مسارات أصول ثابتة تحت <code>/__kernix/styles/</code> وينسخ الملفات تحت ذلك المسار في <code>.kernix/public/</code>. أبقِ هذا المسار متاحًا على المضيف.</li>
+      <li>الأمر <code>kernixjs dev</code> يضع رقم إصدار محتوى في رابط كل ملف أنماط، ويعيد البناء عند التعديل.</li>
+      <li>الصور والخطوط المشار إليها من ملف أنماط مستورَد مكانها <code>public/</code>، وتستخدم مسارات من جذر الموقع مثل <code>url('/images/icon.svg')</code>.</li>
+    </ul>
+
+    <p>واصطلاح <code>src/styles/</code> يعمل أيضًا: هذا المجلد يُنسخ إلى <code>/styles/</code> ويمكن ربطه يدويًا.</p>
+
+    <h2 id="sessions">الجلسات وCSRF</h2>
+
+    <p>الجلسة كائن JSON مرتبط بكوكي موقّع اسمه <code>kernix.sid</code>.</p>
+
+    <ul>
+      <li>الكوكي يحمل <code>&lt;uuid&gt;.&lt;hmac&gt;</code>. ويُتحقَّق من الـ HMAC بـ <code>timingSafeEqual</code> قبل الوثوق بالمعرّف، فالكوكي المزوَّر يُعامَل كأنه غير موجود. والكوكي <code>HttpOnly</code> و<code>SameSite=Lax</code>، ويعيش بقدر <code>session.ttlMs</code>.</li>
+      <li>سر التوقيع يُقرأ من <code>.kernix/session-secret</code> ويُولَّد عند أول استخدام بصلاحية <code>0600</code>. اضبط <code>session.secret</code> في <code>kernix.config.js</code> لتوفيره من متغيّرات البيئة بدلًا من ذلك؛ ويجب ألا يقل عن 16 حرفًا.</li>
+      <li>بيانات الجلسة تُكتب في <code>.kernix/sessions/&lt;id&gt;.json</code> (بصلاحية <code>0600</code>) بعد أي طلب يغيّرها، وتُقرأ عند الطلب، فتبقى كل جلسة حيّة بعد إعادة التشغيل أو مع عملية ثانية.</li>
+      <li>الملفات المنتهية صلاحيتها تُحذف عند بدء التشغيل. و<code>session.ttlMs</code> يحدد العمر، وهو سبعة أيام افتراضيًا.</li>
+    </ul>
+
+    <div class="code">
+      <div class="code-label"><span>kernix.config.js</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>export default {
+  session: { ttlMs: 1000 * 60 * 60 * 12, dir: 'sessions' }
+};</code></pre>
+    </div>
+
+    <p>ملف JSON واحد لكل جلسة يناسب عملية واحدة. أما مخزن مشترك (Redis أو قاعدة بيانات) فهو قرار لاحق، لا أمر مخفي.</p>
+
+    <h3>CSRF</h3>
+
+    <p>كل جلسة تحمل رمزًا، متاحًا للصفحات والـ actions باسم <code>csrf</code>. ومع <code>csrf: true</code>، وهي القيمة الافتراضية، يُرفض أي <code>POST</code> بـ <code>403</code> إلا إذا أعاد الرمز:</p>
+
+    <ul>
+      <li>في الجسم باسم <code>_csrf</code>، وهذا ما يفعله النموذج، أو</li>
+      <li>في ترويسة <code>x-kernix-csrf</code>، وهذا ما يفعله <code>fetch</code> أو عميل JSON.</li>
+    </ul>
+
+    <div class="code">
+      <div class="code-label"><span>نموذج يُرسل POST</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>&lt;form method="post" action="/cart/add"&gt;
+  &lt;input type="hidden" name="_csrf" value={csrf} /&gt;
+  &lt;input type="hidden" name="id" value={product.id} /&gt;
+  &lt;button type="submit"&gt;Add to cart&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+    </div>
+
+    <p>المقارنة بزمن ثابت وتُجرى قبل الـ action، فالطلب المرفوض لا يلمس الجلسة أبدًا. أما <code>POST</code> عابر للمواقع من متصفح لم يزر الموقع من قبل فيحصل على جلسة جديدة تمامًا برمز لا يستطيع المهاجم تخمينه، ويُرفض. و<code>csrf: false</code> يوقف الفحص لمشروع يوثّق طلبات <code>POST</code> بطريقة أخرى.</p>
+
+    <h2 id="errors">صفحات الأخطاء</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الملف</th><th>تُستخدم لـ</th></tr></thead>
+        <tbody>
+          <tr><td><code>src/pages/404.kjs</code></td><td>لا route مطابق</td></tr>
+          <tr><td><code>src/pages/403.kjs</code></td><td>طلب POST بلا رمز CSRF صالح</td></tr>
+          <tr><td><code>src/pages/500.kjs</code></td><td>صفحة أو action رفع استثناءً</td></tr>
+          <tr><td><code>src/pages/405.kjs</code></td><td>method لا يخدمه الخادم على هذا المسار</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>كل منها يُصيَّر عبر layout المشروع بكود الحالة الخاص به، ويستقبل <code>error</code>:</p>
+
+    <ul>
+      <li>في التطوير: <code>{ status, message, stack }</code></li>
+      <li>في الإنتاج: <code>{ status, message: 'Something went wrong. The error was logged on the server.' }</code></li>
+    </ul>
+
+    <p>الخطأ الحقيقي يُسجَّل دائمًا على الخادم. وأي فشل داخل صفحة خطأ يرجع إلى مستند عادي، فصفحة الخطأ لا تحوّل فشلًا واحدًا إلى انهيار. وبدون الملف تُرسل رسالة HTML عادية مع كود الحالة.</p>
+
+    <h2 id="modes">static وhybrid وSPA</h2>
+
+    <p>مفتاحان في الإعدادات يحددان كيف تصل الصفحة إلى المتصفح: <code>mode</code> و<code>rendering</code>.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الإعداد</th><th>ما يفعله</th></tr></thead>
+        <tbody>
+          <tr><td><code>mode: 'mpa'</code></td><td>صفحات مصيَّرة على الخادم. بلا client runtime في الصفحة: لا hydration، ولا راوتر في المتصفح، ولا حزمة JavaScript. النماذج تُرسل بشكل عادي ويجيب الخادم بـ redirect.</td></tr>
+          <tr><td><code>mode: 'hybrid'</code> أو <code>'spa'</code></td><td>نفس HTML المُصيَّر على الخادم، مع حزمة client تُهدرنه وتوجّه روابط نفس المصدر داخل المتصفح. الاسمان يشتركان في تنفيذ واحد اليوم؛ و<code>'spa'</code> يحتاج خادمًا إضافةً إلى ذلك، فيُرفض معه <code>rendering: 'static'</code>.</td></tr>
+          <tr><td><code>rendering: 'ssr'</code></td><td>يُنتَج HTML مع كل طلب.</td></tr>
+          <tr><td><code>rendering: 'static'</code> أو <code>'hybrid'</code></td><td>الأمر <code>kernixjs build</code> يكتب أيضًا HTML لكل route بلا شريحة ديناميكية، داخل <code>.kernix/public</code>: ملف <code>index.html</code> للمسار <code>/</code> و<code>&lt;path&gt;/index.html</code> للباقي. والـ routes الديناميكية تُتجاوز.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>ما يُخرجه بناء hybrid</h3>
+
+    <p>البناء ينسخ الشجرة المترجمة والـ runtime إلى <code>.kernix/public/client/</code>، ويكتب وحدة إدخال واحدة لكل صفحة تحت <code>client/pages/</code>. وبعدها تحمل استجابة الصفحة ثلاثة أجزاء إضافية قبل <code>&lt;/body&gt;</code>:</p>
+
+    <ul>
+      <li>import map يشير بـ <code>kernixjs/runtime</code> إلى <code>/client/runtime/index.js</code> وبـ <code>kernixjs/runtime/client</code> إلى <code>/client/runtime/client.js</code>، فتعمل الوحدات المترجمة نفسها في المكانين؛</li>
+      <li><code>&lt;script id="kernix-data" type="application/json"&gt;</code> يحمل <code>data</code> و<code>params</code> و<code>query</code> و<code>url</code> و<code>csrf</code> والجزء العلني من الجلسة، فتُهدرن الصفحة بدون طلب ثانٍ. ومفاتيح الجلسة التي تبدأ بـ <code>_</code> لا تخرج من الخادم أبدًا؛</li>
+      <li>وحدة إدخال الصفحة نفسها.</li>
+    </ul>
+
+    <p>وحدة الإدخال تُعيد إنشاء الشجرة نفسها، وتستدعي <code>hydrate()</code> فيُتبنّى DOM الخادم بدل إعادة بنائه، ثم تشغّل الراوتر. وتكشف أيضًا <code>window.kernix = { store, bus, data }</code>.</p>
+
+    <p>الـ hydration يترك ثلاثة خصائص، وبها تعرف ما حدث: <code>data-kernix-hydrated</code>، و<code>data-kernix-adopted</code> (عُقد أُبقيت)، و<code>data-kernix-created</code> (عُقد أُعيد بناؤها لأنها لم تتطابق).</p>
+
+    <h3>راوتر المتصفح</h3>
+
+    <p>النقر على رابط من نفس المصدر يُعترض، ويُجلب HTML الصفحة التالية، ويُستبدل الـ body، وتُستورد وحدة إدخال تلك الصفحة لتُهدرن العلامات الجديدة. وعنصر document يبقى، فلا يضيع أي شيء مرتبط به.</p>
+
+    <ul>
+      <li>النقرة تُترك كما هي إن لم تكن نقرة يسرى عادية، أو كانت مع مفتاح تعديل، أو كان لها <code>target</code> غير <code>_self</code>، أو حملت <code>download</code>، أو أشارت إلى مصدر آخر، أو بدأ رابطها بـ <code>#</code> أو <code>mailto:</code> أو <code>tel:</code> أو <code>javascript:</code>.</li>
+      <li>روابط ملفات الأنماط التي يولّدها الإطار وحدها تُستبدل، فلا تبقى أنماط route غادرته نشطة. أما الروابط التي كتبتها بنفسك فلا تُمسّ.</li>
+      <li>إن لم تكن الاستجابة HTML أو لم تكن ناجحة، يقوم المتصفح بتصفّح كامل بدل ذلك.</li>
+      <li>زرّا الرجوع والتقدّم يُعالجان عبر <code>popstate</code>.</li>
+    </ul>
+
+    <h3>الحالة في المتصفح</h3>
+
+    <p><code>createStore</code> و<code>createEventBus</code> للـ client فقط. وأثناء التصيير على الخادم تستقبل الصفحة <code>store: null</code> و<code>bus: null</code>، لأن قيمة تعيش في تبويب واحد لا يمكن أن تكون جزءًا من مخرجات الخادم. فالمكوّن الذي يقرأهما أثناء التصيير يجب أن يتحقق من وجودهما، وأي قيمة يجب أن تبقى بعد إعادة التحميل مكانها الجلسة.</p>
+
+    <div class="code">
+      <div class="code-label"><span>مكوّن يتحقق من client state</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>export default function Counter({ store }) {
+  const count = store ? store.get('count') : 0;
+  return (
+    &lt;button onClick={() =&gt; store &amp;&amp; store.set('count', count + 1)}&gt;
+      {count}
+    &lt;/button&gt;
+  );
+}</code></pre>
+    </div>
+
+    <div class="pager">
+      <a href="index.html">→ نظرة عامة</a>
+      <a href="cli.html">CLI والإعدادات ←</a>
+    </div>
+  </main>
+</div>
+
+<footer class="footer">
+  KernixJS 0.11.2 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+</footer>
+
+</body>
+</html>

@@ -1,5 +1,22 @@
 (function () {
   var root = document.documentElement;
+  var isAr = root.getAttribute('lang') === 'ar';
+  var TEXT = isAr ? {
+    copy: 'نسخ',
+    copied: 'تم النسخ',
+    light: 'الوضع الفاتح',
+    dark: 'الوضع الداكن',
+    toLight: 'التبديل إلى الوضع الفاتح',
+    toDark: 'التبديل إلى الوضع الداكن'
+  } : {
+    copy: 'copy',
+    copied: 'copied',
+    light: 'Light theme',
+    dark: 'Dark theme',
+    toLight: 'Switch to light theme',
+    toDark: 'Switch to dark theme'
+  };
+
   var stored = null;
   try { stored = localStorage.getItem('kernix-theme'); } catch (e) { stored = null; }
   if (stored === 'dark' || stored === 'light') {
@@ -13,8 +30,8 @@
     if (!button) return;
     var dark = root.getAttribute('data-theme') === 'dark';
     button.textContent = dark ? '☀' : '☾';
-    button.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
-    button.setAttribute('title', dark ? 'Light theme' : 'Dark theme');
+    button.setAttribute('aria-label', dark ? TEXT.toLight : TEXT.toDark);
+    button.setAttribute('title', dark ? TEXT.light : TEXT.dark);
   }
 
   document.addEventListener('click', function (event) {
@@ -34,6 +51,16 @@
       return;
     }
 
+    var langLink = event.target.closest && event.target.closest('.lang-btn');
+    if (langLink) {
+      var lang = langLink.getAttribute('hreflang');
+      if (lang) {
+        try { localStorage.setItem('kernix-lang', lang); } catch (e) {}
+        try { sessionStorage.clear(); } catch (e) {}
+      }
+      return;
+    }
+
     var copyButton = event.target.closest && event.target.closest('.copy-btn');
     if (copyButton) {
       var block = copyButton.closest('.code');
@@ -41,10 +68,10 @@
       if (!pre) return;
       var text = pre.innerText;
       var done = function () {
-        copyButton.textContent = 'copied';
+        copyButton.textContent = TEXT.copied;
         copyButton.classList.add('done');
         setTimeout(function () {
-          copyButton.textContent = 'copy';
+          copyButton.textContent = TEXT.copy;
           copyButton.classList.remove('done');
         }, 1600);
       };

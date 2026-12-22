@@ -21,6 +21,16 @@ kernix-docs.js    theme toggle, mobile navigation, copy buttons
 
 The site is at <https://ziadalphonso78-cyber.github.io/kernixjs-docs/>.
 
+## Arabic edition
+
+Every page has a full Arabic translation under `ar/`, served at `/ar/`. English is the default; the `EN` / `ع` button in the header of every page switches to the same page in the other language and remembers the choice in `localStorage` (`kernix-lang`). The Arabic pages are `dir="rtl"` with the Cairo webfont, while code blocks and signatures stay left-to-right and are copied verbatim from the English page, so an example can never drift between the two editions.
+
+```text
+ar/index.html     ar/guide.html     ar/api.html     ar/language.html     ar/cli.html
+```
+
+The RTL rules live in `kernix-docs.css` under `[dir="rtl"]`, and the language switch and its persisted preference are in `kernix-docs.js`. A small inline script in each page's head applies the saved preference before the page paints. When the English text changes, update `ar/` in the same commit.
+
 ## Publishing
 
 Pages is configured for this repository with **Settings → Pages → Deploy from a branch**, branch `main`, folder `/ (root)`. Every push to `main` republishes within about a minute.
