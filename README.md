@@ -31,6 +31,10 @@ ar/index.html     ar/guide.html     ar/api.html     ar/language.html     ar/cli.
 
 The RTL rules live in `kernix-docs.css` under `[dir="rtl"]`, and the language switch and its persisted preference are in `kernix-docs.js`. A small inline script in each page's head applies the saved preference before the page paints. When the English text changes, update `ar/` in the same commit.
 
+## Brand assets
+
+`brand/` holds Ziad's processed logo files (`kernixjs-mark.png`, the 96px header copy `kernixjs-mark-96.png`, and `kernixjs-lockup.png`), plus `favicon-32.png` and `apple-touch-icon.png` at the repository root. The header of every page, English and Arabic, uses the mark at 28px (24px under 900px); the mark is transparent and reads on both the light and the dark theme.
+
 ## Publishing
 
 Pages is configured for this repository with **Settings → Pages → Deploy from a branch**, branch `main`, folder `/ (root)`. Every push to `main` republishes within about a minute.

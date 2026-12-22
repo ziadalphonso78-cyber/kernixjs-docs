@@ -27,6 +27,8 @@
   } catch (e) {}
 })();
 </script>
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="kernix-docs.css">
 <script src="kernix-docs.js" defer></script>
 </head>
@@ -34,7 +36,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
-  <a class="brand" href="index.html"><span class="brand-mark"></span>KernixJS<span class="version-chip">0.11.2</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.11.2</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">Install</a>
@@ -224,23 +226,25 @@ export default function addToCartAction({ form, session }) {
 
     <h3>A layout in <code>.kjs</code></h3>
 
-    <p><code>src/layouts/root.kjs</code> returns the whole document and receives the page as <code>children</code>. It keeps the doctype, <code>lang</code> and <code>dir</code> in one place, which is how a right-to-left site is one attribute.</p>
+    <p><code>src/layouts/root.kjs</code> returns the whole document and receives the page as <code>children</code>. The renderer writes the doctype; the layout owns <code>&lt;html&gt;</code>, <code>lang</code> and <code>dir</code> in one place, which is how a right-to-left site is one attribute.</p>
 
     <div class="code">
       <div class="code-label"><span>src/layouts/root.kjs</span><button class="copy-btn" type="button">copy</button></div>
-      <pre><code>export default function RootLayout({ children, data }) {
+      <pre><code>import { defineAML } from 'kernixjs/runtime';
+
+export default defineAML((aml, { children, data }) =&gt; {
   const title = data &amp;&amp; data.title ? data.title : 'My site';
-  return (
-    &lt;html lang="en"&gt;
-      &lt;head&gt;
-        &lt;meta charset="utf-8" /&gt;
-        &lt;title&gt;{title}&lt;/title&gt;
-        &lt;link rel="stylesheet" href="/styles/app.css" /&gt;
-      &lt;/head&gt;
-      &lt;body&gt;&lt;main&gt;{children}&lt;/main&gt;&lt;/body&gt;
-    &lt;/html&gt;
-  );
-}</code></pre>
+  aml.html({ lang: 'en' }, () =&gt; {
+    aml.head({}, () =&gt; {
+      aml.meta({ charset: 'utf-8' });
+      aml.title({}, title);
+      aml.link({ rel: 'stylesheet', href: '/styles/app.css' });
+    });
+    aml.body({}, () =&gt; {
+      aml.main({}, () =&gt; aml.embed(children));
+    });
+  });
+});</code></pre>
     </div>
 
     <h3>A plain HTML shell</h3>
@@ -282,10 +286,13 @@ export default function addToCartAction({ form, session }) {
       <pre><code>import '../styles/base.css';
 import Card from '../components/Card.kts';
 import './home.css';
+import { defineAML } from 'kernixjs/runtime';
 
-export default function Home() {
-  return &lt;main className="home"&gt;&lt;Card /&gt;&lt;/main&gt;;
-}</code></pre>
+export default defineAML((aml) =&gt; {
+  aml.main({ className: 'home' }, () =&gt; {
+    aml.component(Card);
+  });
+});</code></pre>
     </div>
 
     <ul>
@@ -331,11 +338,19 @@ export default function Home() {
 
     <div class="code">
       <div class="code-label"><span>a form that posts</span><button class="copy-btn" type="button">copy</button></div>
-      <pre><code>&lt;form method="post" action="/cart/add"&gt;
-  &lt;input type="hidden" name="_csrf" value={csrf} /&gt;
-  &lt;input type="hidden" name="id" value={product.id} /&gt;
-  &lt;button type="submit"&gt;Add to cart&lt;/button&gt;
-&lt;/form&gt;</code></pre>
+      <pre><code>import { defineAML } from 'kernixjs/runtime';
+
+export function load() {
+  return { product: { id: 'clay-cup', name: 'Clay cup' } };
+}
+
+export default defineAML((aml, { csrf, data }) =&gt; {
+  aml.form({ method: 'post', action: '/cart/add' }, () =&gt; {
+    aml.input({ type: 'hidden', name: '_csrf', value: csrf });
+    aml.input({ type: 'hidden', name: 'id', value: data.product.id });
+    aml.button({ type: 'submit' }, 'Add to cart');
+  });
+});</code></pre>
     </div>
 
     <p>The comparison is constant-time and runs before the action, so a rejected request never touches the session. A cross-site POST from a browser that has never visited the site gets a brand new session with a token the attacker cannot guess, and is refused. <code>csrf: false</code> turns the check off for a project that authenticates POSTs some other way.</p>
@@ -410,13 +425,14 @@ export default function Home() {
 
     <div class="code">
       <div class="code-label"><span>a component that guards client state</span><button class="copy-btn" type="button">copy</button></div>
-      <pre><code>export default function Counter({ store }) {
+      <pre><code>export default function Counter(aml, { store }) {
   const count = store ? store.get('count') : 0;
-  return (
-    &lt;button onClick={() =&gt; store &amp;&amp; store.set('count', count + 1)}&gt;
-      {count}
-    &lt;/button&gt;
-  );
+  aml.button({ type: 'button' }, () =&gt; {
+    aml.text(count);
+    aml.on('click', () =&gt; {
+      if (store) store.set('count', count + 1);
+    });
+  });
 }</code></pre>
     </div>
 

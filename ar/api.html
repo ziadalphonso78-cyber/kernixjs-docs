@@ -8,6 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="stylesheet" href="../kernix-docs.css">
 <script>
 (function () {
@@ -37,7 +39,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
-  <a class="brand" href="index.html"><span class="brand-mark"></span>KernixJS<span class="version-chip">0.11.2</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.11.2</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">التثبيت</a>
@@ -133,7 +135,7 @@
     <div class="api-item">
       <h3 id="defineaml"><code>defineAML(render)</code></h3>
       <span class="sig">defineAML(render: (aml: AML, props: Props) =&gt; void | AMLNode | null | undefined): (props?: Props) =&gt; AMLNode</span>
-      <p>يلفّ دالة بناء في صورة مكوّن: الخادم يصيّره إلى HTML، والمتصفح ينادي الدالة نفسها ويُهدرن ذلك HTML. وهذا ما تصدّره الصفحة والـ layout والمكوّن افتراضيًا.</p>
+      <p>يلفّ دالة بناء في صورة مكوّن: الخادم يصيّره إلى HTML، والمتصفح ينادي الدالة نفسها ويُهدرن ذلك HTML. والصفحة والـ layout يصدّرانها افتراضيًا. أما المكوّن الذي تناديه بـ <code>aml.component(Card, props)</code> فهو دالة عادية <code>function Card(aml, props)</code>، لأن <code>aml.component</code> يمرّر له الـ builder لا الخصائص وحدها.</p>
     </div>
 
     <div class="api-item">

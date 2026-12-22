@@ -27,6 +27,8 @@
   } catch (e) {}
 })();
 </script>
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="kernix-docs.css">
 <script src="kernix-docs.js" defer></script>
 </head>
@@ -34,7 +36,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
-  <a class="brand" href="index.html"><span class="brand-mark"></span>KernixJS<span class="version-chip">0.11.2</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.11.2</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">Install</a>
@@ -130,7 +132,7 @@
     <div class="api-item">
       <h3 id="defineaml"><code>defineAML(render)</code></h3>
       <span class="sig">defineAML(render: (aml: AML, props: Props) =&gt; void | AMLNode | null | undefined): (props?: Props) =&gt; AMLNode</span>
-      <p>Wraps a builder function as a component: the server renders it to HTML and the browser calls the same function and hydrates that HTML. This is what a page, a layout and a component default-export.</p>
+      <p>Wraps a builder function as a component: the server renders it to HTML and the browser calls the same function and hydrates that HTML. A page and a layout default-export it. A component you call with <code>aml.component(Card, props)</code> is a plain <code>function Card(aml, props)</code> instead, because <code>aml.component</code> hands it the builder rather than props alone.</p>
     </div>
 
     <div class="api-item">

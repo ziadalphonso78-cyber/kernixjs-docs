@@ -84,24 +84,11 @@ code, pre, kbd, samp {
 }
 .brand:hover { text-decoration: none; }
 
-.brand-mark {
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
-  background: linear-gradient(135deg, #4338ca, #7c3aed 55%, #0ea5e9);
-  display: inline-block;
-  position: relative;
+.brand-logo {
+  width: auto;
+  height: 28px;
+  display: block;
   flex: none;
-}
-.brand-mark::after {
-  content: "";
-  position: absolute;
-  inset: 7px;
-  border: 2px solid #fff;
-  border-radius: 3px;
-  border-right-color: transparent;
-  border-bottom-color: transparent;
-  transform: rotate(45deg);
 }
 
 .version-chip {
@@ -613,4 +600,8 @@ dl.props dd { margin: 0.15rem 0 0 1.1rem; font-size: 0.92rem; color: var(--fg-mu
     border-left: 0;
     padding: 1.2rem 1.2rem 3rem;
   }
+}
+
+@media (max-width: 900px) {
+  .brand-logo { height: 24px; }
 }

@@ -8,6 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="stylesheet" href="../kernix-docs.css">
 <script>
 (function () {
@@ -37,7 +39,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
-  <a class="brand" href="index.html"><span class="brand-mark"></span>KernixJS<span class="version-chip">0.11.2</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.11.2</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">التثبيت</a>
@@ -227,23 +229,25 @@ export default function addToCartAction({ form, session }) {
 
     <h3>layout بـ <code>.kjs</code></h3>
 
-    <p>الملف <code>src/layouts/root.kjs</code> يُعيد المستند كاملًا ويستقبل الصفحة كـ <code>children</code>. ويحفظ doctype و<code>lang</code> و<code>dir</code> في مكان واحد، وهكذا يصبح موقع من اليمين إلى اليسار خاصية واحدة.</p>
+    <p>الملف <code>src/layouts/root.kjs</code> يُعيد المستند كاملًا ويستقبل الصفحة كـ <code>children</code>. والـ doctype يكتبه المصيّر؛ أما الـ layout فيحفظ <code>&lt;html&gt;</code> و<code>lang</code> و<code>dir</code> في مكان واحد، وهكذا يصبح موقع من اليمين إلى اليسار خاصية واحدة.</p>
 
     <div class="code">
       <div class="code-label"><span>src/layouts/root.kjs</span><button class="copy-btn" type="button">نسخ</button></div>
-      <pre><code>export default function RootLayout({ children, data }) {
+      <pre><code>import { defineAML } from 'kernixjs/runtime';
+
+export default defineAML((aml, { children, data }) =&gt; {
   const title = data &amp;&amp; data.title ? data.title : 'My site';
-  return (
-    &lt;html lang="en"&gt;
-      &lt;head&gt;
-        &lt;meta charset="utf-8" /&gt;
-        &lt;title&gt;{title}&lt;/title&gt;
-        &lt;link rel="stylesheet" href="/styles/app.css" /&gt;
-      &lt;/head&gt;
-      &lt;body&gt;&lt;main&gt;{children}&lt;/main&gt;&lt;/body&gt;
-    &lt;/html&gt;
-  );
-}</code></pre>
+  aml.html({ lang: 'en' }, () =&gt; {
+    aml.head({}, () =&gt; {
+      aml.meta({ charset: 'utf-8' });
+      aml.title({}, title);
+      aml.link({ rel: 'stylesheet', href: '/styles/app.css' });
+    });
+    aml.body({}, () =&gt; {
+      aml.main({}, () =&gt; aml.embed(children));
+    });
+  });
+});</code></pre>
     </div>
 
     <h3>قشرة HTML عادية</h3>
@@ -285,10 +289,13 @@ export default function addToCartAction({ form, session }) {
       <pre><code>import '../styles/base.css';
 import Card from '../components/Card.kts';
 import './home.css';
+import { defineAML } from 'kernixjs/runtime';
 
-export default function Home() {
-  return &lt;main className="home"&gt;&lt;Card /&gt;&lt;/main&gt;;
-}</code></pre>
+export default defineAML((aml) =&gt; {
+  aml.main({ className: 'home' }, () =&gt; {
+    aml.component(Card);
+  });
+});</code></pre>
     </div>
 
     <ul>
@@ -334,11 +341,19 @@ export default function Home() {
 
     <div class="code">
       <div class="code-label"><span>نموذج يُرسل POST</span><button class="copy-btn" type="button">نسخ</button></div>
-      <pre><code>&lt;form method="post" action="/cart/add"&gt;
-  &lt;input type="hidden" name="_csrf" value={csrf} /&gt;
-  &lt;input type="hidden" name="id" value={product.id} /&gt;
-  &lt;button type="submit"&gt;Add to cart&lt;/button&gt;
-&lt;/form&gt;</code></pre>
+      <pre><code>import { defineAML } from 'kernixjs/runtime';
+
+export function load() {
+  return { product: { id: 'clay-cup', name: 'Clay cup' } };
+}
+
+export default defineAML((aml, { csrf, data }) =&gt; {
+  aml.form({ method: 'post', action: '/cart/add' }, () =&gt; {
+    aml.input({ type: 'hidden', name: '_csrf', value: csrf });
+    aml.input({ type: 'hidden', name: 'id', value: data.product.id });
+    aml.button({ type: 'submit' }, 'Add to cart');
+  });
+});</code></pre>
     </div>
 
     <p>المقارنة بزمن ثابت وتُجرى قبل الـ action، فالطلب المرفوض لا يلمس الجلسة أبدًا. أما <code>POST</code> عابر للمواقع من متصفح لم يزر الموقع من قبل فيحصل على جلسة جديدة تمامًا برمز لا يستطيع المهاجم تخمينه، ويُرفض. و<code>csrf: false</code> يوقف الفحص لمشروع يوثّق طلبات <code>POST</code> بطريقة أخرى.</p>
@@ -413,13 +428,14 @@ export default function Home() {
 
     <div class="code">
       <div class="code-label"><span>مكوّن يتحقق من client state</span><button class="copy-btn" type="button">نسخ</button></div>
-      <pre><code>export default function Counter({ store }) {
+      <pre><code>export default function Counter(aml, { store }) {
   const count = store ? store.get('count') : 0;
-  return (
-    &lt;button onClick={() =&gt; store &amp;&amp; store.set('count', count + 1)}&gt;
-      {count}
-    &lt;/button&gt;
-  );
+  aml.button({ type: 'button' }, () =&gt; {
+    aml.text(count);
+    aml.on('click', () =&gt; {
+      if (store) store.set('count', count + 1);
+    });
+  });
 }</code></pre>
     </div>
 
