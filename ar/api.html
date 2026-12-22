@@ -39,7 +39,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.11.2</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.11.3</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">التثبيت</a>
@@ -338,7 +338,8 @@ DEFAULT_CONFIG: Readonly&lt;KernelConfig&gt;</span>
 
     <div class="api-item">
       <h3 id="version"><code>VERSION</code></h3>
-      <span class="sig">const VERSION = '0.11.2'</span>
+      <span class="sig">const VERSION: string</span>
+      <p>إصدار الحزمة المثبَّتة. يُقرأ من <code>package.json</code> الخاص بالحزمة نفسها وقت التحميل، فيطابق دائمًا الملف الذي ثبّتته؛ ويَفشل <code>tests/version.test.js</code> لو اختلف التصدير أو سطر الـCLI أو نطاق اعتماد مشروع مُنشأ بـcreate عنه.</p>
     </div>
 
     <h2 id="types">الأنواع</h2>
@@ -399,7 +400,7 @@ DEFAULT_CONFIG: Readonly&lt;KernelConfig&gt;</span>
 </div>
 
 <footer class="footer">
-  KernixJS 0.11.2 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.11.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>

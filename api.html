@@ -36,7 +36,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.11.2</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.11.3</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">Install</a>
@@ -335,7 +335,8 @@ DEFAULT_CONFIG: Readonly&lt;KernelConfig&gt;</span>
 
     <div class="api-item">
       <h3 id="version"><code>VERSION</code></h3>
-      <span class="sig">const VERSION = '0.11.2'</span>
+      <span class="sig">const VERSION: string</span>
+      <p>The version of the installed package. It is read from this package's own <code>package.json</code> at load time, so it always matches the manifest you installed; <code>tests/version.test.js</code> fails if the export, the CLI banner and a scaffolded project's dependency range ever disagree with it.</p>
     </div>
 
     <h2 id="types">Types</h2>
@@ -396,7 +397,7 @@ DEFAULT_CONFIG: Readonly&lt;KernelConfig&gt;</span>
 </div>
 
 <footer class="footer">
-  KernixJS 0.11.2 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.11.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>
