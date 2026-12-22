@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Language — KernixJS</title>
-<meta name="description" content="The .kjs language: a documented subset of JavaScript with JSX-like elements, the .kts TypeScript dialect that erases, and standard decorators.">
+<meta name="description" content="The KernixJS language: AML for markup, a documented subset of JavaScript, the .kts TypeScript dialect that erases, and standard decorators.">
 <link rel="stylesheet" href="kernix-docs.css">
 <script src="kernix-docs.js" defer></script>
 </head>
@@ -12,7 +12,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
-  <a class="brand" href="index.html"><span class="brand-mark"></span>KernixJS<span class="version-chip">0.10.1</span></a>
+  <a class="brand" href="index.html"><span class="brand-mark"></span>KernixJS<span class="version-chip">0.11.2</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">Install</a>
@@ -62,7 +62,7 @@
       <p class="nav-title">Language</p>
       <ul>
         <li><a class="active" href="language.html">.kjs</a></li>
-        <li><a href="language.html#jsx">Elements</a></li>
+        <li><a href="language.html#aml">AML</a></li>
         <li><a href="language.html#errors">Early errors</a></li>
         <li><a href="language.html#boundaries">Refused syntax</a></li>
         <li><a href="language.html#kts">TypeScript (.kts)</a></li>
@@ -73,7 +73,7 @@
 
   <main class="content">
     <h1>The language</h1>
-    <p class="lead"><code>.kjs</code> files are modern JavaScript with one addition: JSX-like elements for describing UI. The compiler accepts a documented subset and rejects everything else with a located error. Nothing is silently accepted.</p>
+    <p class="lead"><code>.js</code> and <code>.kjs</code> files are modern JavaScript. Markup is written with <a href="#aml">AML</a>, a builder from the runtime, so a plain <code>.js</code> page needs no compiler at all. The compiler accepts a documented subset and rejects everything else with a located error. Nothing is silently accepted.</p>
 
     <h2 id="modules">Modules</h2>
 
@@ -115,37 +115,35 @@ export { title as pageTitle };</code></pre>
 
     <p>Everything in that list compiles to native JavaScript. The generated code is readable: two-space indentation, one statement per line, original identifiers.</p>
 
-    <h2 id="jsx">Elements</h2>
+    <h2 id="aml">AML</h2>
+
+    <p>Markup is built with <strong>AML</strong>, a builder imported from the runtime. There is no markup syntax and nothing to compile: a page is ordinary JavaScript, and a plain <code>.js</code> page is served as-is.</p>
 
     <div class="code">
-      <div class="code-label"><span>elements</span><button class="copy-btn" type="button">copy</button></div>
-      <pre><code>&lt;section className="card" data-id={product.id} hidden&gt;
-  &lt;h1&gt;{product.name}&lt;/h1&gt;
-  {items.map((item) =&gt; &lt;Row key={item.id} item={item} /&gt;)}
-  &lt;&gt;fragment&lt;/&gt;
-&lt;/section&gt;</code></pre>
+      <div class="code-label"><span>src/pages/index.js</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>import { defineAML } from 'kernixjs/runtime';
+import Row from '../components/Row.js';
+
+export default defineAML((aml, { data }) =&gt; {
+  aml.section({ className: 'card', data: { id: data.product.id } }, () =&gt; {
+    aml.h1({}, data.product.name);
+    for (const item of data.items) aml.component(Row, { item });
+  });
+});</code></pre>
     </div>
 
-    <p>compiles to</p>
-
-    <div class="code">
-      <div class="code-label"><span>JavaScript</span><button class="copy-btn" type="button">copy</button></div>
-      <pre><code>h("section", { className: "card", "data-id": product.id, hidden: true },
-  h("h1", null, product.name),
-  items.map((item) =&gt; h(Row, { key: item.id, item: item })),
-  h(Fragment, null, "fragment")
-);</code></pre>
-    </div>
-
-    <p>Element children become further <code>h()</code> calls. A capitalised tag stays a reference, so <code>h()</code> calls your component and uses what it returns. A fragment becomes <code>h(Fragment, ...)</code>, which renders its children with no wrapper element.</p>
+    <p>Every call appends to the element you are inside, so nesting is the callback and a list is a loop. The builder returns the same tree <code>h()</code> produces, which is why the same page renders to HTML on the server and hydrates that HTML in the browser.</p>
 
     <ul>
-      <li>Tag names are lower-case strings (<code>h1</code>, <code>my-widget</code>) or component references (<code>Card</code>, <code>ui.Button</code>). A capitalised name must be imported or declared in the same file; otherwise it is a semantic error.</li>
-      <li>Attributes accept <code>"strings"</code>, <code>{expressions}</code>, bare booleans and <code>{...spread}</code>. Spreads merge object keys in source order.</li>
-      <li>Write <code>className</code> in JSX. An explicit <code>class</code> attribute is a syntax error that points at the attribute and recommends <code>className</code>. JavaScript class declarations are unaffected.</li>
-      <li>Children accept text, elements, fragments and <code>{expressions}</code>. Text is collapsed the way JSX does it: a single line is kept as written, multi-line text is trimmed per line and joined with spaces.</li>
-      <li>The optional <code>index.html</code> document shell is plain HTML, not JSX, so it uses <code>class</code>.</li>
+      <li><code>aml.&lt;tag&gt;(attrs, children)</code> works for any tag through a Proxy: <code>aml.div</code>, <code>aml.input</code>, <code>aml.myElement</code>. <code>children</code> is a callback, a string or a number.</li>
+      <li>Attributes are an object: <code>className</code>, <code>htmlFor</code>, <code>style</code> objects, boolean attributes and <code>onClick</code>-style props. <code>aml.classList</code>, <code>aml.data</code>, <code>aml.aria</code>, <code>aml.style</code> and <code>aml.on</code> are shorthands for the same things.</li>
+      <li>Write <code>className</code>. A <code>class</code> key in an attribute object is a located error naming the file, line and column, and a plain <code>.js</code> page gets the same message from the builder at runtime. JavaScript class declarations are unaffected.</li>
+      <li><code>aml.text(value)</code> adds an escaped text child, <code>aml.write(html)</code> inserts trusted HTML, <code>aml.embed(tree)</code> splices in an existing tree (a page inside a layout), and <code>aml.fragment(cb)</code> groups children without a wrapper element.</li>
+      <li>A component is a function that receives the builder and appends to it: <code>function Card(aml, props) { ... }</code>, called with <code>aml.component(Card, props)</code>.</li>
+      <li>The optional <code>index.html</code> document shell is plain HTML, so it uses <code>class</code>.</li>
     </ul>
+
+    <p>JSX was removed in <strong>0.11.2</strong>. A page still written in JSX fails at build time with a located error that points at the offending element and names AML instead of rendering a stale tree. The two backends, the API table and the JSX-to-AML migration table are in the framework repository's <code>docs/rendering/aml.md</code>.</p>
 
     <h2 id="errors">Early errors</h2>
 
@@ -170,7 +168,7 @@ export { title as pageTitle };</code></pre>
 
     <ul>
       <li><code>with</code> is forbidden, as it is in strict ES modules.</li>
-      <li>JSX accepts <code>className</code> only.</li>
+      <li>AML attribute objects accept <code>className</code> only; <code>class</code> is a located error.</li>
       <li><code>.kjs</code> does not accept type annotations, <code>enum</code> or <code>namespace</code>; those belong to <code>.kts</code>.</li>
       <li>Legacy TypeScript decorators (<code>experimentalDecorators</code>), parameter decorators and <code>emitDecoratorMetadata</code> are a different dialect and are not implemented.</li>
       <li>Measured gaps include <code>using</code> declarations, import attributes and some destructuring corners.</li>
@@ -217,7 +215,7 @@ export { title as pageTitle };</code></pre>
           <tr><td><code>declare ...</code>, <code>declare namespace</code>, <code>declare global</code>, <code>declare module 'x'</code></td><td>Ambient: they describe code that exists elsewhere and emit nothing.</td></tr>
           <tr><td><code>abstract</code>, <code>implements</code></td><td>They change class semantics, which would need emitted code.</td></tr>
           <tr><td>Legacy decorators and <code>emitDecoratorMetadata</code></td><td>A different dialect; use standard class decorators.</td></tr>
-          <tr><td>Generic arrow functions (<code>&lt;T&gt;(x) =&gt; x</code>)</td><td><code>&lt;T&gt;(</code> is indistinguishable from JSX.</td></tr>
+          <tr><td>Generic arrow functions (<code>&lt;T&gt;(x) =&gt; x</code>)</td><td>Not in the accepted subset; annotate the parameter instead (<code>(x: T) =&gt; x</code>).</td></tr>
           <tr><td>Call-site type arguments (<code>f&lt;T&gt;(x)</code>)</td><td><code>&lt;</code> is indistinguishable from a comparison.</td></tr>
           <tr><td>A type assertion inside an element attribute</td><td>The attribute reader rejects it; assign the value to a variable first.</td></tr>
         </tbody>
@@ -270,7 +268,7 @@ var Status;
 npx kernixjs check</code></pre>
     </div>
 
-    <p><code>check</code> mirrors <code>src</code> into <code>.kernix/check/src</code> (<code>.kts</code> becomes <code>.tsx</code>, <code>.kjs</code> becomes <code>.js</code>, specifiers rewritten), writes a <code>tsconfig.json</code> and a JSX namespace declaration, and runs the project's own <code>tsc</code>. Diagnostics come back against the original paths and line numbers. The framework keeps no TypeScript dependency: the language policy still runs first, so TypeScript that cannot be erased fails before <code>tsc</code> is invoked at all.</p>
+    <p><code>check</code> mirrors <code>src</code> into <code>.kernix/check/src</code> (<code>.kts</code> becomes <code>.ts</code>, <code>.kjs</code> becomes <code>.js</code>, specifiers rewritten), writes a <code>tsconfig.json</code>, and runs the project's own <code>tsc</code>. It sets no <code>jsx</code> option and declares no JSX namespace, because markup is AML. Diagnostics come back against the original paths and line numbers. The framework keeps no TypeScript dependency: the language policy still runs first, so TypeScript that cannot be erased fails before <code>tsc</code> is invoked at all.</p>
 
     <h2 id="decorators">Decorators</h2>
 
@@ -320,7 +318,7 @@ new PriceRules().adjustment; // 0</code></pre>
 </div>
 
 <footer class="footer">
-  KernixJS 0.10.1 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.11.2 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>

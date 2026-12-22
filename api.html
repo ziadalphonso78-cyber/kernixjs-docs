@@ -12,7 +12,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
-  <a class="brand" href="index.html"><span class="brand-mark"></span>KernixJS<span class="version-chip">0.10.1</span></a>
+  <a class="brand" href="index.html"><span class="brand-mark"></span>KernixJS<span class="version-chip">0.11.2</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">Install</a>
@@ -63,7 +63,7 @@
       <p class="nav-title">Language</p>
       <ul>
         <li><a href="language.html">.kjs</a></li>
-        <li><a href="language.html#jsx">Elements</a></li>
+        <li><a href="language.html#aml">AML</a></li>
         <li><a href="language.html#boundaries">Refused syntax</a></li>
         <li><a href="language.html#kts">TypeScript (.kts)</a></li>
         <li><a href="language.html#decorators">Decorators</a></li>
@@ -98,16 +98,35 @@
     <p>Imported by compiled code as <code>kernixjs/runtime</code>, and available from <code>kernixjs</code> too. Every function here works on the server and in the browser.</p>
 
     <div class="api-item">
+      <h3 id="createaml"><code>createAML(options?)</code></h3>
+      <span class="sig">createAML(options?: { backend?: 'string' | 'dom' | 'auto'; document?: Document }): AML</span>
+      <p>The builder pages are written with. It appends to the element you are inside: <code>aml.div({ className: 'card' }, () =&gt; { aml.h1({}, 'Hi'); })</code>. Two backends behind one API: <code>string</code> (the default) builds the same tree <code>h()</code> produces, for server rendering and hydration, and <code>dom</code> builds real DOM nodes with listeners attached, for client-only widgets. <code>auto</code> picks <code>dom</code> when a document exists.</p>
+      <p>Methods: <code>tag</code>, <code>text</code>, <code>write</code>, <code>embed</code>, <code>fragment</code>, <code>classList</code>, <code>data</code>, <code>aria</code>, <code>style</code>, <code>on</code>, <code>component</code>, <code>typography</code>, <code>tree</code>, <code>toHTML</code>, <code>render</code>, <code>unrender</code>, <code>clear</code>, plus <code>aml.&lt;tag&gt;</code> for any tag name. A builder is state, so create one per render; <code>defineAML</code> does that for you.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="defineaml"><code>defineAML(render)</code></h3>
+      <span class="sig">defineAML(render: (aml: AML, props: Props) =&gt; void | AMLNode | null | undefined): (props?: Props) =&gt; AMLNode</span>
+      <p>Wraps a builder function as a component: the server renders it to HTML and the browser calls the same function and hydrates that HTML. This is what a page, a layout and a component default-export.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="aml"><code>AML</code></h3>
+      <span class="sig">type AML = AMLMethods &amp; { [tag: string]: any }</span>
+      <p>The builder type. Components type their first parameter with it: <code>function Card(aml: AML, props: CardProps) { ... }</code>.</p>
+    </div>
+
+    <div class="api-item">
       <h3 id="h"><code>h(type, props, ...children)</code></h3>
       <span class="sig">h(type: string | symbol | (props) =&gt; Child, props?: Props | null, ...children: Child[]): Child</span>
       <p>Creates a virtual node. When <code>type</code> is a function it is called immediately with its props, which is how components compose; anything else becomes an element node. Children are flattened, and a single child is passed as <code>props.children</code> rather than an array.</p>
-      <p>This is what the compiler emits: <code>&lt;h1&gt;Shop&lt;/h1&gt;</code> becomes <code>h("h1", null, "Shop")</code>.</p>
+      <p>AML and <code>renderToString</code> are built on this: <code>aml.h1({}, "Shop")</code> produces the same node <code>h("h1", null, "Shop")</code> does.</p>
     </div>
 
     <div class="api-item">
       <h3 id="fragment"><code>Fragment</code></h3>
       <span class="sig">const Fragment: symbol</span>
-      <p>The marker a fragment compiles to. <code>&lt;&gt;a&lt;b /&gt;&lt;/&gt;</code> renders its children inline with no wrapper element.</p>
+      <p>The marker a fragment node carries. <code>aml.fragment(cb)</code> renders its children inline with no wrapper element.</p>
     </div>
 
     <div class="api-item">
@@ -128,7 +147,7 @@
       <p>Turns a tree into an HTML string. The rules:</p>
       <ul>
         <li>Strings, numbers and BigInts are escaped; <code>raw()</code> output is inserted verbatim.</li>
-        <li><code>null</code>, <code>undefined</code>, <code>false</code> and <code>true</code> render nothing, so <code>{condition &amp;&amp; &lt;p /&gt;}</code> works.</li>
+        <li><code>null</code>, <code>undefined</code>, <code>false</code> and <code>true</code> render nothing, so a falsy child from a condition adds nothing.</li>
         <li>Arrays render in order, and fragments render their children inline.</li>
         <li>Void elements (<code>img</code>, <code>br</code>, <code>input</code>, <code>link</code>, <code>meta</code> and the rest) have no closing tag.</li>
         <li><code>on*</code> props are dropped on the server.</li>
@@ -291,7 +310,7 @@ DEFAULT_CONFIG: Readonly&lt;KernelConfig&gt;</span>
 
     <div class="api-item">
       <h3 id="version"><code>VERSION</code></h3>
-      <span class="sig">const VERSION = '0.10.1'</span>
+      <span class="sig">const VERSION = '0.11.2'</span>
     </div>
 
     <h2 id="types">Types</h2>
@@ -352,7 +371,7 @@ DEFAULT_CONFIG: Readonly&lt;KernelConfig&gt;</span>
 </div>
 
 <footer class="footer">
-  KernixJS 0.10.1 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.11.2 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>
