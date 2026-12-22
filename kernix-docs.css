@@ -605,3 +605,6 @@ dl.props dd { margin: 0.15rem 0 0 1.1rem; font-size: 0.92rem; color: var(--fg-mu
 @media (max-width: 900px) {
   .brand-logo { height: 24px; }
 }
+
+/* the mark's darkest facets sit close to the dark background; lift them a little */
+[data-theme="dark"] .brand-logo { filter: brightness(1.22) saturate(1.05); }
