@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الأحداث ودورة حياة الصفحة — KernixJS</title>
+<meta name="description" content="aml.events وأحداث الراوتر kernix:navigate ودورة حياة الصفحة: aml.mounted وaml.unmounted وaml.cleanup.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../kernix-docs.css">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli|conditionals|events)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|conditionals|events)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<script src="../kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.17.3</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">التثبيت</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="../events.html" hreflang="en" lang="en" title="English" aria-label="Switch to English">EN</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="تبديل المظهر">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">البداية</p>
+      <ul>
+        <li><a href="index.html">نظرة عامة</a></li>
+        <li><a href="index.html#install">التثبيت</a></li>
+        <li><a href="vite.html">التركيب مع Vite</a></li>
+        <li><a href="index.html#first-page">أول صفحة لك</a></li>
+        <li><a href="index.html#status">ما يعمل</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">الدليل</p>
+      <ul>
+        <li><a href="guide.html#project">هيكل المشروع</a></li>
+        <li><a href="guide.html#requests">كيف يُنفَّذ الطلب</a></li>
+        <li><a href="guide.html#routing">التوجيه</a></li>
+        <li><a href="guide.html#actions">actions والنماذج</a></li>
+        <li><a href="guide.html#layouts">layouts وقشرة HTML</a></li>
+        <li><a href="guide.html#css">استيراد CSS</a></li>
+        <li><a href="guide.html#sessions">الجلسات وCSRF</a></li>
+        <li><a href="guide.html#errors">صفحات الأخطاء</a></li>
+        <li><a href="guide.html#modes">static وhybrid وSPA</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">المرجع</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">الإعدادات</a></li>
+        <li><a href="api.html">API</a></li>
+        <li><a href="api.html#runtime">runtime</a></li>
+        <li><a href="api.html#client">client runtime</a></li>
+        <li><a href="api.html#server">server</a></li>
+        <li><a href="api.html#types">الأنواع</a></li>
+        <li><a href="api.html#errors">الأخطاء</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">اللغة</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="language.html#aml">AML</a></li>
+        <li><a href="conditionals.html">مساعدات الـbuilder</a></li>
+        <li><a href="conditionals.html#conditional">الشروط (Conditional)</a></li>
+        <li><a href="conditionals.html#reactive">toggle (Reactive)</a></li>
+        <li><a href="conditionals.html#mapping">aml.map (Mapping)</a></li>
+        <li><a class="active" href="events.html">الأحداث ودورة الحياة</a></li>
+        <li><a href="language.html#errors">أخطاء مبكرة</a></li>
+        <li><a href="language.html#boundaries">الصياغة المرفوضة</a></li>
+        <li><a href="language.html#typescript">TypeScript (اختياري)</a></li>
+        <li><a href="language.html#decorators">الديكوريتورز</a></li>
+      </ul>
+    </div>
+  </nav>
+
+    <main class="content">
+    <h1>الأحداث ودورة حياة الصفحة</h1>
+    <p class="lead">سجل واحد للصفحة، وشكل واحد للاشتراك، ولحظتين في عمر الصفحة: بعد الـhydration، وقبل ما الراوتر يستبدلها.</p>
+
+    <h2 id="events">الأحداث</h2>
+
+    <p>كل اللي مش مربوط بعنصر واحد بيمر من <code>aml.events</code>. أحداث العناصر تفضل على <code>aml.on</code> بنفس الشكل، ففيه طريقة واحدة تشترك بيها سواء الحدث على عنصر أو على الصفحة.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>النداء</th><th>النطاق</th><th>بيرجّع</th></tr></thead>
+        <tbody>
+          <tr><td><code>aml.on(event, handler, options?)</code></td><td>العنصر اللي بيتبني</td><td>الـbuilder</td></tr>
+          <tr><td><code>aml.events.on(name, handler, options?)</code></td><td>الصفحة</td><td>دالة إلغاء الاشتراك</td></tr>
+          <tr><td><code>aml.events.once(name, handler)</code></td><td>الصفحة</td><td>دالة إلغاء الاشتراك</td></tr>
+          <tr><td><code>aml.events.off(name, handler)</code></td><td>الصفحة</td><td><code>true</code> لو شال هاندلر</td></tr>
+          <tr><td><code>aml.events.emit(name, detail?)</code></td><td>الصفحة</td><td>عدد الهاندلرز اللي اتنفّذت</td></tr>
+          <tr><td><code>aml.events.count(name)</code></td><td>الصفحة</td><td>عدد المشتركين دلوقتي</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>الأسماء بتتحول lowercase زي أحداث الـDOM، فـ<code>kernix:navigate:end</code> و<code>Kernix:Navigate:End</code> نفس الحدث. وأسماء الفريمورك كلها تحت <code>kernix:</code>:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الحدث</th><th>إمتى</th><th>التفاصيل</th></tr></thead>
+        <tbody>
+          <tr><td><code>kernix:navigate:start</code></td><td>قبل ما التنقل في المتصفح يجيب الصفحة الجديدة</td><td><code>{ from, to, push, canceled, preventDefault() }</code></td></tr>
+          <tr><td><code>kernix:navigate:end</code></td><td>بعد ما الصفحة الجديدة تتركب وتتعملها hydration</td><td><code>{ from, to, ok }</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>أي ليسنر على <code>kernix:navigate:start</code> بينادي <code>detail.preventDefault()</code> بيلغي التنقل قبل أي fetch. و<code>emit</code> بيرفض أي اسم تحت <code>kernix:</code>: الصفحة تسمع للتنقل بس ماينفعش تفبركه. وأي اسم بره البادئة دي بتاعك.</p>
+
+    <div class="code">
+      <div class="code-label"><span>src/pages/cart.kjs</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>aml.events.on('app:cart:add', (detail) =&gt; {
+  aml.p({ className: 'muted' }, `أضفنا ${detail.name}`);
+});
+
+aml.button({ id: 'add' }, () =&gt; {
+  aml.on('click', () =&gt; aml.events.emit('app:cart:add', { name: 'كوب طيني' }));
+  aml.text('أضف للسلة');
+});</code></pre>
+    </div>
+
+    <p>الـbus واحد للتاب كله، فالصفحة اللي ترجع بعد تنقل هي نفس التاب مش عالم جديد. وفوقه نطاقين:</p>
+
+    <ul>
+      <li><code>aml.events</code> سجل الصفحة: اشتراكاته بتنتهي لما الراوتر يستبدل الصفحة، فالتنقل بين الصفحات مايكررش نفس الهاندلر.</li>
+      <li><code>window.kernix.events</code> سجل التاب: الاشتراك اللي بيتعمل فيه بيعيش بعد التنقل، وده اللي سكريبت عادي بره الصفحة عايزه.</li>
+    </ul>
+
+    <p>وسكريبت مالوش علاقة بالرانتايم يقدر يسمع كمان: الراوتر بيبعت الحدثين كـ<code>CustomEvent</code> على <code>document</code>.</p>
+
+    <h2 id="lifecycle">دورة حياة الصفحة</h2>
+
+    <p>فيه لحظتين مهمين، والاتنين ميثودز على الـbuilder:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>النداء</th><th>إمتى</th><th>بياخد إيه</th></tr></thead>
+        <tbody>
+          <tr><td><code>aml.mounted(fn)</code></td><td>بعد ما الصفحة تتعملها hydration</td><td>العنصر اللي النداء مكتوب جواه</td></tr>
+          <tr><td><code>aml.unmounted(fn)</code></td><td>قبل ما الراوتر يستبدل الصفحة</td><td>مفيش</td></tr>
+          <tr><td><code>aml.cleanup(fn)</code></td><td>نفس لحظة <code>unmounted</code></td><td>مفيش</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="code">
+      <div class="code-label"><span>src/pages/dashboard.kjs</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>aml.canvas({ id: 'chart' }, () =&gt; {
+  aml.mounted((canvas) =&gt; draw(canvas));
+});
+
+aml.div({ id: 'feed' }, () =&gt; {
+  const timer = setInterval(poll, 5000);
+  aml.cleanup(() =&gt; clearInterval(timer));
+});</code></pre>
+    </div>
+
+    <ul>
+      <li><code>mounted</code> بيتنفّذ مرة لكل render، بعد ما الـhydration تتبنّى DOM السيرفر، فالقياس والرسم بيشوفوا الـlayout الحقيقي. والنداء اللي مكتوب في أول الصفحة بياخد جذر الصفحة بدل عنصر واحد.</li>
+      <li><code>unmounted</code> و<code>cleanup</code> نفس التسجيل باسمين؛ <code>cleanup</code> بيقرا أحسن جنب الحاجة اللي بيلغيها. وبيتنفّذوا بترتيب عكسي (آخر واحد اتسجل أول واحد يشتغل).</li>
+      <li>تنقل ملغي ما بيهدّش الصفحة: مفيش حاجة بتشتغل غير لما الراوتر يستبدل فعلاً.</li>
+      <li>الـcallbacks على نطاق الصفحة زي <code>aml.events</code>: الصفحة الجديدة بتبدأ من غير أي callback من اللي قبلها.</li>
+      <li>أي callback بيرمي error بيتسجل في الكونسول وما بيوقفش الباقي.</li>
+      <li>على السيرفر الـcallbacks بتتسجل وما بتتنفّذش: مفيش متصفح تتركب فيه.</li>
+    </ul>
+
+    <h2 id="trap">فخ الـtag fallback</h2>
+
+    <p>أي خاصية مش معروفة على الـbuilder بتبقى tag، وده اللي بيخلي <code>aml.div</code> و<code>aml.myElement</code> يشتغلوا من غير قايمة tags. التكلفة إن أي اسم مش ميثود بيتحول لعنصر من غير ما يقولك:</p>
+
+    <div class="code">
+      <div class="code-label"><span>output</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>aml.mount(() =&gt; {});        // &lt;mount&gt;&lt;/mount&gt; — مفيش ميثود بالاسم ده
+aml.each(items, (item) =&gt; { ... });   // &lt;each ...&gt;</code></pre>
+    </div>
+
+    <p><code>aml.mounted</code> و<code>aml.unmounted</code> و<code>aml.cleanup</code> ميثودز حقيقية وبتتفحص قبل الـtag fallback. و<code>typeof aml.mount === 'function'</code> صحيح ومايثبتش حاجة: ده الـtag factory.</p>
+</main>
+</div>
+
+<footer class="footer">
+  KernixJS 0.17.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+</footer>
+
+</body>
+</html>

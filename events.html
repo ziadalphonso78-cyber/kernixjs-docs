@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Events and lifecycle — KernixJS</title>
+<meta name="description" content="aml.events, the router's kernix:navigate events, and the page lifecycle: aml.mounted, aml.unmounted and aml.cleanup.">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli|conditionals|events)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|conditionals|events)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="kernix-docs.css">
+<script src="kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.17.3</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">Install</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="ar/events.html" hreflang="ar" lang="ar" title="العربية" aria-label="Switch to Arabic">ع</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="Toggle theme">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">Start</p>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="index.html#install">Install</a></li>
+        <li><a href="vite.html">Install with Vite</a></li>
+        <li><a href="index.html#first-page">Your first page</a></li>
+        <li><a href="index.html#status">What works</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Guide</p>
+      <ul>
+        <li><a href="guide.html#project">Project layout</a></li>
+        <li><a href="guide.html#requests">How a request runs</a></li>
+        <li><a href="guide.html#routing">Routing</a></li>
+        <li><a href="guide.html#actions">Actions and forms</a></li>
+        <li><a href="guide.html#layouts">Layouts and the HTML shell</a></li>
+        <li><a href="guide.html#css">CSS imports</a></li>
+        <li><a href="guide.html#sessions">Sessions and CSRF</a></li>
+        <li><a href="guide.html#errors">Error pages</a></li>
+        <li><a href="guide.html#modes">Static, hybrid and SPA</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Reference</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">Configuration</a></li>
+        <li><a href="api.html">API</a></li>
+        <li><a href="api.html#runtime">Runtime</a></li>
+        <li><a href="api.html#client">Client runtime</a></li>
+        <li><a href="api.html#server">Server</a></li>
+        <li><a href="api.html#types">Types</a></li>
+        <li><a href="api.html#errors">Errors</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Language</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="language.html#aml">AML</a></li>
+        <li><a href="conditionals.html">Builder helpers</a></li>
+        <li><a href="conditionals.html#conditional">Conditional</a></li>
+        <li><a href="conditionals.html#reactive">Reactive</a></li>
+        <li><a href="conditionals.html#mapping">Mapping</a></li>
+        <li><a class="active" href="events.html">Events and lifecycle</a></li>
+        <li><a href="language.html#errors">Early errors</a></li>
+        <li><a href="language.html#boundaries">Refused syntax</a></li>
+        <li><a href="language.html#typescript">TypeScript (opt-in)</a></li>
+        <li><a href="language.html#decorators">Decorators</a></li>
+      </ul>
+    </div>
+  </nav>
+
+    <main class="content">
+    <h1>Events and lifecycle</h1>
+    <p class="lead">One registry for the page, one shape for subscribing, and two moments in a page's life: after hydration, and before the router replaces it.</p>
+
+    <h2 id="events">Events</h2>
+
+    <p>Everything that is not tied to a single element goes through <code>aml.events</code>. Element events stay on <code>aml.on</code>, with the same shape, so there is one way to subscribe whether the event happens on an element or on the page.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Call</th><th>Scope</th><th>Returns</th></tr></thead>
+        <tbody>
+          <tr><td><code>aml.on(event, handler, options?)</code></td><td>the element being built</td><td>the builder</td></tr>
+          <tr><td><code>aml.events.on(name, handler, options?)</code></td><td>the page</td><td>an unsubscribe function</td></tr>
+          <tr><td><code>aml.events.once(name, handler)</code></td><td>the page</td><td>an unsubscribe function</td></tr>
+          <tr><td><code>aml.events.off(name, handler)</code></td><td>the page</td><td><code>true</code> when it removed a handler</td></tr>
+          <tr><td><code>aml.events.emit(name, detail?)</code></td><td>the page</td><td>how many handlers ran</td></tr>
+          <tr><td><code>aml.events.count(name)</code></td><td>the page</td><td>handlers subscribed right now</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Names are lowercased, the way DOM event names are, so <code>kernix:navigate:end</code> and <code>Kernix:Navigate:End</code> are the same event. The framework's own names live under <code>kernix:</code>:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Event</th><th>When</th><th>Detail</th></tr></thead>
+        <tbody>
+          <tr><td><code>kernix:navigate:start</code></td><td>before a client-side navigation fetches the next page</td><td><code>{ from, to, push, canceled, preventDefault() }</code></td></tr>
+          <tr><td><code>kernix:navigate:end</code></td><td>after the next page has been swapped in and hydrated</td><td><code>{ from, to, ok }</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>A <code>kernix:navigate:start</code> listener that calls <code>detail.preventDefault()</code> stops the navigation before anything is fetched. <code>emit</code> refuses a <code>kernix:</code> name: a page can listen to a navigation but cannot fake one. Everything outside that prefix is yours.</p>
+
+    <div class="code">
+      <div class="code-label"><span>src/pages/cart.kjs</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>aml.events.on('app:cart:add', (detail) =&gt; {
+  aml.p({ className: 'muted' }, `أضفنا ${detail.name}`);
+});
+
+aml.button({ id: 'add' }, () =&gt; {
+  aml.on('click', () =&gt; aml.events.emit('app:cart:add', { name: 'كوب طيني' }));
+  aml.text('أضف للسلة');
+});</code></pre>
+    </div>
+
+    <p>The bus is one per tab, so a page that comes back after a navigation is the same tab, not a new world. Two scopes sit on top of it:</p>
+
+    <ul>
+      <li><code>aml.events</code> is the page's registry: its subscriptions end when the router replaces the page, so moving between pages never stacks the same handler twice.</li>
+      <li><code>window.kernix.events</code> is the tab's registry: a subscription made there survives a navigation, which is what a plain script outside a page wants.</li>
+    </ul>
+
+    <p>A script that never imported the runtime can listen too: the router also dispatches both framework events as DOM <code>CustomEvent</code>s on <code>document</code>.</p>
+
+    <h2 id="lifecycle">Lifecycle</h2>
+
+    <p>Two moments matter, and both are methods on the builder:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Call</th><th>When</th><th>Receives</th></tr></thead>
+        <tbody>
+          <tr><td><code>aml.mounted(fn)</code></td><td>after the page is hydrated</td><td>the element the call was written on</td></tr>
+          <tr><td><code>aml.unmounted(fn)</code></td><td>just before the router replaces the page</td><td>nothing</td></tr>
+          <tr><td><code>aml.cleanup(fn)</code></td><td>the same moment as <code>unmounted</code></td><td>nothing</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="code">
+      <div class="code-label"><span>src/pages/dashboard.kjs</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>aml.canvas({ id: 'chart' }, () =&gt; {
+  aml.mounted((canvas) =&gt; draw(canvas));
+});
+
+aml.div({ id: 'feed' }, () =&gt; {
+  const timer = setInterval(poll, 5000);
+  aml.cleanup(() =&gt; clearInterval(timer));
+});</code></pre>
+    </div>
+
+    <ul>
+      <li><code>mounted</code> runs once per render, after hydration has adopted the server's DOM, so measuring and drawing see real layout. A call written at the top of a page gets the page root instead of one element.</li>
+      <li><code>unmounted</code> and <code>cleanup</code> are the same registration under two names; <code>cleanup</code> reads better next to the thing it undoes. They run last-registered first.</li>
+      <li>A canceled navigation does not tear the page down: nothing runs until the router actually swaps the page.</li>
+      <li>Callbacks are page-scoped, like <code>aml.events</code>: a new page starts with none of the old page's callbacks.</li>
+      <li>A callback that throws is logged and does not stop the others.</li>
+      <li>On the server the callbacks are registered and never run: there is no browser to mount into.</li>
+    </ul>
+
+    <h2 id="trap">The tag fallback, and the names it eats</h2>
+
+    <p>Any unknown property on the builder is a tag, which is what makes <code>aml.div</code> and <code>aml.myElement</code> work without a list of tags. The cost is that a name that is not a method silently becomes an element:</p>
+
+    <div class="code">
+      <div class="code-label"><span>output</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>aml.mount(() =&gt; {});        // &lt;mount&gt;&lt;/mount&gt; — no such method
+aml.each(items, (item) =&gt; { ... });   // &lt;each ...&gt;</code></pre>
+    </div>
+
+    <p><code>aml.mounted</code>, <code>aml.unmounted</code> and <code>aml.cleanup</code> are real methods, checked before the tag fallback. <code>typeof aml.mount === 'function'</code> is true and proves nothing: it is the tag factory.</p>
+</main>
+</div>
+
+<footer class="footer">
+  KernixJS 0.17.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+</footer>
+
+</body>
+</html>
