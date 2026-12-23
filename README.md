@@ -8,6 +8,7 @@ Plain static HTML, CSS and one small script. No build step, no dependencies, no 
 
 ```text
 index.html        overview, install, an AML first page, what works in 0.13.4
+vite.html         install KernixJS inside a plain Vite project (verified steps)
 guide.html        project layout, request lifecycle, routing, actions,
                   layouts and the index.html shell, CSS imports, sessions,
                   CSRF, error pages, static/hybrid/SPA

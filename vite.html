@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install with Vite — KernixJS</title>
+<meta name="description" content="Run KernixJS inside a plain Vite project: install, write a .kjs page, mount it, build and preview. No plugin, no compiler step.">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="kernix-docs.css">
+<script src="kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.13.4</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">Install</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="ar/vite.html" hreflang="ar" lang="ar" title="العربية" aria-label="Switch to Arabic">ع</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="Toggle theme">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">Start</p>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="index.html#install">Install</a></li>
+        <li><a class="active" href="vite.html">Install with Vite</a></li>
+        <li><a href="index.html#first-page">Your first page</a></li>
+        <li><a href="index.html#status">What works</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Guide</p>
+      <ul>
+        <li><a href="guide.html#project">Project layout</a></li>
+        <li><a href="guide.html#requests">How a request runs</a></li>
+        <li><a href="guide.html#routing">Routing</a></li>
+        <li><a href="guide.html#actions">Actions and forms</a></li>
+        <li><a href="guide.html#layouts">Layouts and the HTML shell</a></li>
+        <li><a href="guide.html#css">CSS imports</a></li>
+        <li><a href="guide.html#sessions">Sessions and CSRF</a></li>
+        <li><a href="guide.html#errors">Error pages</a></li>
+        <li><a href="guide.html#modes">Static, hybrid and SPA</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Reference</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">Configuration</a></li>
+        <li><a href="api.html">API</a></li>
+        <li><a href="api.html#runtime">Runtime</a></li>
+        <li><a href="api.html#client">Client runtime</a></li>
+        <li><a href="api.html#server">Server</a></li>
+        <li><a href="api.html#types">Types</a></li>
+        <li><a href="api.html#errors">Errors</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Language</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="language.html#aml">AML</a></li>
+        <li><a href="language.html#boundaries">Refused syntax</a></li>
+        <li><a href="language.html#typescript">TypeScript (opt-in)</a></li>
+        <li><a href="language.html#decorators">Decorators</a></li>
+      </ul>
+    </div>
+  </nav>
+
+    <main class="content">
+    <h1>Install with Vite</h1>
+    <p class="lead">KernixJS runs inside a plain Vite project. Vite bundles the pages, KernixJS builds the DOM, and nothing in the framework has to change: no plugin, no JSX transform, no compiler step.</p>
+
+    <h2 id="steps">The steps that work</h2>
+
+    <p>Start from Vite's own scaffold, then add KernixJS. Tested with <code>kernixjs 0.13.4</code> and <code>vite 8.4.5</code> on Node 22.</p>
+
+    <div class="code">
+      <div class="code-label"><span>shell</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>npm create vite@latest my-app -- --template vanilla
+cd my-app
+npm install
+npm install kernixjs</code></pre>
+    </div>
+
+    <p>Nothing else is installed. Vite's scaffold already has <code>&lt;div id="app"&gt;&lt;/div&gt;</code> and <code>&lt;script type="module" src="/src/main.js"&gt;</code> in <code>index.html</code>, so the only edit to that file is the title.</p>
+
+    <h2 id="page">A page</h2>
+
+    <p>A page is a <code>.kjs</code> module that exports a <code>defineAML</code> component. It is ordinary JavaScript with builder calls, so Vite bundles it like any other module.</p>
+
+    <div class="code">
+      <div class="code-label"><span>src/pages/home.kjs</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>import { defineAML } from 'kernixjs/runtime';
+import Counter from '../components/Counter.kjs';
+
+export default defineAML((aml, { data }) =&gt; {
+  aml.main({ className: 'page' }, () =&gt; {
+    aml.h1({}, data.title);
+    aml.p({ className: 'lead' }, 'A .kjs page, bundled by Vite.');
+    aml.component(Counter, { start: 3 });
+  });
+});</code></pre>
+    </div>
+
+    <h2 id="component">A component</h2>
+
+    <p>A component is a plain function: it receives the builder and appends to it.</p>
+
+    <div class="code">
+      <div class="code-label"><span>src/components/Counter.kjs</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>export default function Counter(aml, { start = 0 }) {
+  aml.section({ className: 'counter' }, () =&gt; {
+    aml.p({ id: 'count' }, String(start));
+    aml.button({ id: 'bump' }, 'Add one');
+  });
+}</code></pre>
+    </div>
+
+    <p>Pass a plain function to <code>aml.component</code>. A <code>defineAML</code> component builds a tree of its own and returns it, so it is a page, or something you splice in with <code>aml.embed</code>, not an <code>aml.component</code> argument.</p>
+
+    <h2 id="entry">The entry</h2>
+
+    <p><code>kernixjs/runtime/client</code> is the browser entry point: <code>mount</code>, <code>hydrate</code> and the client router, next to the same <code>h</code>, <code>Fragment</code> and <code>defineAML</code> the server uses.</p>
+
+    <div class="code">
+      <div class="code-label"><span>src/main.js</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>import { mount } from 'kernixjs/runtime/client';
+import Home from './pages/home.kjs';
+import './style.css';
+
+const tree = Home({ data: { title: 'KernixJS on Vite' } });
+mount(tree, document.querySelector('#app'));
+
+// DOM listeners stay ordinary JavaScript; KernixJS does not own the event loop.
+const output = document.querySelector('#count');
+let count = 3;
+document.querySelector('#bump').addEventListener('click', () =&gt; {
+  count += 1;
+  output.textContent = String(count);
+});</code></pre>
+    </div>
+
+    <h2 id="run">Build and run</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Command</th><th>What happens</th></tr></thead>
+        <tbody>
+          <tr><td><code>npm run dev</code></td><td>Vite serves the project and transforms <code>src/main.js</code> and the <code>.kjs</code> modules on request. The page renders from the AML tree.</td></tr>
+          <tr><td><code>npm run build</code></td><td>Vite bundles everything into <code>dist/</code>. The page above is about 15 kB of JavaScript before gzip, framework included.</td></tr>
+          <tr><td><code>npm run preview</code></td><td>Serves <code>dist/</code>. The page renders and the button works: a real click moves the counter from 3 to 4.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="boundaries">What Vite does here, and what it does not</h2>
+
+    <ul>
+      <li>Vite compiles nothing of KernixJS. A <code>.kjs</code> file is plain JavaScript with AML calls, so it goes through Vite's normal JS pipeline; there is no KernixJS plugin to install.</li>
+      <li>There is no JSX and no markup transform, so nothing has to be configured to keep one out.</li>
+      <li>The extension stays <code>.kjs</code> in a Vite project. <code>.kjsx</code> belongs to KernixJS's own build, which bundles those pages with the project's Vite.</li>
+      <li>This setup is the client only. For server rendering, actions and sessions, run <code>kernixjs build</code> in a KernixJS project and write the pages that need a bundle as <code>.kjsx</code>.</li>
+    </ul>
+</main>
+</div>
+
+<footer class="footer">
+  KernixJS 0.13.4 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+</footer>
+
+</body>
+</html>
