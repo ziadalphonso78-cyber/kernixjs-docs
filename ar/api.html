@@ -21,9 +21,9 @@
     var path = location.pathname, target = null;
     if (here === 'en') {
       target = /\/$/.test(path) ? path + 'ar/index.html'
-        : path.replace(/(index|guide|api|language|cli)\.html$/, 'ar/$1.html');
+        : path.replace(/(index|guide|api|language|cli|conditionals)\.html$/, 'ar/$1.html');
     } else {
-      target = path.replace(/\/ar\/(index|guide|api|language|cli)\.html$/, '/$1.html');
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|conditionals)\.html$/, '/$1.html');
     }
     if (!target || target === path) return;
     var guard = 'kernix-lang:' + target;
@@ -93,7 +93,10 @@
       <ul>
         <li><a href="language.html">.kjs</a></li>
         <li><a href="language.html#aml">AML</a></li>
-        <li><a href="conditionals.html">الشروط وtoggle</a></li>
+        <li><a href="conditionals.html">مساعدات الـbuilder</a></li>
+        <li><a href="conditionals.html#conditional">الشروط (Conditional)</a></li>
+        <li><a href="conditionals.html#reactive">toggle (Reactive)</a></li>
+        <li><a href="conditionals.html#mapping">aml.map (Mapping)</a></li>
         <li><a href="language.html#boundaries">الصياغة المرفوضة</a></li>
         <li><a href="language.html#typescript">TypeScript (اختياري)</a></li>
         <li><a href="language.html#decorators">الديكوريتورز</a></li>

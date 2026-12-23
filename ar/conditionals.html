@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>الشروط وtoggle — KernixJS</title>
-<meta name="description" content="aml.when وaml.unless وaml.ifElse وaml.switch وaml.toggle: الشروط في AML، مع فخ الـtag fallback اللي بياكل aml.if.">
+<title>مساعدات الـbuilder — KernixJS</title>
+<meta name="description" content="aml.when وaml.unless وaml.ifElse وaml.switch وaml.toggle وaml.map: تلات فئات من مساعدات الـbuilder في AML، مع فخ الـtag fallback اللي بياكل aml.if.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
@@ -21,9 +21,9 @@
     var path = location.pathname, target = null;
     if (here === 'en') {
       target = /\/$/.test(path) ? path + 'ar/index.html'
-        : path.replace(/(index|guide|api|language|cli)\.html$/, 'ar/$1.html');
+        : path.replace(/(index|guide|api|language|cli|conditionals)\.html$/, 'ar/$1.html');
     } else {
-      target = path.replace(/\/ar\/(index|guide|api|language|cli)\.html$/, '/$1.html');
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|conditionals)\.html$/, '/$1.html');
     }
     if (!target || target === path) return;
     var guard = 'kernix-lang:' + target;
@@ -90,9 +90,12 @@
     <div class="nav-group">
       <p class="nav-title">اللغة</p>
       <ul>
-        <li><a class="active" href="language.html">.kjs</a></li>
+        <li><a href="language.html">.kjs</a></li>
         <li><a href="language.html#aml">AML</a></li>
-        <li><a class="active" href="conditionals.html">الشروط وtoggle</a></li>
+        <li><a class="active" href="conditionals.html">مساعدات الـbuilder</a></li>
+        <li><a href="conditionals.html#conditional">الشروط (Conditional)</a></li>
+        <li><a href="conditionals.html#reactive">toggle (Reactive)</a></li>
+        <li><a href="conditionals.html#mapping">aml.map (Mapping)</a></li>
         <li><a href="language.html#errors">أخطاء مبكرة</a></li>
         <li><a href="language.html#boundaries">الصياغة المرفوضة</a></li>
         <li><a href="language.html#typescript">TypeScript (اختياري)</a></li>
@@ -102,10 +105,25 @@
   </nav>
 
     <main class="content">
-    <h1>الشروط وtoggle</h1>
-    <p class="lead">خمس ميثودز على الـbuilder بتقرر الصفحة هتعرض إيه: أربعة للفروع، وواحد لزرار بيفتح ويقفل بانل من غير reload.</p>
+    <h1>مساعدات الـbuilder</h1>
+    <p class="lead">خمس ميثودز على الـbuilder بتقرر الصفحة هتعرض إيه، في تلات فئات: <strong>Conditional</strong> للفروع، <strong>Reactive</strong> لبانل بيفتح ويقفل في مكانه، و<strong>Mapping</strong> للقوايم.</p>
 
-    <h2 id="branches">الفروع</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الفئة</th><th>الميثودز</th><th>بتعمل إيه</th></tr></thead>
+        <tbody>
+          <tr><td>Conditional</td><td><code>aml.when</code> و<code>aml.unless</code> و<code>aml.ifElse</code> و<code>aml.switch</code></td><td>ترسم فرع.</td></tr>
+          <tr><td>Reactive</td><td><code>aml.toggle</code></td><td>زرار بيفتح ويقفل بانل في مكانه.</td></tr>
+          <tr><td>Mapping</td><td><code>aml.map</code></td><td>عقدة لكل عنصر في قايمة.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>الخمسة ميثودز على الـbuilder وبيتفحصوا قبل الـtag fallback، فـ<code>aml.when(...)</code> بيرسم فرعه وعمره ما يطلع <code>&lt;when&gt;</code>. وكل واحدة بتاخد callback إما بيكتب على الـbuilder اللي بياخده، أو بيرجّع قيمة تتـembed: نص، رقم، شجرة، أو مصفوفة منهم. ولو رجّع الـbuilder نفسه فده مش embed، فـ<code>() =&gt; aml.p({}, 'x')</code> بيكتب فقرة واحدة. والـcallback اللي بيرمي error، الخطأ بيتصاعد، واللي مش دالة بيرميه <code>TypeError</code> بيسمّي الميثود.</p>
+
+    <h2 id="conditional">Conditional</h2>
+
+    <p>أربع ميثودز بترسم فرع، فالصفحة تتقرا كصفحة مش سلسلة <code>if</code>.</p>
 
     <div class="table-wrap">
       <table>
@@ -144,13 +162,9 @@
 });</code></pre>
     </div>
 
-    <p>الـcallback إما بيكتب على الـbuilder اللي بياخده، أو بيرجّع قيمة تتـembed: نص، رقم، شجرة، أو مصفوفة منهم. ولو رجّع الـbuilder نفسه فده مش embed، فـ<code>() =&gt; aml.p({}, 'x')</code> بيكتب فقرة واحدة. والـcallback اللي بيرمي error، الخطأ بيتصاعد، واللي مش دالة بيرميه <code>TypeError</code> بيسمّي الميثود.</p>
-
     <p><code>aml.switch</code> بيقارن بـ<code>Object.is</code>، ومفاتيح الـobject دايمًا نصوص، فالرقم <code>1</code> والنص <code>'1'</code> الاتنين يطابقوا المفتاح <code>1</code>. و<code>default</code> هو الاحتياطي ومينفعش يبقى قيمة. ولو مفيش تطابق ومفيش <code>default</code>، مفيش أي حاجة بتتكتب.</p>
 
-    <p>الأربعة ميثودز على الـbuilder وبيتفحصوا قبل الـtag fallback، فـ<code>aml.when(...)</code> بيرسم فرعه وعمره ما يطلع <code>&lt;when&gt;</code>.</p>
-
-    <h2 id="toggle">toggle</h2>
+    <h2 id="reactive">Reactive</h2>
 
     <p><code>aml.toggle(options, callback)</code> بيرسم زرار وبانل، والزرار بيفتح ويقفل البانل في مكانه: بلا reload وبلا re-render.</p>
 
@@ -182,6 +196,37 @@
 
     <p>السيرفر بيرسم الحالة المقفولة: الزرار بياخد <code>aria-expanded="false"</code> و<code>aria-controls</code> و<code>data-open="false"</code>، والبانل بياخد الـid و<code>data-open="false"</code> و<code>hidden</code>. والـhydration بتتبنّى العقدتين وبتعلّق الليسنر. والكليك بيقلب النص و<code>aria-expanded</code> و<code>data-open</code> و<code>hidden</code> بتاع البانل، وده كمان اللي <code>[data-open="true"]</code> في CSS يقدر يبني عليه ستايل.</p>
 
+    <h2 id="mapping">Mapping</h2>
+
+    <p><code>aml.map(items, callback)</code> بيرسم نتيجة لكل عنصر، بالترتيب. والـcallback بياخد <code>(item, index, list)</code> زي <code>Array.prototype.map</code> بالحرف، فالـindex والقايمة كلها موجودين لو الصف محتاجهم.</p>
+
+    <div class="code">
+      <div class="code-label"><span>src/pages/index.kjs</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>export default defineAML((aml, { data }) =&gt; {
+  aml.ul({ className: 'grid' }, () =&gt; {
+    aml.map(data.products, (product, index) =&gt;
+      h('li', { className: 'card', 'data-index': index }, product.name));
+  });
+});</code></pre>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الحالة</th><th>بيحصل إيه</th></tr></thead>
+        <tbody>
+          <tr><td><code>items</code> مصفوفة، أو أي iterable (<code>Set</code>، <code>Map</code>، generator، نص) أو array-like عنده <code>length</code> رقم</td><td>نتيجة لكل عنصر، بالترتيب.</td></tr>
+          <tr><td><code>items</code> أي حاجة تانية: <code>null</code>، <code>undefined</code>، رقم، object عادي</td><td><code>TypeError</code> بيسمّي <code>aml.map()</code>.</td></tr>
+          <tr><td><code>items</code> فاضية</td><td>مفيش حاجة بتترسم، والـcallback مش بيتنفّذ خالص.</td></tr>
+          <tr><td>الـcallback رجّع عقدة أو نص أو رقم</td><td>بيتـembed في مكانه.</td></tr>
+          <tr><td>الـcallback رجّع مصفوفة</td><td>بتتفلطح، فعنصر واحد يقدر يطلّع أكتر من عقدة.</td></tr>
+          <tr><td>الـcallback رجّع <code>null</code> أو <code>undefined</code> أو <code>false</code> أو <code>true</code></td><td>مفيش حاجة بتتكتب للعنصر ده.</td></tr>
+          <tr><td>الـcallback رجّع <code>0</code> أو <code>''</code></td><td>بيتكتب: اللي بيتخطّى بس <code>null</code> و<code>undefined</code> والـbooleans.</td></tr>
+          <tr><td>الـcallback كتب على الـbuilder ورجّعه</td><td>مش بيتـembed مرتين، فـ<code>(p) =&gt; aml.li({}, p.name)</code> بيكتب عنصر واحد.</td></tr>
+          <tr><td>الـcallback رمى error</td><td>الخطأ بيتصاعد زي ما هو، والرسم بيقف عنده.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
     <h2 id="trap">فخ الـtag fallback</h2>
 
     <p>أي خاصية مش معروفة على الـbuilder بتبقى tag، وده اللي بيخلي <code>aml.div</code> و<code>aml.myElement</code> يشتغلوا من غير قايمة tags. التكلفة إن أي اسم مش ميثود بيتحول لعنصر من غير ما يقولك:</p>
@@ -189,10 +234,10 @@
     <div class="code">
       <div class="code-label"><span>output</span><button class="copy-btn" type="button">نسخ</button></div>
       <pre><code>aml.if(show, () =&gt; { aml.p({}, 'yes'); });   // &lt;if&gt;&lt;p&gt;yes&lt;/p&gt;&lt;/if&gt;
-aml.map(items, (item) =&gt; { ... });           // &lt;map ...&gt;</code></pre>
+aml.each(items, (item) =&gt; { ... });          // &lt;each ...&gt;</code></pre>
     </div>
 
-    <p>مفيش <code>aml.if</code> ولا <code>aml.map</code> ولا <code>aml.each</code> ولا <code>aml.forEach</code>. استخدم <code>aml.when</code> و<code>aml.unless</code> و<code>aml.ifElse</code> و<code>aml.switch</code> للفروع، وحلقة <code>for ... of</code> أو <code>items.map()</code> بترجّع <code>h()</code> nodes وتتـembed بـ<code>aml.embed</code> للقوايم. و<code>typeof aml.if === 'function'</code> صحيح ومايثبتش حاجة: ده الـtag factory.</p>
+    <p>مفيش <code>aml.if</code> ولا <code>aml.each</code> ولا <code>aml.forEach</code>. استخدم <code>aml.when</code> و<code>aml.unless</code> و<code>aml.ifElse</code> و<code>aml.switch</code> للفروع، و<code>aml.map</code> للقوايم. و<code>typeof aml.if === 'function'</code> صحيح ومايثبتش حاجة: ده الـtag factory.</p>
 </main>
 </div>
 

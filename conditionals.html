@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Conditionals and toggle — KernixJS</title>
-<meta name="description" content="aml.when, aml.unless, aml.ifElse, aml.switch and aml.toggle: conditional rendering in AML, with the tag-fallback trap that eats aml.if.">
+<title>Builder helpers — KernixJS</title>
+<meta name="description" content="aml.when, aml.unless, aml.ifElse, aml.switch, aml.toggle and aml.map: the three families of builder helpers in AML, with the tag-fallback trap that eats aml.if.">
 <script>
 (function () {
   try {
@@ -15,9 +15,9 @@
     var path = location.pathname, target = null;
     if (here === 'en') {
       target = /\/$/.test(path) ? path + 'ar/index.html'
-        : path.replace(/(index|guide|api|language|cli)\.html$/, 'ar/$1.html');
+        : path.replace(/(index|guide|api|language|cli|conditionals)\.html$/, 'ar/$1.html');
     } else {
-      target = path.replace(/\/ar\/(index|guide|api|language|cli)\.html$/, '/$1.html');
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|conditionals)\.html$/, '/$1.html');
     }
     if (!target || target === path) return;
     var guard = 'kernix-lang:' + target;
@@ -87,9 +87,12 @@
     <div class="nav-group">
       <p class="nav-title">Language</p>
       <ul>
-        <li><a class="active" href="language.html">.kjs</a></li>
+        <li><a href="language.html">.kjs</a></li>
         <li><a href="language.html#aml">AML</a></li>
-        <li><a class="active" href="conditionals.html">Conditionals and toggle</a></li>
+        <li><a class="active" href="conditionals.html">Builder helpers</a></li>
+        <li><a href="conditionals.html#conditional">Conditional</a></li>
+        <li><a href="conditionals.html#reactive">Reactive</a></li>
+        <li><a href="conditionals.html#mapping">Mapping</a></li>
         <li><a href="language.html#errors">Early errors</a></li>
         <li><a href="language.html#boundaries">Refused syntax</a></li>
         <li><a href="language.html#typescript">TypeScript (opt-in)</a></li>
@@ -99,10 +102,25 @@
   </nav>
 
     <main class="content">
-    <h1>Conditionals and toggle</h1>
-    <p class="lead">Five builder methods decide what a page renders: four for branches, one for a button that opens and closes a panel without a reload.</p>
+    <h1>Builder helpers</h1>
+    <p class="lead">Five builder methods decide what a page renders, in three families: <strong>Conditional</strong> for branches, <strong>Reactive</strong> for a panel that opens and closes in place, and <strong>Mapping</strong> for a list.</p>
 
-    <h2 id="branches">Branches</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Family</th><th>Methods</th><th>What it is for</th></tr></thead>
+        <tbody>
+          <tr><td>Conditional</td><td><code>aml.when</code>, <code>aml.unless</code>, <code>aml.ifElse</code>, <code>aml.switch</code></td><td>Render a branch.</td></tr>
+          <tr><td>Reactive</td><td><code>aml.toggle</code></td><td>A button that opens and closes a panel in place.</td></tr>
+          <tr><td>Mapping</td><td><code>aml.map</code></td><td>One node per item in a list.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>All five are methods on the builder, checked before the tag fallback, so <code>aml.when(...)</code> renders its branch and never a <code>&lt;when&gt;</code> element. Each takes a callback that either writes to the builder it is given or returns a value to embed: a string, a number, a tree, or an array of them. Returning the builder is not an embed, so <code>() =&gt; aml.p({}, 'x')</code> writes one paragraph. A callback that throws propagates its error, and a callback that is not a function is a <code>TypeError</code> that names the method.</p>
+
+    <h2 id="conditional">Conditional</h2>
+
+    <p>Four methods render a branch, so a page reads as a page instead of a chain of <code>if</code> statements.</p>
 
     <div class="table-wrap">
       <table>
@@ -141,13 +159,9 @@
 });</code></pre>
     </div>
 
-    <p>A callback either writes to the builder it is given or returns a value to embed: a string, a number, a tree, or an array of them. Returning the builder is not an embed, so <code>() =&gt; aml.p({}, 'x')</code> writes one paragraph. A callback that throws propagates its error, and a callback that is not a function is a <code>TypeError</code> that names the method.</p>
-
     <p><code>aml.switch</code> compares with <code>Object.is</code>, and an object's keys are always strings, so the number <code>1</code> and the string <code>'1'</code> both match the key <code>1</code>. <code>default</code> is the fallback and cannot be used as a value key. With no match and no <code>default</code>, nothing is written.</p>
 
-    <p>All four are methods on the builder, checked before the tag fallback, so <code>aml.when(...)</code> renders its branch and never a <code>&lt;when&gt;</code> element.</p>
-
-    <h2 id="toggle">Toggle</h2>
+    <h2 id="reactive">Reactive</h2>
 
     <p><code>aml.toggle(options, callback)</code> renders a button and a panel, and the button opens and closes the panel in place: no reload, no re-render.</p>
 
@@ -179,6 +193,37 @@
 
     <p>The server renders the closed state: the button carries <code>aria-expanded="false"</code>, <code>aria-controls</code> and <code>data-open="false"</code>, and the panel carries its id, <code>data-open="false"</code> and <code>hidden</code>. Hydration adopts both nodes and attaches the listener. A click flips the text, <code>aria-expanded</code>, <code>data-open</code> and the panel's <code>hidden</code> attribute, which is also what <code>[data-open="true"]</code> in CSS can hang styling on.</p>
 
+    <h2 id="mapping">Mapping</h2>
+
+    <p><code>aml.map(items, callback)</code> renders one result per item, in order. The callback gets <code>(item, index, list)</code> exactly like <code>Array.prototype.map</code>, so the index and the whole list are there when a row needs them.</p>
+
+    <div class="code">
+      <div class="code-label"><span>src/pages/index.kjs</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>export default defineAML((aml, { data }) =&gt; {
+  aml.ul({ className: 'grid' }, () =&gt; {
+    aml.map(data.products, (product, index) =&gt;
+      h('li', { className: 'card', 'data-index': index }, product.name));
+  });
+});</code></pre>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Case</th><th>What happens</th></tr></thead>
+        <tbody>
+          <tr><td><code>items</code> is an array, any iterable (<code>Set</code>, <code>Map</code>, a generator, a string) or an array-like with a numeric <code>length</code></td><td>One result per item, in order.</td></tr>
+          <tr><td><code>items</code> is anything else: <code>null</code>, <code>undefined</code>, a number, a plain object</td><td>A <code>TypeError</code> that names <code>aml.map()</code>.</td></tr>
+          <tr><td><code>items</code> is empty</td><td>Nothing is rendered, and the callback never runs.</td></tr>
+          <tr><td>The callback returns a node, a string or a number</td><td>Embedded in place.</td></tr>
+          <tr><td>The callback returns an array</td><td>Flattened, so one item can produce several nodes.</td></tr>
+          <tr><td>The callback returns <code>null</code>, <code>undefined</code>, <code>false</code> or <code>true</code></td><td>Nothing is written for that item.</td></tr>
+          <tr><td>The callback returns <code>0</code> or <code>''</code></td><td>Written: only <code>null</code>, <code>undefined</code> and the booleans are skipped.</td></tr>
+          <tr><td>The callback writes to the builder and returns it</td><td>Not embedded twice, so <code>(p) =&gt; aml.li({}, p.name)</code> writes one item.</td></tr>
+          <tr><td>The callback throws</td><td>The error propagates unchanged, and rendering stops there.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
     <h2 id="trap">The tag fallback, and the names it eats</h2>
 
     <p>Any unknown property on the builder is a tag, which is what makes <code>aml.div</code> and <code>aml.myElement</code> work without a list of tags. The cost is that a name that is not a method silently becomes an element:</p>
@@ -186,10 +231,10 @@
     <div class="code">
       <div class="code-label"><span>output</span><button class="copy-btn" type="button">copy</button></div>
       <pre><code>aml.if(show, () =&gt; { aml.p({}, 'yes'); });   // &lt;if&gt;&lt;p&gt;yes&lt;/p&gt;&lt;/if&gt;
-aml.map(items, (item) =&gt; { ... });           // &lt;map ...&gt;</code></pre>
+aml.each(items, (item) =&gt; { ... });          // &lt;each ...&gt;</code></pre>
     </div>
 
-    <p>There is no <code>aml.if</code>, <code>aml.map</code>, <code>aml.each</code> or <code>aml.forEach</code>. Use <code>aml.when</code>, <code>aml.unless</code>, <code>aml.ifElse</code> and <code>aml.switch</code> for branches, and a <code>for ... of</code> loop, or <code>items.map()</code> producing <code>h()</code> nodes embedded with <code>aml.embed</code>, for lists. <code>typeof aml.if === 'function'</code> is true and proves nothing: it is the tag factory.</p>
+    <p>There is no <code>aml.if</code>, <code>aml.each</code> or <code>aml.forEach</code>. Use <code>aml.when</code>, <code>aml.unless</code>, <code>aml.ifElse</code> and <code>aml.switch</code> for branches, and <code>aml.map</code> for lists. <code>typeof aml.if === 'function'</code> is true and proves nothing: it is the tag factory.</p>
 </main>
 </div>
 
