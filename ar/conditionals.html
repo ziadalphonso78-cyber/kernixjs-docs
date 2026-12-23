@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الشروط وtoggle — KernixJS</title>
+<meta name="description" content="aml.when وaml.unless وaml.ifElse وaml.switch وaml.toggle: الشروط في AML، مع فخ الـtag fallback اللي بياكل aml.if.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../kernix-docs.css">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<script src="../kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.13.4</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">التثبيت</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="../conditionals.html" hreflang="en" lang="en" title="English" aria-label="Switch to English">EN</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="تبديل المظهر">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">البداية</p>
+      <ul>
+        <li><a href="index.html">نظرة عامة</a></li>
+        <li><a href="index.html#install">التثبيت</a></li>
+        <li><a href="vite.html">التركيب مع Vite</a></li>
+        <li><a href="index.html#first-page">أول صفحة لك</a></li>
+        <li><a href="index.html#status">ما يعمل</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">الدليل</p>
+      <ul>
+        <li><a href="guide.html#project">هيكل المشروع</a></li>
+        <li><a href="guide.html#requests">كيف يُنفَّذ الطلب</a></li>
+        <li><a href="guide.html#routing">التوجيه</a></li>
+        <li><a href="guide.html#actions">actions والنماذج</a></li>
+        <li><a href="guide.html#layouts">layouts وقشرة HTML</a></li>
+        <li><a href="guide.html#css">استيراد CSS</a></li>
+        <li><a href="guide.html#sessions">الجلسات وCSRF</a></li>
+        <li><a href="guide.html#errors">صفحات الأخطاء</a></li>
+        <li><a href="guide.html#modes">static وhybrid وSPA</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">المرجع</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">الإعدادات</a></li>
+        <li><a href="api.html">API</a></li>
+        <li><a href="api.html#runtime">runtime</a></li>
+        <li><a href="api.html#client">client runtime</a></li>
+        <li><a href="api.html#server">server</a></li>
+        <li><a href="api.html#types">الأنواع</a></li>
+        <li><a href="api.html#errors">الأخطاء</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">اللغة</p>
+      <ul>
+        <li><a class="active" href="language.html">.kjs</a></li>
+        <li><a href="language.html#aml">AML</a></li>
+        <li><a class="active" href="conditionals.html">الشروط وtoggle</a></li>
+        <li><a href="language.html#errors">أخطاء مبكرة</a></li>
+        <li><a href="language.html#boundaries">الصياغة المرفوضة</a></li>
+        <li><a href="language.html#typescript">TypeScript (اختياري)</a></li>
+        <li><a href="language.html#decorators">الديكوريتورز</a></li>
+      </ul>
+    </div>
+  </nav>
+
+    <main class="content">
+    <h1>الشروط وtoggle</h1>
+    <p class="lead">خمس ميثودز على الـbuilder بتقرر الصفحة هتعرض إيه: أربعة للفروع، وواحد لزرار بيفتح ويقفل بانل من غير reload.</p>
+
+    <h2 id="branches">الفروع</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>النداء</th><th>بيعمل إيه</th></tr></thead>
+        <tbody>
+          <tr><td><code>aml.when(cond, cb)</code></td><td>بينفّذ <code>cb</code> لو الشرط truthy.</td></tr>
+          <tr><td><code>aml.unless(cond, cb)</code></td><td>بينفّذ <code>cb</code> لو الشرط falsy.</td></tr>
+          <tr><td><code>aml.ifElse(cond, thenCb, elseCb?)</code></td><td>بينفّذ واحد منهم. و<code>elseCb</code> اختياري، ولو مش موجود والشرط falsy مفيش حاجة بتتكتب.</td></tr>
+          <tr><td><code>aml.switch(value, cases)</code></td><td>بينفّذ الـcallback اللي مفتاحه يطابق <code>value</code>، أو <code>default</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="code">
+      <div class="code-label"><span>src/pages/product/[id].kjs</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>export default defineAML((aml, { data }) =&gt; {
+  aml.h1({}, data.product.name);
+
+  aml.when(data.product.discount, () =&gt; {
+    aml.p({ className: 'badge' }, `خصم ${data.product.discount}%`);
+  });
+  aml.unless(data.product.discount, () =&gt; {
+    aml.p({ className: 'muted' }, 'مفيش خصم على المنتج ده.');
+  });
+
+  aml.switch(data.product.status, {
+    available: () =&gt; { aml.button({ type: 'submit' }, 'أضف للسلة'); },
+    soldout: () =&gt; { aml.p({}, 'المنتج خلص.'); },
+    soon: () =&gt; { aml.p({}, 'هيتوفر قريبًا.'); },
+    default: () =&gt; { aml.p({}, 'حالة غير معروفة.'); }
+  });
+
+  aml.ifElse(data.product.price &gt;= 500,
+    () =&gt; aml.p({}, 'الشحن مجاني.'),
+    () =&gt; aml.p({}, 'الشحن ٤٠ جنيه.'));
+});</code></pre>
+    </div>
+
+    <p>الـcallback إما بيكتب على الـbuilder اللي بياخده، أو بيرجّع قيمة تتـembed: نص، رقم، شجرة، أو مصفوفة منهم. ولو رجّع الـbuilder نفسه فده مش embed، فـ<code>() =&gt; aml.p({}, 'x')</code> بيكتب فقرة واحدة. والـcallback اللي بيرمي error، الخطأ بيتصاعد، واللي مش دالة بيرميه <code>TypeError</code> بيسمّي الميثود.</p>
+
+    <p><code>aml.switch</code> بيقارن بـ<code>Object.is</code>، ومفاتيح الـobject دايمًا نصوص، فالرقم <code>1</code> والنص <code>'1'</code> الاتنين يطابقوا المفتاح <code>1</code>. و<code>default</code> هو الاحتياطي ومينفعش يبقى قيمة. ولو مفيش تطابق ومفيش <code>default</code>، مفيش أي حاجة بتتكتب.</p>
+
+    <p>الأربعة ميثودز على الـbuilder وبيتفحصوا قبل الـtag fallback، فـ<code>aml.when(...)</code> بيرسم فرعه وعمره ما يطلع <code>&lt;when&gt;</code>.</p>
+
+    <h2 id="toggle">toggle</h2>
+
+    <p><code>aml.toggle(options, callback)</code> بيرسم زرار وبانل، والزرار بيفتح ويقفل البانل في مكانه: بلا reload وبلا re-render.</p>
+
+    <div class="code">
+      <div class="code-label"><span>src/pages/product/[id].kjs</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>aml.toggle({
+  openText: 'تفاصيل المنتج',
+  closeText: 'اقفل التفاصيل',
+  buttonAttrs: { className: 'btn btn-ghost' },
+  contentAttrs: { className: 'product-details' }
+}, () =&gt; {
+  aml.p({ className: 'muted' }, data.product.details);
+});</code></pre>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الخيار</th><th>معناه</th></tr></thead>
+        <tbody>
+          <tr><td><code>openText</code></td><td>نص الزرار والبانل مقفول. الافتراضي <code>Show</code>.</td></tr>
+          <tr><td><code>closeText</code></td><td>نص الزرار والبانل مفتوح. الافتراضي <code>Hide</code>.</td></tr>
+          <tr><td><code>buttonAttrs</code></td><td>خصائص الزرار في الحالتين.</td></tr>
+          <tr><td><code>contentAttrs</code></td><td>خصائص البانل.</td></tr>
+          <tr><td><code>open</code></td><td>يبدأ مفتوح بدل مقفول. الافتراضي <code>false</code>.</td></tr>
+          <tr><td><code>id</code></td><td>id البانل. بيتولّد لو مش موجود.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>السيرفر بيرسم الحالة المقفولة: الزرار بياخد <code>aria-expanded="false"</code> و<code>aria-controls</code> و<code>data-open="false"</code>، والبانل بياخد الـid و<code>data-open="false"</code> و<code>hidden</code>. والـhydration بتتبنّى العقدتين وبتعلّق الليسنر. والكليك بيقلب النص و<code>aria-expanded</code> و<code>data-open</code> و<code>hidden</code> بتاع البانل، وده كمان اللي <code>[data-open="true"]</code> في CSS يقدر يبني عليه ستايل.</p>
+
+    <h2 id="trap">فخ الـtag fallback</h2>
+
+    <p>أي خاصية مش معروفة على الـbuilder بتبقى tag، وده اللي بيخلي <code>aml.div</code> و<code>aml.myElement</code> يشتغلوا من غير قايمة tags. التكلفة إن أي اسم مش ميثود بيتحول لعنصر من غير ما يقولك:</p>
+
+    <div class="code">
+      <div class="code-label"><span>output</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>aml.if(show, () =&gt; { aml.p({}, 'yes'); });   // &lt;if&gt;&lt;p&gt;yes&lt;/p&gt;&lt;/if&gt;
+aml.map(items, (item) =&gt; { ... });           // &lt;map ...&gt;</code></pre>
+    </div>
+
+    <p>مفيش <code>aml.if</code> ولا <code>aml.map</code> ولا <code>aml.each</code> ولا <code>aml.forEach</code>. استخدم <code>aml.when</code> و<code>aml.unless</code> و<code>aml.ifElse</code> و<code>aml.switch</code> للفروع، وحلقة <code>for ... of</code> أو <code>items.map()</code> بترجّع <code>h()</code> nodes وتتـembed بـ<code>aml.embed</code> للقوايم. و<code>typeof aml.if === 'function'</code> صحيح ومايثبتش حاجة: ده الـtag factory.</p>
+</main>
+</div>
+
+<footer class="footer">
+  KernixJS 0.13.4 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+</footer>
+
+</body>
+</html>
