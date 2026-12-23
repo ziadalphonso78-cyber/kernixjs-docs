@@ -36,7 +36,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.11.3</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.13.4</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">Install</a>
@@ -89,7 +89,7 @@
         <li><a href="language.html">.kjs</a></li>
         <li><a href="language.html#aml">AML</a></li>
         <li><a href="language.html#boundaries">Refused syntax</a></li>
-        <li><a href="language.html#kts">TypeScript (.kts)</a></li>
+        <li><a href="language.html#typescript">TypeScript (opt-in)</a></li>
         <li><a href="language.html#decorators">Decorators</a></li>
       </ul>
     </div>
@@ -108,10 +108,10 @@
         <thead><tr><th>Command</th><th>What it does</th></tr></thead>
         <tbody>
           <tr><td><code>kernixjs dev [dir] [--port 3000]</code></td><td>Builds the project, serves it, and watches <code>src/</code> and the root <code>index.html</code>. A change rebuilds after a short debounce, and the next request shows it.</td></tr>
-          <tr><td><code>kernixjs build [dir]</code></td><td>Compiles <code>.kjs</code> and <code>.kts</code> into <code>.kernix/</code>, copies static assets, writes <code>routes.json</code>, and renders static pages when <code>rendering</code> is <code>static</code> or <code>hybrid</code>.</td></tr>
+          <tr><td><code>kernixjs build [dir]</code></td><td>Compiles <code>.kjs</code>, <code>.kjsx</code> and <code>.ts</code> into <code>.kernix/</code>, copies static assets, writes <code>routes.json</code>, and renders static pages when <code>rendering</code> is <code>static</code> or <code>hybrid</code>.</td></tr>
           <tr><td><code>kernixjs preview [dir] [--port 4000]</code></td><td>Builds, then serves the result without watching.</td></tr>
-          <tr><td><code>kernixjs check [dir]</code></td><td>Type-checks <code>.kts</code> files with the project's own TypeScript. Needs <code>typescript</code> installed in the project. Exits non-zero on the first problem.</td></tr>
-          <tr><td><code>kernixjs compile &lt;file&gt;</code></td><td>Prints the JavaScript for one <code>.kjs</code> or <code>.kts</code> file.</td></tr>
+          <tr><td><code>kernixjs check [dir]</code></td><td>Type-checks <code>.ts</code> modules and any <code>.kjs</code>/<code>.kjsx</code> file that starts with <code>"use types";</code>, using the project's own TypeScript. Needs <code>typescript</code> installed in the project. Exits non-zero on the first problem.</td></tr>
+          <tr><td><code>kernixjs compile &lt;file&gt;</code></td><td>Prints the JavaScript for one <code>.kjs</code> or <code>.kjsx</code> file.</td></tr>
           <tr><td><code>kernixjs create &lt;name&gt;</code></td><td>Scaffolds a project from the starter template and writes its <code>package.json</code>. Refuses a directory that already exists.</td></tr>
           <tr><td><code>kernixjs help</code></td><td>Prints usage. <code>--help</code> and <code>-h</code> do the same.</td></tr>
         </tbody>
@@ -197,7 +197,7 @@
 </div>
 
 <footer class="footer">
-  KernixJS 0.11.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.13.4 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>

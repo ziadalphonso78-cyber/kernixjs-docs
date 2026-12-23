@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Language — KernixJS</title>
-<meta name="description" content="The KernixJS language: AML for markup, a documented subset of JavaScript, the .kts TypeScript dialect that erases, and standard decorators.">
+<meta name="description" content="The KernixJS language: AML for markup, a documented subset of JavaScript, TypeScript as a per-file opt-in inside .kjs and .kjsx plus .ts server modules, and standard decorators.">
 <script>
 (function () {
   try {
@@ -36,7 +36,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.11.3</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.13.4</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">Install</a>
@@ -90,7 +90,7 @@
         <li><a href="language.html#aml">AML</a></li>
         <li><a href="language.html#errors">Early errors</a></li>
         <li><a href="language.html#boundaries">Refused syntax</a></li>
-        <li><a href="language.html#kts">TypeScript (.kts)</a></li>
+        <li><a href="language.html#typescript">TypeScript (opt-in)</a></li>
         <li><a href="language.html#decorators">Decorators</a></li>
       </ul>
     </div>
@@ -122,8 +122,8 @@ export { title as pageTitle };</code></pre>
 
     <ul>
       <li><code>import './x.css'</code> is a build-time stylesheet import, not a JavaScript binding. See <a href="guide.html#css">CSS imports</a>.</li>
-      <li>Imports of <code>.kjs</code> and <code>.kts</code> files are rewritten to <code>.js</code> in the output, so the same specifier works before and after compiling.</li>
-      <li>String-literal <code>.kjs</code>/<code>.kts</code> specifiers inside <code>import()</code> are rewritten too; a computed path has to resolve at runtime.</li>
+      <li>Imports of <code>.kjs</code>, <code>.kjsx</code> and <code>.ts</code> files are rewritten to <code>.js</code> in the output, so the same specifier works before and after compiling.</li>
+      <li>String-literal <code>.kjs</code>/<code>.kjsx</code>/<code>.ts</code> specifiers inside <code>import()</code> are rewritten too; a computed path has to resolve at runtime.</li>
     </ul>
 
     <h2 id="statements">Statements and expressions</h2>
@@ -203,26 +203,62 @@ export default defineAML((aml, { data }) =&gt; {
     <ul>
       <li><code>with</code> is forbidden, as it is in strict ES modules.</li>
       <li>AML attribute objects accept <code>className</code> only; <code>class</code> is a located error.</li>
-      <li><code>.kjs</code> does not accept type annotations, <code>enum</code> or <code>namespace</code>; those belong to <code>.kts</code>.</li>
+      <li>A <code>.kjs</code> or <code>.kjsx</code> file is plain JavaScript and does not accept type annotations, <code>enum</code> or <code>namespace</code> unless its first statement is <code>"use types";</code>. A <code>.ts</code> module always does.</li>
       <li>Legacy TypeScript decorators (<code>experimentalDecorators</code>), parameter decorators and <code>emitDecoratorMetadata</code> are a different dialect and are not implemented.</li>
       <li>Measured gaps include <code>using</code> declarations, import attributes and some destructuring corners.</li>
     </ul>
 
     <p>A refused construct is an error with a location, never a silent guess.</p>
 
-    <h2 id="kts">TypeScript in <code>.kts</code></h2>
+    <h2 id="extensions">Which extension a file gets</h2>
 
-    <p><code>.kts</code> files are <code>.kjs</code> files with TypeScript that disappears at compile time, plus <code>enum</code> and single-file <code>namespace</code>. They share the same pipeline with one extra stage at the front, and produce the same JavaScript, so the two extensions mix freely in one project.</p>
+    <p>There are four extensions, and the directory decides the job:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Extension</th><th>Where</th><th>What it is</th></tr></thead>
+        <tbody>
+          <tr><td><code>.kjs</code></td><td><code>pages/</code>, <code>components/</code>, <code>layouts/</code></td><td>The main extension. Built by KernixJS itself: no bundler, no JSX step.</td></tr>
+          <tr><td><code>.kjsx</code></td><td>the same three</td><td>The same source, bundled for the browser by Vite. A project written in <code>.kjs</code> never needs Vite.</td></tr>
+          <tr><td><code>.js</code></td><td><code>actions/</code>, <code>data/</code>, <code>lib/</code></td><td>A server-side module: an action, a <code>load()</code> helper, a data file. Copied as it is.</td></tr>
+          <tr><td><code>.ts</code></td><td>the same three</td><td>A server-side module with TypeScript. Typed by nature.</td></tr>
+          <tr><td><code>.kts</code></td><td>nowhere</td><td>Refused with a located error that names the file to use instead.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>A page, component or layout written as <code>.js</code> or <code>.ts</code> is refused: those directories are client source. Assets there (<code>.css</code>, <code>.json</code>, <code>.svg</code>, images) are left alone. A file whose text needs no change is copied byte for byte, so "no compile step" is a fact about the output rather than a promise.</p>
+
+    <h2 id="typescript">TypeScript</h2>
+
+    <p>TypeScript is opt-in per file. A <code>.kjs</code> or <code>.kjsx</code> file becomes TypeScript when its first statement is <code>"use types";</code>; a <code>.ts</code> server module is typed by nature. Typed files accept TypeScript that disappears at compile time, plus <code>enum</code> and single-file <code>namespace</code>. They share the same pipeline with one extra stage at the front, and produce the same JavaScript, so typed and untyped files mix freely in one project.</p>
+
+    <div class="code">
+      <div class="code-label"><span>src/pages/menu.kjs</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>"use types";
+import { defineAML } from 'kernixjs/runtime';
+import type { Item } from '../data/menu.ts';
+
+export function load(): { items: Item[] } {
+  return { items: [{ title: 'Tea', price: 20 }] };
+}
+
+export default defineAML((aml, { data }: { data: { items: Item[] } }) => {
+  for (const item of data.items) aml.p({}, item.title);
+});</code></pre>
+    </div>
+
+    <p>The directive has to be the first statement, once, as a string literal; comments may come before it. Anything else is a located error.</p>
 
     <div class="code">
       <div class="code-label"><span>pipeline</span><button class="copy-btn" type="button">copy</button></div>
-      <pre><code>.kts source
+      <pre><code>typed source (.ts, or .kjs/.kjsx starting with "use types";)
   -&gt; TypeStripper   erases types, preserving every offset
   -&gt; Lexer -&gt; Parser -&gt; Analyzer -&gt; Generator
   -&gt; JavaScript</code></pre>
     </div>
 
-    <p>The rule: apart from enums and namespaces, TypeScript-specific syntax must erase. Because characters are replaced with spaces rather than deleted, offsets, lines and columns are identical to the original, so a syntax error on line 12 of a <code>.kts</code> file is reported on line 12 with the original source line.</p>
+    <p>The rule: apart from enums and namespaces, TypeScript-specific syntax must erase. Because characters are replaced with spaces rather than deleted, offsets, lines and columns are identical to the original, so a syntax error on line 12 of a typed file is reported on line 12 with the original source line.</p>
 
     <div class="table-wrap">
       <table>
@@ -287,11 +323,11 @@ var Status;
 
     <h3>Editor and type checking</h3>
 
-    <p><code>.kts</code> is not a TypeScript extension, so <code>tsc</code> will not read it. Two things make it usable:</p>
+    <p>A <code>.ts</code> module needs nothing: editors and <code>tsc</code> handle it as they always do. A typed <code>.kjs</code> file is not a TypeScript extension, so two things make it usable:</p>
 
     <ul>
       <li>The package ships <code>types/index.d.ts</code>, so imports of <code>kernixjs/runtime</code> and <code>kernixjs/server</code> get completion and hover.</li>
-      <li>Associate the extension with TypeScript in your editor: <code>{"files.associations": {"*.kts": "typescript"}}</code>.</li>
+      <li>Associate the extension with TypeScript in your editor when the project writes typed <code>.kjs</code> files: <code>{"files.associations": {"*.kjs": "typescript"}}</code>.</li>
     </ul>
 
     <p>For checking, install TypeScript in the project and run the framework's checker:</p>
@@ -302,15 +338,16 @@ var Status;
 npx kernixjs check</code></pre>
     </div>
 
-    <p><code>check</code> mirrors <code>src</code> into <code>.kernix/check/src</code> (<code>.kts</code> becomes <code>.ts</code>, <code>.kjs</code> becomes <code>.js</code>, specifiers rewritten), writes a <code>tsconfig.json</code>, and runs the project's own <code>tsc</code>. It sets no <code>jsx</code> option and declares no JSX namespace, because markup is AML. Diagnostics come back against the original paths and line numbers. The framework keeps no TypeScript dependency: the language policy still runs first, so TypeScript that cannot be erased fails before <code>tsc</code> is invoked at all.</p>
+    <p><code>check</code> mirrors <code>src</code> into <code>.kernix/check/src</code> (a typed <code>.kjs</code>/<code>.kjsx</code> becomes <code>.ts</code>, an untyped one becomes <code>.js</code>, a <code>.ts</code> module stays <code>.ts</code>, specifiers rewritten), writes a <code>tsconfig.json</code>, and runs the project's own <code>tsc</code>. It sets no <code>jsx</code> option and declares no JSX namespace, because markup is AML. Diagnostics come back against the original paths and line numbers. The framework keeps no TypeScript dependency: the language policy still runs first, so TypeScript that cannot be erased fails before <code>tsc</code> is invoked at all.</p>
 
     <h2 id="decorators">Decorators</h2>
 
     <p>KernixJS implements the TC39 Stage 3 decorators dialect, the same one recent TypeScript versions use without <code>experimentalDecorators</code>. It is a supported subset of the proposal, not a claim of full conformance, and the compiler emits JavaScript without adding a dependency.</p>
 
     <div class="code">
-      <div class="code-label"><span>src/lib/price-rules.kts</span><button class="copy-btn" type="button">copy</button></div>
-      <pre><code>function nonNegative(_value: undefined) {
+      <div class="code-label"><span>src/lib/price-rules.kjs</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>"use types";
+function nonNegative(_value: undefined) {
   return (amount: number) =&gt; Math.max(0, amount);
 }
 
@@ -342,7 +379,7 @@ new PriceRules().adjustment; // 0</code></pre>
   &lt;span&gt;hi&lt;/div&gt;</code></pre>
     </div>
 
-    <p>Every compiled module also gets a source map next to it, with the original source, including typed <code>.kts</code>, in <code>sourcesContent</code>, so a stack trace points at the code you wrote. Mappings are per line rather than per character. <code>sourceMaps: false</code> turns the whole step off.</p>
+    <p>Every compiled module also gets a source map next to it, with the original source, including the TypeScript of a typed file, in <code>sourcesContent</code>, so a stack trace points at the code you wrote. Mappings are per line rather than per character. <code>sourceMaps: false</code> turns the whole step off.</p>
 
     <div class="pager">
       <a href="api.html">← API reference</a>
@@ -352,7 +389,7 @@ new PriceRules().adjustment; // 0</code></pre>
 </div>
 
 <footer class="footer">
-  KernixJS 0.11.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.13.4 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>

@@ -36,7 +36,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.11.3</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.13.4</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">Install</a>
@@ -89,7 +89,7 @@
         <li><a href="language.html">.kjs</a></li>
         <li><a href="language.html#aml">AML</a></li>
         <li><a href="language.html#boundaries">Refused syntax</a></li>
-        <li><a href="language.html#kts">TypeScript (.kts)</a></li>
+        <li><a href="language.html#typescript">TypeScript (opt-in)</a></li>
         <li><a href="language.html#decorators">Decorators</a></li>
       </ul>
     </div>
@@ -100,7 +100,7 @@
       <h1>KernixJS</h1>
       <p class="lead">A hybrid SPA/MPA framework where markup is written with <strong>AML</strong>, a builder imported from the runtime: the same page renders HTML on the server and hydrates it in the browser. No JSX, no markup transform to configure, and no runtime dependencies.</p>
       <div class="hero-tags">
-        <span class="tag">v0.11.3</span>
+        <span class="tag">v0.13.4</span>
         <span class="tag">Node 20+</span>
         <span class="tag">0 dependencies</span>
         <span class="tag">MIT</span>
@@ -122,7 +122,7 @@
       </a>
       <a class="card" href="language.html">
         <h3>Language</h3>
-        <p>The <code>.kjs</code> subset, <code>.kts</code> types and decorators.</p>
+        <p>The <code>.kjs</code> subset, opt-in types and decorators.</p>
       </a>
     </div>
 
@@ -152,9 +152,9 @@ npm run dev          # http://localhost:3000</code></pre>
     <p>A file under <code>src/pages</code> is a route. The file exports an optional <code>load()</code> that returns data, and a default <code>defineAML</code> component that builds its markup with the AML builder.</p>
 
     <div class="code">
-      <div class="code-label"><span>src/pages/index.js</span><button class="copy-btn" type="button">copy</button></div>
+      <div class="code-label"><span>src/pages/index.kjs</span><button class="copy-btn" type="button">copy</button></div>
       <pre><code>import { defineAML } from 'kernixjs/runtime';
-import Greeting from '../components/Greeting.js';
+import Greeting from '../components/Greeting.kjs';
 
 export function load({ session }) {
   return { title: 'KernixJS', name: session.get('name', ''), visits: session.get('visits', 0) };
@@ -176,7 +176,7 @@ export default defineAML((aml, { data, csrf }) =&gt; {
     <p>The matching form endpoint is a file under <code>src/actions</code>. It runs on the server, changes the session, and redirects.</p>
 
     <div class="code">
-      <div class="code-label"><span>src/actions/greet.kjs</span><button class="copy-btn" type="button">copy</button></div>
+      <div class="code-label"><span>src/actions/greet.js</span><button class="copy-btn" type="button">copy</button></div>
       <pre><code>export default function greet({ form, session }) {
   const name = typeof form.name === 'string' ? form.name.trim() : '';
   if (name) session.set('name', name);
@@ -187,15 +187,16 @@ export default defineAML((aml, { data, csrf }) =&gt; {
 
     <p>That is the whole loop: a page renders on the server, a plain HTML form posts to an action, the action writes the session and answers with a <code>303</code>. No client JavaScript is needed for any of it.</p>
 
-    <h2 id="status">What works in 0.11.3</h2>
+    <h2 id="status">What works in 0.13.4</h2>
 
     <h3>Language and compiler</h3>
     <ul>
       <li>A hand-written lexer, parser, AST and semantic analyser for <code>.kjs</code>, with diagnostics that carry file, line and column.</li>
       <li>A documented subset of JavaScript: functions and arrows, <code>if</code>/<code>else</code>, <code>for</code>, <code>for ... of</code>, <code>for ... in</code>, <code>for await</code>, <code>while</code>, <code>do</code>/<code>while</code>, <code>switch</code>, <code>try</code>/<code>catch</code>/<code>finally</code>, labelled loops, generators, classes with <code>extends</code>, accessors, static members, private names and static blocks, destructuring, spread, template literals, regex literals, <code>import()</code> and <code>import.meta</code>. Anything outside the subset is refused with a located error rather than guessed.</li>
       <li>AML, the builder every page, layout and component is written with: <code>aml.div</code>, <code>aml.text</code>, <code>aml.on</code>, <code>aml.component</code>, <code>aml.embed</code>. Attributes are written <code>className</code>.</li>
-      <li>Standard (TC39 Stage 3) class decorators in <code>.kjs</code> and <code>.kts</code>.</li>
-      <li><code>.kts</code> files: the same language plus TypeScript that erases at compile time, plus <code>enum</code> and single-file <code>namespace</code>.</li>
+      <li>Standard (TC39 Stage 3) class decorators in <code>.kjs</code>, <code>.kjsx</code> and <code>.ts</code>.</li>
+      <li>TypeScript as a per-file opt-in: <code>"use types";</code> as the first statement of a <code>.kjs</code> or <code>.kjsx</code> file, or a <code>.ts</code> server module. TypeScript that erases at compile time, plus <code>enum</code> and single-file <code>namespace</code>.</li>
+      <li>One extension policy: <code>.kjs</code> for pages, components and layouts, <code>.kjsx</code> for the same source bundled by Vite, <code>.js</code>/<code>.ts</code> for server modules. A <code>.kjs</code> project never needs Vite.</li>
       <li>Readable ES module output, one source map per module with the original source in <code>sourcesContent</code>.</li>
       <li>Side-effect CSS imports from a page, component or layout.</li>
     </ul>
@@ -227,7 +228,7 @@ export default defineAML((aml, { data, csrf }) =&gt; {
     </ul>
 
     <div class="callout note">
-      <p><strong>Version.</strong> These pages document KernixJS <strong>0.11.3</strong>, the version on npm. Every signature, default and error rule here was checked against the package source, and the examples were run against it.</p>
+      <p><strong>Version.</strong> These pages document KernixJS <strong>0.13.4</strong>, the version on npm. Every signature, default and error rule here was checked against the package source, and the examples were run against it.</p>
     </div>
 
     <div class="pager">
@@ -238,7 +239,7 @@ export default defineAML((aml, { data, csrf }) =&gt; {
 </div>
 
 <footer class="footer">
-  KernixJS 0.11.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.13.4 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>

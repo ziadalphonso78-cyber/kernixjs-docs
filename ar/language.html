@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>اللغة — KernixJS</title>
-<meta name="description" content="لغة KernixJS: AML للعلامات، ومجموعة موثّقة من JavaScript، ولهجة TypeScript في .kts تُمحى وقت الترجمة، وديكوريتورز قياسية.">
+<meta name="description" content="لغة KernixJS: AML للعلامات، ومجموعة موثّقة من JavaScript، وTypeScript اختياري لكل ملف داخل .kjs و.kjsx مع وحدات .ts، وديكوريتورز قياسية.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
@@ -39,7 +39,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.11.3</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.13.4</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">التثبيت</a>
@@ -93,7 +93,7 @@
         <li><a href="language.html#aml">AML</a></li>
         <li><a href="language.html#errors">أخطاء مبكرة</a></li>
         <li><a href="language.html#boundaries">الصياغة المرفوضة</a></li>
-        <li><a href="language.html#kts">TypeScript (.kts)</a></li>
+        <li><a href="language.html#typescript">TypeScript (اختياري)</a></li>
         <li><a href="language.html#decorators">الديكوريتورز</a></li>
       </ul>
     </div>
@@ -125,8 +125,8 @@ export { title as pageTitle };</code></pre>
 
     <ul>
       <li><code>import './x.css'</code> استيراد لملف أنماط وقت البناء، وليس ارتباطًا في JavaScript. راجع <a href="guide.html#css">استيراد CSS</a>.</li>
-      <li>استيرادات ملفات <code>.kjs</code> و<code>.kts</code> تُعاد كتابتها إلى <code>.js</code> في المخرجات، فيعمل المُحدِّد نفسه قبل الترجمة وبعدها.</li>
-      <li>المُحدِّدات النصية لـ <code>.kjs</code>/<code>.kts</code> داخل <code>import()</code> تُعاد كتابتها أيضًا؛ أما المسار المحسوب فيجب أن يُحلّ وقت التشغيل.</li>
+      <li>استيرادات ملفات <code>.kjs</code> و<code>.kjsx</code> و<code>.ts</code> تُعاد كتابتها إلى <code>.js</code> في المخرجات، فيعمل المُحدِّد نفسه قبل الترجمة وبعدها.</li>
+      <li>المُحدِّدات النصية لـ <code>.kjs</code>/<code>.kjsx</code>/<code>.ts</code> داخل <code>import()</code> تُعاد كتابتها أيضًا؛ أما المسار المحسوب فيجب أن يُحلّ وقت التشغيل.</li>
     </ul>
 
     <h2 id="statements">التعليمات والتعبيرات</h2>
@@ -206,26 +206,62 @@ export default defineAML((aml, { data }) =&gt; {
     <ul>
       <li><code>with</code> ممنوعة، كما هي في وحدات ES الصارمة.</li>
       <li>كائنات خصائص AML تقبل <code>className</code> فقط؛ و<code>class</code> خطأ يحدد موقعه.</li>
-      <li><code>.kjs</code> لا يقبل تعريفات الأنواع ولا <code>enum</code> ولا <code>namespace</code>؛ فهذه مكانها <code>.kts</code>.</li>
+      <li>ملف <code>.kjs</code> أو <code>.kjsx</code> هو JavaScript عادية، ولا يقبل تعريفات الأنواع ولا <code>enum</code> ولا <code>namespace</code> إلا إذا كانت أول عبارة فيه <code>"use types";</code>. أما وحدة <code>.ts</code> فتقبلها دائمًا.</li>
       <li>ديكوريتورز TypeScript القديمة (<code>experimentalDecorators</code>)، وديكوريتورز المعاملات، و<code>emitDecoratorMetadata</code> لهجة مختلفة غير مُنفَّذة.</li>
       <li>من الفجوات المقيسة: تعريفات <code>using</code>، وimport attributes، وبعض حالات التفكيك الطرفية.</li>
     </ul>
 
     <p>أي تركيب مرفوض خطأ بموقع محدد، وليس تخمينًا صامتًا.</p>
 
-    <h2 id="kts">TypeScript في <code>.kts</code></h2>
+    <h2 id="extensions">أي امتداد يأخذه الملف</h2>
 
-    <p>ملفات <code>.kts</code> هي ملفات <code>.kjs</code> مع TypeScript يختفي وقت الترجمة، مع <code>enum</code> و<code>namespace</code> في ملف واحد. تشترك في خط الأنابيب نفسه مع مرحلة إضافية في المقدمة، وتُنتج JavaScript نفسها، فيختلط الامتدادان بحرية في مشروع واحد.</p>
+    <p>أربعة امتدادات، والمجلد هو الذي يحدد الوظيفة:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الامتداد</th><th>المكان</th><th>ما هو</th></tr></thead>
+        <tbody>
+          <tr><td><code>.kjs</code></td><td><code>pages/</code>، <code>components/</code>، <code>layouts/</code></td><td>الامتداد الأساسي. يبنيه KernixJS نفسه: بلا bundler وبلا خطوة JSX.</td></tr>
+          <tr><td><code>.kjsx</code></td><td>المجلدات الثلاثة نفسها</td><td>المصدر نفسه، محزومًا للمتصفح بـ Vite. ومشروع مكتوب بـ <code>.kjs</code> لا يحتاج Vite إطلاقًا.</td></tr>
+          <tr><td><code>.js</code></td><td><code>actions/</code>، <code>data/</code>، <code>lib/</code></td><td>وحدة على الخادم: action أو دالة <code>load()</code> أو ملف بيانات. تُنسخ كما هي.</td></tr>
+          <tr><td><code>.ts</code></td><td>المجلدات الثلاثة نفسها</td><td>وحدة على الخادم مع TypeScript. مكتوبة بالأنواع بطبيعتها.</td></tr>
+          <tr><td><code>.kts</code></td><td>لا مكان</td><td>مرفوض بخطأ يحدد موقعه ويسمّي الملف الذي يجب استخدامه بدلًا منه.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>وأي صفحة أو مكوّن أو layout مكتوب بـ <code>.js</code> أو <code>.ts</code> مرفوض: تلك المجلدات مصدر للعميل. أما الأصول فيها (<code>.css</code>، <code>.json</code>، <code>.svg</code>، الصور) فتُترك كما هي. والملف الذي لا يحتاج أي تعديل في نصه يُنسخ بايت ببايت، فـ«بلا خطوة ترجمة» حقيقة عن المخرجات لا وعد.</p>
+
+    <h2 id="typescript">TypeScript</h2>
+
+    <p>TypeScript اختياري لكل ملف. فملف <code>.kjs</code> أو <code>.kjsx</code> يصبح TypeScript إذا كانت أول عبارة فيه <code>"use types";</code>، ووحدة <code>.ts</code> على الخادم مكتوبة بالأنواع بطبيعتها. والملفات المكتوبة بالأنواع تقبل TypeScript يختفي وقت الترجمة، مع <code>enum</code> و<code>namespace</code> في ملف واحد. تشترك في خط الأنابيب نفسه مع مرحلة إضافية في المقدمة، وتُنتج JavaScript نفسها، فتختلط الملفات المكتوبة بالأنواع وغيرها بحرية في مشروع واحد.</p>
+
+    <div class="code">
+      <div class="code-label"><span>src/pages/menu.kjs</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>"use types";
+import { defineAML } from 'kernixjs/runtime';
+import type { Item } from '../data/menu.ts';
+
+export function load(): { items: Item[] } {
+  return { items: [{ title: 'Tea', price: 20 }] };
+}
+
+export default defineAML((aml, { data }: { data: { items: Item[] } }) => {
+  for (const item of data.items) aml.p({}, item.title);
+});</code></pre>
+    </div>
+
+    <p>ويجب أن تكون العبارة الأولى في الملف، مرة واحدة، نصًا حرفيًا؛ ويجوز أن تسبقها تعليقات. وأي وضع آخر خطأ يحدد موقعه.</p>
 
     <div class="code">
       <div class="code-label"><span>pipeline</span><button class="copy-btn" type="button">نسخ</button></div>
-      <pre><code>.kts source
+      <pre><code>typed source (.ts, or .kjs/.kjsx starting with "use types";)
   -&gt; TypeStripper   erases types, preserving every offset
   -&gt; Lexer -&gt; Parser -&gt; Analyzer -&gt; Generator
   -&gt; JavaScript</code></pre>
     </div>
 
-    <p>القاعدة: بصرف النظر عن enums وnamespaces، صياغة TypeScript الخاصة يجب أن تُمحى. ولأن الحروف تُستبدل بمسافات ولا تُحذف، تبقى المواضع والأسطر والأعمدة مطابقة للأصل، فخطأ نحوي في السطر 12 من ملف <code>.kts</code> يُبلَّغ عنه في السطر 12 مع سطر الكود الأصلي.</p>
+    <p>القاعدة: بصرف النظر عن enums وnamespaces، صياغة TypeScript الخاصة يجب أن تُمحى. ولأن الحروف تُستبدل بمسافات ولا تُحذف، تبقى المواضع والأسطر والأعمدة مطابقة للأصل، فخطأ نحوي في السطر 12 من ملف مكتوب بالأنواع يُبلَّغ عنه في السطر 12 مع سطر الكود الأصلي.</p>
 
     <div class="table-wrap">
       <table>
@@ -290,11 +326,11 @@ var Status;
 
     <h3>المحرر وفحص الأنواع</h3>
 
-    <p><code>.kts</code> ليس امتدادًا لـ TypeScript، فلن يقرأه <code>tsc</code>. شيئان يجعلانه قابلًا للاستخدام:</p>
+    <p>وحدة <code>.ts</code> لا تحتاج شيئًا: المحرر و<code>tsc</code> يتعاملان معها كالمعتاد. أما ملف <code>.kjs</code> مكتوب بالأنواع فليس امتدادًا لـ TypeScript، وشيئان يجعلانه قابلًا للاستخدام:</p>
 
     <ul>
       <li>الحزمة تأتي مع <code>types/index.d.ts</code>، فتحصل استيرادات <code>kernixjs/runtime</code> و<code>kernixjs/server</code> على الإكمال والشرح عند التحويم.</li>
-      <li>اربط الامتداد بـ TypeScript في محررك: <code>{"files.associations": {"*.kts": "typescript"}}</code>.</li>
+      <li>اربط الامتداد بـ TypeScript في محررك عندما يكتب المشروع ملفات <code>.kjs</code> بالأنواع: <code>{"files.associations": {"*.kjs": "typescript"}}</code>.</li>
     </ul>
 
     <p>وللفحص، ثبّت TypeScript في المشروع وشغّل فاحص الإطار:</p>
@@ -305,15 +341,16 @@ var Status;
 npx kernixjs check</code></pre>
     </div>
 
-    <p>الأمر <code>check</code> ينسخ <code>src</code> إلى <code>.kernix/check/src</code> (فيصبح <code>.kts</code> ملف <code>.ts</code>، و<code>.kjs</code> ملف <code>.js</code>، مع إعادة كتابة المُحدِّدات)، ويكتب <code>tsconfig.json</code>، ويشغّل <code>tsc</code> الخاص بالمشروع. ولا يضبط خيار <code>jsx</code> ولا يعرّف أي JSX namespace، لأن العلامات بـ AML. والتشخيصات تعود على المسارات وأرقام الأسطر الأصلية. والإطار لا يحتفظ بأي اعتمادية على TypeScript: سياسة اللغة تبقى أولًا، فأي TypeScript لا يمكن محوه يفشل قبل أن يُنادى <code>tsc</code> أصلًا.</p>
+    <p>الأمر <code>check</code> ينسخ <code>src</code> إلى <code>.kernix/check/src</code> (فيصبح <code>.kjs</code>/<code>.kjsx</code> المكتوب بالأنواع ملف <code>.ts</code>، وغير المكتوب ملف <code>.js</code>، ووحدة <code>.ts</code> تبقى <code>.ts</code>، مع إعادة كتابة المُحدِّدات)، ويكتب <code>tsconfig.json</code>، ويشغّل <code>tsc</code> الخاص بالمشروع. ولا يضبط خيار <code>jsx</code> ولا يعرّف أي JSX namespace، لأن العلامات بـ AML. والتشخيصات تعود على المسارات وأرقام الأسطر الأصلية. والإطار لا يحتفظ بأي اعتمادية على TypeScript: سياسة اللغة تبقى أولًا، فأي TypeScript لا يمكن محوه يفشل قبل أن يُنادى <code>tsc</code> أصلًا.</p>
 
     <h2 id="decorators">الديكوريتورز</h2>
 
     <p>ينفّذ KernixJS لهجة ديكوريتورز TC39 Stage 3، وهي نفسها التي تستخدمها إصدارات TypeScript الحديثة بدون <code>experimentalDecorators</code>. وهو مجموعة مدعومة من المقترح، وليس ادّعاء مطابقة كاملة، والمترجم يُخرج JavaScript بدون إضافة أي اعتمادية.</p>
 
     <div class="code">
-      <div class="code-label"><span>src/lib/price-rules.kts</span><button class="copy-btn" type="button">نسخ</button></div>
-      <pre><code>function nonNegative(_value: undefined) {
+      <div class="code-label"><span>src/lib/price-rules.kjs</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>"use types";
+function nonNegative(_value: undefined) {
   return (amount: number) =&gt; Math.max(0, amount);
 }
 
@@ -345,7 +382,7 @@ new PriceRules().adjustment; // 0</code></pre>
   &lt;span&gt;hi&lt;/div&gt;</code></pre>
     </div>
 
-    <p>وكل وحدة مترجمة تحصل أيضًا على source map بجوارها، مع الكود الأصلي، بما فيه <code>.kts</code> المكتوب بأنواع، في <code>sourcesContent</code>، فيشير أي stack trace إلى الكود الذي كتبته. والـ mappings لكل سطر لا لكل حرف. و<code>sourceMaps: false</code> يوقف هذه الخطوة بالكامل.</p>
+    <p>وكل وحدة مترجمة تحصل أيضًا على source map بجوارها، مع الكود الأصلي، بما فيه TypeScript في الملف المكتوب بالأنواع، في <code>sourcesContent</code>، فيشير أي stack trace إلى الكود الذي كتبته. والـ mappings لكل سطر لا لكل حرف. و<code>sourceMaps: false</code> يوقف هذه الخطوة بالكامل.</p>
 
     <div class="pager">
       <a href="api.html">→ مرجع API</a>
@@ -355,7 +392,7 @@ new PriceRules().adjustment; // 0</code></pre>
 </div>
 
 <footer class="footer">
-  KernixJS 0.11.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.13.4 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>

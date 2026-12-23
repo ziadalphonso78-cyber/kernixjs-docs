@@ -39,7 +39,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.11.3</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.13.4</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">التثبيت</a>
@@ -92,7 +92,7 @@
         <li><a href="language.html">.kjs</a></li>
         <li><a href="language.html#aml">AML</a></li>
         <li><a href="language.html#boundaries">الصياغة المرفوضة</a></li>
-        <li><a href="language.html#kts">TypeScript (.kts)</a></li>
+        <li><a href="language.html#typescript">TypeScript (اختياري)</a></li>
         <li><a href="language.html#decorators">الديكوريتورز</a></li>
       </ul>
     </div>
@@ -111,10 +111,10 @@
         <thead><tr><th>الأمر</th><th>ما يفعله</th></tr></thead>
         <tbody>
           <tr><td><code>kernixjs dev [dir] [--port 3000]</code></td><td>يبني المشروع، ويقدّمه، ويراقب <code>src/</code> وملف <code>index.html</code> في الجذر. أي تغيير يُعيد البناء بعد مهلة قصيرة، ويظهر في الطلب التالي.</td></tr>
-          <tr><td><code>kernixjs build [dir]</code></td><td>يترجم <code>.kjs</code> و<code>.kts</code> إلى <code>.kernix/</code>، وينسخ الملفات الساكنة، ويكتب <code>routes.json</code>، ويصيّر الصفحات الساكنة عندما تكون <code>rendering</code> مساوية لـ <code>static</code> أو <code>hybrid</code>.</td></tr>
+          <tr><td><code>kernixjs build [dir]</code></td><td>يترجم <code>.kjs</code> و<code>.kjsx</code> و<code>.ts</code> إلى <code>.kernix/</code>، وينسخ الملفات الساكنة، ويكتب <code>routes.json</code>، ويصيّر الصفحات الساكنة عندما تكون <code>rendering</code> مساوية لـ <code>static</code> أو <code>hybrid</code>.</td></tr>
           <tr><td><code>kernixjs preview [dir] [--port 4000]</code></td><td>يبني، ثم يقدّم الناتج بدون مراقبة.</td></tr>
-          <tr><td><code>kernixjs check [dir]</code></td><td>يفحص أنواع ملفات <code>.kts</code> باستخدام TypeScript الخاص بالمشروع. يحتاج <code>typescript</code> مثبتًا في المشروع. ينتهي بكود غير صفري عند أول مشكلة.</td></tr>
-          <tr><td><code>kernixjs compile &lt;file&gt;</code></td><td>يطبع JavaScript لملف <code>.kjs</code> أو <code>.kts</code> واحد.</td></tr>
+          <tr><td><code>kernixjs check [dir]</code></td><td>يفحص أنواع وحدات <code>.ts</code> وأي ملف <code>.kjs</code>/<code>.kjsx</code> يبدأ بـ <code>"use types";</code>، باستخدام TypeScript الخاص بالمشروع. يحتاج <code>typescript</code> مثبتًا في المشروع. ينتهي بكود غير صفري عند أول مشكلة.</td></tr>
+          <tr><td><code>kernixjs compile &lt;file&gt;</code></td><td>يطبع JavaScript لملف <code>.kjs</code> أو <code>.kjsx</code> واحد.</td></tr>
           <tr><td><code>kernixjs create &lt;name&gt;</code></td><td>ينشئ مشروعًا من القالب المبدئي ويكتب ملف <code>package.json</code> الخاص به. يرفض مجلدًا موجودًا بالفعل.</td></tr>
           <tr><td><code>kernixjs help</code></td><td>يطبع طريقة الاستخدام. و<code>--help</code> و<code>-h</code> يفعلان الشيء نفسه.</td></tr>
         </tbody>
@@ -200,7 +200,7 @@
 </div>
 
 <footer class="footer">
-  KernixJS 0.11.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.13.4 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>

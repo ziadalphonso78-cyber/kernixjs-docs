@@ -36,7 +36,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.11.3</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.13.4</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">Install</a>
@@ -90,7 +90,7 @@
         <li><a href="language.html">.kjs</a></li>
         <li><a href="language.html#aml">AML</a></li>
         <li><a href="language.html#boundaries">Refused syntax</a></li>
-        <li><a href="language.html#kts">TypeScript (.kts)</a></li>
+        <li><a href="language.html#typescript">TypeScript (opt-in)</a></li>
         <li><a href="language.html#decorators">Decorators</a></li>
       </ul>
     </div>
@@ -295,7 +295,7 @@ isResponse(value: unknown): value is KernelResponse</span>
     <div class="api-item">
       <h3 id="buildproject"><code>buildProject(projectDir, options)</code></h3>
       <span class="sig">buildProject(projectDir: string, options?: { log?: (line: string) =&gt; void; dev?: boolean }): Promise&lt;{ config, manifest, pages, actions, layout, staticPages, client, outDir, serverDir, publicDir }&gt;</span>
-      <p>What <code>kernixjs build</code> runs. Compiles every <code>.kjs</code> and <code>.kts</code> file, copies <code>.js</code> and <code>.json</code> files, records the stylesheet graph, copies <code>public/</code> and <code>src/styles/</code>, renders static pages when the configuration asks for them, emits the client bundle for <code>spa</code> and <code>hybrid</code>, and writes <code>.kernix/routes.json</code>.</p>
+      <p>What <code>kernixjs build</code> runs. Compiles every <code>.kjs</code>, <code>.kjsx</code> and <code>.ts</code> file that needs it (the rest are copied byte for byte), copies <code>.js</code> and <code>.json</code> files, records the stylesheet graph, copies <code>public/</code> and <code>src/styles/</code>, renders static pages when the configuration asks for them, emits the client bundle for <code>spa</code> and <code>hybrid</code>, builds a Vite bundle for each <code>.kjsx</code> page, and writes <code>.kernix/routes.json</code>.</p>
     </div>
 
     <div class="api-item">
@@ -375,7 +375,7 @@ DEFAULT_CONFIG: Readonly&lt;KernelConfig&gt;</span>
           <tr><td><code>SemanticError</code></td><td><code>SemanticError</code></td><td>A capitalised element is not imported or declared, a name is declared twice, or a page has no default export.</td></tr>
           <tr><td><code>CompileError</code></td><td><code>CompileError</code></td><td>A construct parses but cannot be generated.</td></tr>
           <tr><td><code>ConfigError</code></td><td><code>ConfigurationError</code></td><td><code>kernix.config.js</code> asks for something the framework cannot do.</td></tr>
-          <tr><td><code>TypeScriptError</code></td><td><code>TypeScriptError</code></td><td><code>.kts</code> uses TypeScript that would emit code, or a form the stripper refuses.</td></tr>
+          <tr><td><code>TypeScriptError</code></td><td><code>TypeScriptError</code></td><td>A typed file uses TypeScript that would emit code, a misplaced <code>"use types";</code>, or a form the stripper refuses.</td></tr>
         </tbody>
       </table>
     </div>
@@ -397,7 +397,7 @@ DEFAULT_CONFIG: Readonly&lt;KernelConfig&gt;</span>
 </div>
 
 <footer class="footer">
-  KernixJS 0.11.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.13.4 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>

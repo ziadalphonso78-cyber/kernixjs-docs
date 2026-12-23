@@ -39,7 +39,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.11.3</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.13.4</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">التثبيت</a>
@@ -92,7 +92,7 @@
         <li><a href="language.html">.kjs</a></li>
         <li><a href="language.html#aml">AML</a></li>
         <li><a href="language.html#boundaries">الصياغة المرفوضة</a></li>
-        <li><a href="language.html#kts">TypeScript (.kts)</a></li>
+        <li><a href="language.html#typescript">TypeScript (اختياري)</a></li>
         <li><a href="language.html#decorators">الديكوريتورز</a></li>
       </ul>
     </div>
@@ -113,7 +113,8 @@
     layouts/root.kjs        optional layout wrapped around every page
     pages/index.kjs         -> /
     pages/404.kjs           -> the not-found page
-    pages/product/[id].kts  -> /product/:id  (TypeScript, erased at compile time)
+    pages/product/[id].kjs  -> /product/:id  (أضف "use types"; لتفعيل TypeScript)
+    pages/cart.kjsx         -> /cart          (المصدر نفسه، محزوم بـ Vite)
     pages/product/[id].kjs  -> /product/:id
     actions/cart/add.kjs    -> POST /cart/add
     components/Card.kjs
@@ -134,7 +135,7 @@
   session-secret the cookie signing secret, written on first use</code></pre>
     </div>
 
-    <p>الملفات المنتهية بـ <code>.kjs</code> و<code>.kts</code> تُترجم. أما ملفات <code>.js</code> و<code>.json</code> العادية داخل <code>src/</code> فتُنسخ بجوار المخرجات المترجمة، فتبقى الاستيرادات بينها عاملة.</p>
+    <p>الصفحات والمكوّنات والـ layouts بامتداد <code>.kjs</code> (أو <code>.kjsx</code> لبناء Vite للعميل). ووحدات الخادم بامتداد <code>.js</code> أو <code>.ts</code>. والملف الذي لا يحتاج أي تعديل يُنسخ بايت ببايت، والذي يستورد ملف مصدر آخر أو ملف أنماط يُترجم. التفاصيل في <a href="language.html#extensions">أي امتداد يأخذه الملف</a>.</p>
 
     <h2 id="requests">كيف يُنفَّذ الطلب</h2>
 
@@ -213,7 +214,7 @@
     </div>
 
     <div class="code">
-      <div class="code-label"><span>src/actions/cart/add.kjs</span><button class="copy-btn" type="button">نسخ</button></div>
+      <div class="code-label"><span>src/actions/cart/add.js</span><button class="copy-btn" type="button">نسخ</button></div>
       <pre><code>import { addToCart } from '../../lib/cart.js';
 import { redirect } from 'kernixjs/server';
 
@@ -282,12 +283,12 @@ export default defineAML((aml, { children, data }) =&gt; {
 
     <h2 id="css">استيراد CSS</h2>
 
-    <p>استيراد ثابت بأثر جانبي في وحدة <code>.kjs</code> أو <code>.kts</code> يربط ملف أنماط بالصفحة التي تستورده، مباشرة أو عبر مكوّن أو عبر الـ layout النشط.</p>
+    <p>استيراد ثابت بأثر جانبي في وحدة <code>.kjs</code> أو <code>.kjsx</code> أو <code>.ts</code> يربط ملف أنماط بالصفحة التي تستورده، مباشرة أو عبر مكوّن أو عبر الـ layout النشط.</p>
 
     <div class="code">
       <div class="code-label"><span>src/pages/index.kjs</span><button class="copy-btn" type="button">نسخ</button></div>
       <pre><code>import '../styles/base.css';
-import Card from '../components/Card.kts';
+import Card from '../components/Card.kjs';
 import './home.css';
 import { defineAML } from 'kernixjs/runtime';
 
@@ -447,7 +448,7 @@ export default defineAML((aml, { csrf, data }) =&gt; {
 </div>
 
 <footer class="footer">
-  KernixJS 0.11.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.13.4 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>

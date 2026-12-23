@@ -39,7 +39,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.11.3</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.13.4</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">التثبيت</a>
@@ -93,7 +93,7 @@
         <li><a href="language.html">.kjs</a></li>
         <li><a href="language.html#aml">AML</a></li>
         <li><a href="language.html#boundaries">الصياغة المرفوضة</a></li>
-        <li><a href="language.html#kts">TypeScript (.kts)</a></li>
+        <li><a href="language.html#typescript">TypeScript (اختياري)</a></li>
         <li><a href="language.html#decorators">الديكوريتورز</a></li>
       </ul>
     </div>
@@ -298,7 +298,7 @@ isResponse(value: unknown): value is KernelResponse</span>
     <div class="api-item">
       <h3 id="buildproject"><code>buildProject(projectDir, options)</code></h3>
       <span class="sig">buildProject(projectDir: string, options?: { log?: (line: string) =&gt; void; dev?: boolean }): Promise&lt;{ config, manifest, pages, actions, layout, staticPages, client, outDir, serverDir, publicDir }&gt;</span>
-      <p>ما يشغّله الأمر <code>kernixjs build</code>. يترجم كل ملف <code>.kjs</code> و<code>.kts</code>، وينسخ ملفات <code>.js</code> و<code>.json</code>، ويسجّل رسم ملفات الأنماط، وينسخ <code>public/</code> و<code>src/styles/</code>، ويصيّر الصفحات الساكنة إن طلبت الإعدادات ذلك، ويُخرج حزمة client في وضعي <code>spa</code> و<code>hybrid</code>، ويكتب <code>.kernix/routes.json</code>.</p>
+      <p>ما يشغّله الأمر <code>kernixjs build</code>. يترجم كل ملف <code>.kjs</code> و<code>.kjsx</code> و<code>.ts</code> يحتاج ترجمة (وما لا يحتاج يُنسخ بايت ببايت)، وينسخ ملفات <code>.js</code> و<code>.json</code>، ويسجّل رسم ملفات الأنماط، وينسخ <code>public/</code> و<code>src/styles/</code>، ويصيّر الصفحات الساكنة إن طلبت الإعدادات ذلك، ويُخرج حزمة client في وضعي <code>spa</code> و<code>hybrid</code>، ويبني حزمة Vite لكل صفحة <code>.kjsx</code>، ويكتب <code>.kernix/routes.json</code>.</p>
     </div>
 
     <div class="api-item">
@@ -378,7 +378,7 @@ DEFAULT_CONFIG: Readonly&lt;KernelConfig&gt;</span>
           <tr><td><code>SemanticError</code></td><td><code>SemanticError</code></td><td>عنصر بحرف كبير غير مستورد ولا معرَّف، أو اسم معرَّف مرتين، أو صفحة بلا تصدير افتراضي.</td></tr>
           <tr><td><code>CompileError</code></td><td><code>CompileError</code></td><td>تركيب يُحلَّل لكن لا يمكن توليده.</td></tr>
           <tr><td><code>ConfigError</code></td><td><code>ConfigurationError</code></td><td><code>kernix.config.js</code> يطلب شيئًا لا يستطيعه الإطار.</td></tr>
-          <tr><td><code>TypeScriptError</code></td><td><code>TypeScriptError</code></td><td><code>.kts</code> يستخدم TypeScript كان سيُخرج كودًا، أو صيغة يرفضها ماحي الأنواع.</td></tr>
+          <tr><td><code>TypeScriptError</code></td><td><code>TypeScriptError</code></td><td>ملف مكتوب بأنواع يستخدم TypeScript كان سيُخرج كودًا، أو <code>"use types";</code> في غير موضعه، أو صيغة يرفضها ماحي الأنواع.</td></tr>
         </tbody>
       </table>
     </div>
@@ -400,7 +400,7 @@ DEFAULT_CONFIG: Readonly&lt;KernelConfig&gt;</span>
 </div>
 
 <footer class="footer">
-  KernixJS 0.11.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.13.4 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>
