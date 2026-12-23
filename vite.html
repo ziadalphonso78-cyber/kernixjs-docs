@@ -100,9 +100,23 @@
     <h1>Install with Vite</h1>
     <p class="lead">KernixJS runs inside a plain Vite project. Vite bundles the pages, KernixJS builds the DOM, and nothing in the framework has to change: no plugin, no JSX transform, no compiler step.</p>
 
-    <h2 id="steps">The steps that work</h2>
+    <h2 id="steps">The quickest way</h2>
 
-    <p>Start from Vite's own scaffold, then add KernixJS. Tested with <code>kernixjs 0.13.4</code> and <code>vite 8.4.5</code> on Node 22.</p>
+    <p>The initializer writes a Vite project that already has KernixJS, the page, the component and the entry in place:</p>
+
+    <div class="code">
+      <div class="code-label"><span>shell</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>npm create kernixjs@latest my-app
+cd my-app
+npm install
+npm run dev</code></pre>
+    </div>
+
+    <p>It creates <code>index.html</code>, <code>src/main.js</code>, <code>src/pages/home.kjs</code>, <code>src/components/Counter.kjs</code>, <code>src/style.css</code>, a <code>package.json</code> with <code>kernixjs</code> and <code>vite</code>, a short <code>README.md</code> and a <code>.gitignore</code>. Pass <code>--overwrite</code> to write into a directory that is not empty.</p>
+
+    <h2 id="manual">Or add it to a Vite project by hand</h2>
+
+    <p>If you would rather start from Vite's own scaffold, the same result takes two more commands. Tested with <code>kernixjs 0.13.4</code> and <code>vite 8.4.5</code> on Node 22.</p>
 
     <div class="code">
       <div class="code-label"><span>shell</span><button class="copy-btn" type="button">copy</button></div>
