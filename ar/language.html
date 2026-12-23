@@ -221,11 +221,11 @@ export default defineAML((aml, { data }) =&gt; {
       <table>
         <thead><tr><th>الامتداد</th><th>المكان</th><th>ما هو</th></tr></thead>
         <tbody>
-          <tr><td><code>.kjs</code></td><td><code>pages/</code>، <code>components/</code>، <code>layouts/</code></td><td>الامتداد الأساسي. يبنيه KernixJS نفسه: بلا bundler وبلا خطوة JSX.</td></tr>
-          <tr><td><code>.kjsx</code></td><td>المجلدات الثلاثة نفسها</td><td>المصدر نفسه، محزومًا للمتصفح بـ Vite. ومشروع مكتوب بـ <code>.kjs</code> لا يحتاج Vite إطلاقًا.</td></tr>
-          <tr><td><code>.js</code></td><td><code>actions/</code>، <code>data/</code>، <code>lib/</code></td><td>وحدة على الخادم: action أو دالة <code>load()</code> أو ملف بيانات. تُنسخ كما هي.</td></tr>
-          <tr><td><code>.ts</code></td><td>المجلدات الثلاثة نفسها</td><td>وحدة على الخادم مع TypeScript. مكتوبة بالأنواع بطبيعتها.</td></tr>
-          <tr><td><code>.kts</code></td><td>لا مكان</td><td>مرفوض بخطأ يحدد موقعه ويسمّي الملف الذي يجب استخدامه بدلًا منه.</td></tr>
+          <tr><td class="ext"><code>.kjs</code></td><td><code>pages/</code>، <code>components/</code>، <code>layouts/</code></td><td>الامتداد الأساسي. يبنيه KernixJS نفسه: بلا bundler وبلا خطوة JSX.</td></tr>
+          <tr><td class="ext"><code>.kjsx</code></td><td>المجلدات الثلاثة نفسها</td><td>المصدر نفسه، محزومًا للمتصفح بـ Vite. ومشروع مكتوب بـ <code>.kjs</code> لا يحتاج Vite إطلاقًا.</td></tr>
+          <tr><td class="ext"><code>.js</code></td><td><code>actions/</code>، <code>data/</code>، <code>lib/</code></td><td>وحدة على الخادم: action أو دالة <code>load()</code> أو ملف بيانات. تُنسخ كما هي.</td></tr>
+          <tr><td class="ext"><code>.ts</code></td><td>المجلدات الثلاثة نفسها</td><td>وحدة على الخادم مع TypeScript. مكتوبة بالأنواع بطبيعتها.</td></tr>
+          <tr><td class="ext"><code>.kts</code></td><td>لا مكان</td><td>مرفوض بخطأ يحدد موقعه ويسمّي الملف الذي يجب استخدامه بدلًا منه.</td></tr>
         </tbody>
       </table>
     </div>

@@ -348,6 +348,11 @@ tbody tr:hover { background: color-mix(in srgb, var(--bg-soft) 55%, transparent)
 
 td code { white-space: normal; }
 
+/* An extension is one word: never break ".kjsx" across lines. The wrapper
+   scrolls horizontally when the table is wider than the screen. */
+td.ext,
+td.ext code { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
+
 /* ---------- callouts ---------- */
 
 .callout {
@@ -493,6 +498,10 @@ dl.props dd { margin: 0.15rem 0 0 1.1rem; font-size: 0.92rem; color: var(--fg-mu
   h1 { font-size: 1.7rem; }
   h2 { font-size: 1.24rem; margin-top: 2.2rem; }
   body { font-size: 15.5px; }
+
+  /* tables on a phone: tighter cells so a three-column table still fits */
+  table { font-size: 0.84rem; }
+  th, td { padding: 0.5rem 0.55rem; }
 
   .topbar { padding: 0 0.9rem; gap: 0.6rem; }
   .topbar-links a { padding: 0.3rem 0.4rem; }

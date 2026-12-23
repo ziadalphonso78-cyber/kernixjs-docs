@@ -218,11 +218,11 @@ export default defineAML((aml, { data }) =&gt; {
       <table>
         <thead><tr><th>Extension</th><th>Where</th><th>What it is</th></tr></thead>
         <tbody>
-          <tr><td><code>.kjs</code></td><td><code>pages/</code>, <code>components/</code>, <code>layouts/</code></td><td>The main extension. Built by KernixJS itself: no bundler, no JSX step.</td></tr>
-          <tr><td><code>.kjsx</code></td><td>the same three</td><td>The same source, bundled for the browser by Vite. A project written in <code>.kjs</code> never needs Vite.</td></tr>
-          <tr><td><code>.js</code></td><td><code>actions/</code>, <code>data/</code>, <code>lib/</code></td><td>A server-side module: an action, a <code>load()</code> helper, a data file. Copied as it is.</td></tr>
-          <tr><td><code>.ts</code></td><td>the same three</td><td>A server-side module with TypeScript. Typed by nature.</td></tr>
-          <tr><td><code>.kts</code></td><td>nowhere</td><td>Refused with a located error that names the file to use instead.</td></tr>
+          <tr><td class="ext"><code>.kjs</code></td><td><code>pages/</code>, <code>components/</code>, <code>layouts/</code></td><td>The main extension. Built by KernixJS itself: no bundler, no JSX step.</td></tr>
+          <tr><td class="ext"><code>.kjsx</code></td><td>the same three</td><td>The same source, bundled for the browser by Vite. A project written in <code>.kjs</code> never needs Vite.</td></tr>
+          <tr><td class="ext"><code>.js</code></td><td><code>actions/</code>, <code>data/</code>, <code>lib/</code></td><td>A server-side module: an action, a <code>load()</code> helper, a data file. Copied as it is.</td></tr>
+          <tr><td class="ext"><code>.ts</code></td><td>the same three</td><td>A server-side module with TypeScript. Typed by nature.</td></tr>
+          <tr><td class="ext"><code>.kts</code></td><td>nowhere</td><td>Refused with a located error that names the file to use instead.</td></tr>
         </tbody>
       </table>
     </div>
