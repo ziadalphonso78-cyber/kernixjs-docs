@@ -150,7 +150,7 @@ export { title as pageTitle };</code></pre>
 
     <h2 id="aml">AML</h2>
 
-    <p>العلامات تُبنى بـ <strong>AML</strong>، وهو builder يُستورد من الـ runtime. لا توجد صياغة خاصة للعلامات ولا شيء يُترجم: الصفحة JavaScript عادية، وصفحة <code>.js</code> العادية تُقدَّم كما هي.</p>
+    <p>العلامات تُبنى بـ <strong>AML</strong>، وهو builder يُستورد من الـ runtime. لا توجد صياغة خاصة للعلامات ولا شيء يُترجم: الصفحة JavaScript عادية، وصفحة <code>.kjs</code> العادية تُنسخ إلى المخرجات كما هي.</p>
 
     <div class="code">
       <div class="code-label"><span>src/pages/index.js</span><button class="copy-btn" type="button">نسخ</button></div>
@@ -174,7 +174,7 @@ export default defineAML((aml, { data }) =&gt; {
     <ul>
       <li><code>aml.&lt;tag&gt;(attrs, children)</code> يعمل لأي وسم عبر Proxy: <code>aml.div</code>، <code>aml.input</code>، <code>aml.myElement</code>. و<code>children</code> إما callback أو نص أو رقم.</li>
       <li>الخصائص كائن: <code>className</code>، <code>htmlFor</code>، وكائنات <code>style</code>، والخصائص المنطقية (boolean attributes)، وخصائص بنمط <code>onClick</code>. و<code>aml.classList</code> و<code>aml.data</code> و<code>aml.aria</code> و<code>aml.style</code> و<code>aml.on</code> اختصارات للأشياء نفسها.</li>
-      <li>اكتب <code>className</code>. ومفتاح <code>class</code> داخل كائن الخصائص خطأ يحدد الملف والسطر والعمود، وصفحة <code>.js</code> العادية تحصل على الرسالة نفسها من الـ builder وقت التشغيل. أما تعريفات كلاس JavaScript فلا تتأثر.</li>
+      <li>اكتب <code>className</code>. ومفتاح <code>class</code> داخل كائن الخصائص خطأ يحدد الملف والسطر والعمود، ووحدة <code>.js</code> عادية يبنيها الـ builder وقت التشغيل تحصل على الرسالة نفسها. أما تعريفات كلاس JavaScript فلا تتأثر.</li>
       <li><code>aml.text(value)</code> يضيف ابنًا نصيًا مُهرَّبًا، و<code>aml.write(html)</code> يُدرج HTML موثوقًا، و<code>aml.embed(tree)</code> يلحم شجرة موجودة (صفحة داخل layout)، و<code>aml.fragment(cb)</code> يجمع الأبناء بدون عنصر غلاف.</li>
       <li>المكوّن دالة تستقبل الـ builder وتُضيف إليه: <code>function Card(aml, props) { ... }</code>، وتُنادى بـ <code>aml.component(Card, props)</code>.</li>
       <li>قشرة المستند الاختيارية <code>index.html</code> هي HTML عادي، فتستخدم <code>class</code>.</li>

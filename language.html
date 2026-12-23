@@ -147,7 +147,7 @@ export { title as pageTitle };</code></pre>
 
     <h2 id="aml">AML</h2>
 
-    <p>Markup is built with <strong>AML</strong>, a builder imported from the runtime. There is no markup syntax and nothing to compile: a page is ordinary JavaScript, and a plain <code>.js</code> page is served as-is.</p>
+    <p>Markup is built with <strong>AML</strong>, a builder imported from the runtime. There is no markup syntax and nothing to compile: a page is ordinary JavaScript, and a plain <code>.kjs</code> page is copied to the build output as-is.</p>
 
     <div class="code">
       <div class="code-label"><span>src/pages/index.js</span><button class="copy-btn" type="button">copy</button></div>
@@ -171,7 +171,7 @@ export default defineAML((aml, { data }) =&gt; {
     <ul>
       <li><code>aml.&lt;tag&gt;(attrs, children)</code> works for any tag through a Proxy: <code>aml.div</code>, <code>aml.input</code>, <code>aml.myElement</code>. <code>children</code> is a callback, a string or a number.</li>
       <li>Attributes are an object: <code>className</code>, <code>htmlFor</code>, <code>style</code> objects, boolean attributes and <code>onClick</code>-style props. <code>aml.classList</code>, <code>aml.data</code>, <code>aml.aria</code>, <code>aml.style</code> and <code>aml.on</code> are shorthands for the same things.</li>
-      <li>Write <code>className</code>. A <code>class</code> key in an attribute object is a located error naming the file, line and column, and a plain <code>.js</code> page gets the same message from the builder at runtime. JavaScript class declarations are unaffected.</li>
+      <li>Write <code>className</code>. A <code>class</code> key in an attribute object is a located error naming the file, line and column, and a plain <code>.js</code> module built by the runtime builder gets the same message. JavaScript class declarations are unaffected.</li>
       <li><code>aml.text(value)</code> adds an escaped text child, <code>aml.write(html)</code> inserts trusted HTML, <code>aml.embed(tree)</code> splices in an existing tree (a page inside a layout), and <code>aml.fragment(cb)</code> groups children without a wrapper element.</li>
       <li>A component is a function that receives the builder and appends to it: <code>function Card(aml, props) { ... }</code>, called with <code>aml.component(Card, props)</code>.</li>
       <li>The optional <code>index.html</code> document shell is plain HTML, so it uses <code>class</code>.</li>
