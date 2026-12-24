@@ -21,9 +21,9 @@
     var path = location.pathname, target = null;
     if (here === 'en') {
       target = /\/$/.test(path) ? path + 'ar/index.html'
-        : path.replace(/(index|guide|api|language|cli|conditionals|events)\.html$/, 'ar/$1.html');
+        : path.replace(/(index|guide|api|language|cli|conditionals|events|live)\.html$/, 'ar/$1.html');
     } else {
-      target = path.replace(/\/ar\/(index|guide|api|language|cli|conditionals|events)\.html$/, '/$1.html');
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|conditionals|events|live)\.html$/, '/$1.html');
     }
     if (!target || target === path) return;
     var guard = 'kernix-lang:' + target;
@@ -39,7 +39,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.17.3</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.18.3</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">التثبيت</a>
@@ -97,6 +97,7 @@
         <li><a href="conditionals.html#reactive">toggle (Reactive)</a></li>
         <li><a href="conditionals.html#mapping">aml.map (Mapping)</a></li>
         <li><a href="events.html">الأحداث ودورة الحياة</a></li>
+        <li><a href="live.html">المناطق الحيّة</a></li>
         <li><a href="language.html#errors">أخطاء مبكرة</a></li>
         <li><a href="language.html#boundaries">الصياغة المرفوضة</a></li>
         <li><a href="language.html#typescript">TypeScript (اختياري)</a></li>
@@ -243,7 +244,7 @@ aml.each(items, (item) =&gt; { ... });          // &lt;each ...&gt;</code></pre>
 </div>
 
 <footer class="footer">
-  KernixJS 0.17.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.18.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>

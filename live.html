@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live regions — KernixJS</title>
+<meta name="description" content="aml.live: a region of the page re-renders when the store changes, with no virtual DOM and no diff, and what that costs.">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli|conditionals|events|live)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|conditionals|events|live)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="kernix-docs.css">
+<script src="kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.18.3</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">Install</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="ar/live.html" hreflang="ar" lang="ar" title="العربية" aria-label="Switch to Arabic">ع</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="Toggle theme">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">Start</p>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="index.html#install">Install</a></li>
+        <li><a href="vite.html">Install with Vite</a></li>
+        <li><a href="index.html#first-page">Your first page</a></li>
+        <li><a href="index.html#status">What works</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Guide</p>
+      <ul>
+        <li><a href="guide.html#project">Project layout</a></li>
+        <li><a href="guide.html#requests">How a request runs</a></li>
+        <li><a href="guide.html#routing">Routing</a></li>
+        <li><a href="guide.html#actions">Actions and forms</a></li>
+        <li><a href="guide.html#layouts">Layouts and the HTML shell</a></li>
+        <li><a href="guide.html#css">CSS imports</a></li>
+        <li><a href="guide.html#sessions">Sessions and CSRF</a></li>
+        <li><a href="guide.html#errors">Error pages</a></li>
+        <li><a href="guide.html#modes">Static, hybrid and SPA</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Reference</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">Configuration</a></li>
+        <li><a href="api.html">API</a></li>
+        <li><a href="api.html#runtime">Runtime</a></li>
+        <li><a href="api.html#client">Client runtime</a></li>
+        <li><a href="api.html#server">Server</a></li>
+        <li><a href="api.html#types">Types</a></li>
+        <li><a href="api.html#errors">Errors</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Language</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="language.html#aml">AML</a></li>
+        <li><a href="conditionals.html">Builder helpers</a></li>
+        <li><a href="conditionals.html#conditional">Conditional</a></li>
+        <li><a href="conditionals.html#reactive">Reactive</a></li>
+        <li><a href="conditionals.html#mapping">Mapping</a></li>
+        <li><a href="events.html">Events and lifecycle</a></li>
+        <li><a class="active" href="live.html">Live regions</a></li>
+        <li><a href="language.html#errors">Early errors</a></li>
+        <li><a href="language.html#boundaries">Refused syntax</a></li>
+        <li><a href="language.html#typescript">TypeScript (opt-in)</a></li>
+        <li><a href="language.html#decorators">Decorators</a></li>
+      </ul>
+    </div>
+  </nav>
+
+    <main class="content">
+    <h1>Live regions</h1>
+    <p class="lead">The store changes, and one region of the page re-renders. No virtual DOM, no diff: a function runs again and the DOM it owns is replaced.</p>
+
+    <h2 id="call">The call</h2>
+
+    <div class="code">
+      <div class="code-label"><span>src/pages/product/[id].kjs</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>aml.live((region) =&gt; {
+  const quantity = store.get('qty') ?? 1;
+  region.p({}, 'الإجمالي: ' + egp(product.price * quantity));
+  region.button({ on: { click: () =&gt; store.set('qty', quantity + 1) } }, '+');
+}, { keys: ['qty'] });</code></pre>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Piece</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>render(region)</code></td><td>Runs during the server render, again during hydration, and again on every update it watches. <code>region</code> is the builder for the region only.</td></tr>
+          <tr><td><code>keys</code></td><td>The store keys that re-render the region. Omit it and any store write does.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="how">How it finds its own DOM</h2>
+
+    <p>The region is wrapped in two comment markers, rendered by the server as well as the browser:</p>
+
+    <div class="code">
+      <div class="code-label"><span>output</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>&lt;!--kernix:live:0--&gt;&lt;p&gt;الإجمالي: ٤٢٠ جنيه&lt;/p&gt;&lt;!--/kernix:live:0--&gt;</code></pre>
+    </div>
+
+    <ul>
+      <li>No wrapper element, so the region does not change the page's markup.</li>
+      <li>On an update the nodes between the two markers are removed and the new ones take their place. Everything outside the markers keeps its nodes.</li>
+      <li>The new nodes are built through the same hydration path, so listeners inside the region are attached again and <code>aml.mounted</code> callbacks run for them.</li>
+      <li>Updates are batched into one microtask: three <code>store.set</code> calls in one click cost one render.</li>
+      <li>Regions are page-scoped. The router tears them down with the lifecycle before it replaces the page.</li>
+    </ul>
+
+    <h2 id="limits">What it does not do</h2>
+
+    <ul>
+      <li><strong>No diff.</strong> The region is rebuilt from scratch, so focus, selection, scroll position and the value of an uncontrolled input inside it are lost on every update. Keep typing and scroll outside the region, or hold that state in the store and render it back.</li>
+      <li><strong>The region owns its DOM.</strong> Anything inside its markers that the region did not render (a third-party widget, a node a script appended) is removed on the next update.</li>
+      <li><strong>No keys, no list reconciliation.</strong> A list inside a region is re-created node by node, so per-row state belongs in the store or outside the region.</li>
+      <li><strong>The store is per page.</strong> A navigation starts a new one; a value that has to survive belongs in the session.</li>
+      <li><strong>The server renders the first state only</strong>, like every other page. Re-rendering happens in the browser.</li>
+      <li>A <code>render</code> that throws is logged and the region keeps its last good render.</li>
+    </ul>
+</main>
+</div>
+
+<footer class="footer">
+  KernixJS 0.18.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+</footer>
+
+</body>
+</html>

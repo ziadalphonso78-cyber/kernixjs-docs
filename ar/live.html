@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المناطق الحيّة — KernixJS</title>
+<meta name="description" content="aml.live: منطقة في الصفحة بتتعاد لما الستور يتغير، من غير virtual DOM ومن غير diff، وتكلفة ده إيه.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../kernix-docs.css">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli|conditionals|events|live)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|conditionals|events|live)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<script src="../kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.18.3</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">التثبيت</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="../live.html" hreflang="en" lang="en" title="English" aria-label="Switch to English">EN</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="تبديل المظهر">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">البداية</p>
+      <ul>
+        <li><a href="index.html">نظرة عامة</a></li>
+        <li><a href="index.html#install">التثبيت</a></li>
+        <li><a href="vite.html">التركيب مع Vite</a></li>
+        <li><a href="index.html#first-page">أول صفحة لك</a></li>
+        <li><a href="index.html#status">ما يعمل</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">الدليل</p>
+      <ul>
+        <li><a href="guide.html#project">هيكل المشروع</a></li>
+        <li><a href="guide.html#requests">كيف يُنفَّذ الطلب</a></li>
+        <li><a href="guide.html#routing">التوجيه</a></li>
+        <li><a href="guide.html#actions">actions والنماذج</a></li>
+        <li><a href="guide.html#layouts">layouts وقشرة HTML</a></li>
+        <li><a href="guide.html#css">استيراد CSS</a></li>
+        <li><a href="guide.html#sessions">الجلسات وCSRF</a></li>
+        <li><a href="guide.html#errors">صفحات الأخطاء</a></li>
+        <li><a href="guide.html#modes">static وhybrid وSPA</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">المرجع</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">الإعدادات</a></li>
+        <li><a href="api.html">API</a></li>
+        <li><a href="api.html#runtime">runtime</a></li>
+        <li><a href="api.html#client">client runtime</a></li>
+        <li><a href="api.html#server">server</a></li>
+        <li><a href="api.html#types">الأنواع</a></li>
+        <li><a href="api.html#errors">الأخطاء</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">اللغة</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="language.html#aml">AML</a></li>
+        <li><a href="conditionals.html">مساعدات الـbuilder</a></li>
+        <li><a href="conditionals.html#conditional">الشروط (Conditional)</a></li>
+        <li><a href="conditionals.html#reactive">toggle (Reactive)</a></li>
+        <li><a href="conditionals.html#mapping">aml.map (Mapping)</a></li>
+        <li><a href="events.html">الأحداث ودورة الحياة</a></li>
+        <li><a href="language.html#errors">أخطاء مبكرة</a></li>
+        <li><a href="language.html#boundaries">الصياغة المرفوضة</a></li>
+        <li><a href="language.html#typescript">TypeScript (اختياري)</a></li>
+        <li><a href="language.html#decorators">الديكوريتورز</a></li>
+      </ul>
+    </div>
+  </nav>
+
+    <main class="content">
+    <h1>المناطق الحيّة</h1>
+    <p class="lead">الستور بيتغير، ومنطقة واحدة في الصفحة بتتعاد. مفيش virtual DOM ومفيش diff: دالة بتتنفّذ تاني والـDOM اللي بتملكه بيتستبدل.</p>
+
+    <h2 id="call">النداء</h2>
+
+    <div class="code">
+      <div class="code-label"><span>src/pages/product/[id].kjs</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>aml.live((region) =&gt; {
+  const quantity = store.get('qty') ?? 1;
+  region.p({}, 'الإجمالي: ' + egp(product.price * quantity));
+  region.button({ on: { click: () =&gt; store.set('qty', quantity + 1) } }, '+');
+}, { keys: ['qty'] });</code></pre>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الجزء</th><th>معناه</th></tr></thead>
+        <tbody>
+          <tr><td><code>render(region)</code></td><td>بيتنفّذ في رسم السيرفر، وتاني في الـhydration، وبعدها مع كل تحديث بيخصّه. و<code>region</code> هو builder المنطقة بس.</td></tr>
+          <tr><td><code>keys</code></td><td>مفاتيح الستور اللي بتعيد رسم المنطقة. من غيره أي كتابة على الستور بتعيدها.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="how">بيعرف الـDOM بتاعه إزاي</h2>
+
+    <p>المنطقة محاطة بتعليقين، السيرفر بيرسمهم زي المتصفح:</p>
+
+    <div class="code">
+      <div class="code-label"><span>output</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>&lt;!--kernix:live:0--&gt;&lt;p&gt;الإجمالي: ٤٢٠ جنيه&lt;/p&gt;&lt;!--/kernix:live:0--&gt;</code></pre>
+    </div>
+
+    <ul>
+      <li>مفيش wrapper element، فالمنطقة ما بتغيّرش شكل الـmarkup.</li>
+      <li>وقت التحديث العقد اللي بين التعليقين بتتشال والجديدة بتاخد مكانها، وكل اللي برّه التعليقين بيفضل زي ما هو.</li>
+      <li>العقد الجديدة بتتبني بنفس مسار الـhydration، فالليسنرز جوه المنطقة بتتربط تاني و<code>aml.mounted</code> بيتنفّذ عليها.</li>
+      <li>التحديثات بتتجمع في microtask واحد: تلات <code>store.set</code> في كليكة واحدة = render واحد.</li>
+      <li>المناطق على نطاق الصفحة. الراوتر بيفكّها مع الـlifecycle قبل ما يستبدل الصفحة.</li>
+    </ul>
+
+    <h2 id="limits">إيه اللي مش بيعمله</h2>
+
+    <ul>
+      <li><strong>مفيش diff.</strong> المنطقة بتتبني من الصفر، فالفوكس والـselection والسكرول وقيمة أي input غير متحكَّم فيه جواها بيضيعوا مع كل تحديث. سيب الكتابة والسكرول برّه المنطقة، أو خزّن الحالة في الستور واعرضها تاني.</li>
+      <li><strong>المنطقة بتملك الـDOM بتاعها.</strong> أي حاجة جوه التعليقين مش هي اللي رسمتها (widget خارجي، عنصر ضافه سكريبت) بتتشال في التحديث الجاي.</li>
+      <li><strong>مفيش keys للقوايم.</strong> ليستة جوه منطقة بتتعاد عقدة عقدة، فحالة الصف تبقى في الستور أو برّه المنطقة.</li>
+      <li><strong>الستور لكل صفحة.</strong> أي تنقل بيبدأ ستور جديد؛ الحاجة اللي لازم تعيش تبقى في الـsession.</li>
+      <li><strong>السيرفر بيرسم الحالة الأولى بس</strong> زي أي صفحة. الـre-render في المتصفح.</li>
+      <li>لو <code>render</code> رمى error بيتسجل، والمنطقة بتسيب آخر رسمة شغالة.</li>
+    </ul>
+</main>
+</div>
+
+<footer class="footer">
+  KernixJS 0.18.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+</footer>
+
+</body>
+</html>
