@@ -39,7 +39,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.20.3</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.20.14</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">التثبيت</a>
@@ -110,7 +110,7 @@
       <h1>KernixJS</h1>
       <p class="lead">إطار عمل هجين بين SPA وMPA، تُكتب العلامات فيه بـ <strong>AML</strong>، وهو builder يُستورد من الـ runtime: الصفحة نفسها تُصيّر HTML على الخادم ثم يُهدرنه المتصفح. لا JSX، ولا تحويل للعلامات يحتاج إعدادًا، ولا اعتماديات في وقت التشغيل.</p>
       <div class="hero-tags">
-        <span class="tag">v0.20.3</span>
+        <span class="tag">v0.20.14</span>
         <span class="tag">Node 20+</span>
         <span class="tag">0 اعتماديات</span>
         <span class="tag">MIT</span>
@@ -197,7 +197,7 @@ export default defineAML((aml, { data, csrf }) =&gt; {
 
     <p>وهذه هي الحلقة كاملة: الصفحة تُصيّر على الخادم، ونموذج HTML عادي يُرسل <code>POST</code> إلى action، والـ action يكتب في الجلسة ويرد بـ <code>303</code>. لا حاجة إلى أي JavaScript في المتصفح لأي جزء من ذلك.</p>
 
-    <h2 id="status">ما يعمل في 0.20.3</h2>
+    <h2 id="status">ما يعمل في 0.20.14</h2>
 
     <h3>اللغة والمترجم</h3>
     <ul>
@@ -217,7 +217,7 @@ export default defineAML((aml, { data, csrf }) =&gt; {
       <li>نماذج تعمل بدون JavaScript: طلب <code>POST</code> ينفّذ وحدة action، ثم يعمل redirect.</li>
       <li>جلسات بكوكي موقّع ومخزّنة على القرص، فتظل السلة موجودة بعد تحديث الصفحة وإعادة تشغيل الخادم وعملية ثانية.</li>
       <li>رمز CSRF في كل جلسة: أي <code>POST</code> بدونه يُرفض بـ <code>403</code> قبل أن ينفّذ الـ action.</li>
-      <li>صفحات أخطاء يملكها المشروع: <code>pages/404.kjs</code>، <code>pages/403.kjs</code>، <code>pages/500.kjs</code>.</li>
+      <li>صفحات أخطاء يملكها المشروع: <code>pages/404.kjs</code>، <code>pages/403.kjs</code>، <code>pages/500.kjs</code>. وبلا <code>pages/404.kjs</code> يصيّر الإطار الحالة بنفسه عبر الـ layout والقشرة، وبعنوان <code>404 - Not found</code> كعنوان رئيسي وكعنوان للمستند.</li>
     </ul>
 
     <h3>أوضاع التسليم</h3>
@@ -238,7 +238,7 @@ export default defineAML((aml, { data, csrf }) =&gt; {
     </ul>
 
     <div class="callout note">
-      <p><strong>الإصدار.</strong> هذه الصفحات توثّق KernixJS <strong>0.20.3</strong>، وهو الإصدار المنشور على npm. كل توقيع وقيمة افتراضية وقاعدة خطأ هنا تحقّقت مقابل كود الحزمة، والأمثلة شُغّلت عليه.</p>
+      <p><strong>الإصدار.</strong> هذه الصفحات توثّق KernixJS <strong>0.20.14</strong>، وهو الإصدار المنشور على npm. كل توقيع وقيمة افتراضية وقاعدة خطأ هنا تحقّقت مقابل كود الحزمة، والأمثلة شُغّلت عليه.</p>
     </div>
 
     <div class="pager">
@@ -249,7 +249,7 @@ export default defineAML((aml, { data, csrf }) =&gt; {
 </div>
 
 <footer class="footer">
-  KernixJS 0.20.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.20.14 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>

@@ -36,7 +36,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.20.3</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.20.14</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">Install</a>
@@ -240,7 +240,7 @@ attributeEntries(props?: Props): [string, unknown][]</span>
       <h3 id="hydrate"><code>hydrate(tree, container, options)</code></h3>
       <span class="sig">hydrate(tree: Child, container: Element, options?: { childrenOnly?: boolean; expose?: unknown }): { adopted: number; created: number; listeners: number }</span>
       <p>Adopts the server's DOM instead of rebuilding it: it walks the virtual tree and the DOM side by side, keeps every matching element, and attaches what the server cannot express, which is event listeners and live property values. Three rules make it safe on a real document: the walk is ordered so no node is adopted twice; nodes the tree does not describe are left alone, which is how the server's own <code>&lt;script&gt;</code> tags survive; and whitespace-only text is ignored when matching.</p>
-      <p>Where a node does not match, hydration creates a fresh node in its place, so a mismatch costs one subtree and never the page. It writes <code>data-kernix-hydrated</code>, <code>data-kernix-adopted</code> and <code>data-kernix-created</code> onto the root, and returns the counts.</p>
+      <p>Where a node does not match, hydration creates a fresh node in its place, so a mismatch costs one subtree and never the page. It returns the counts (<code>adopted</code>, <code>created</code>, <code>listeners</code>) and writes nothing into the document unless you pass <code>{ debug: true }</code>, which also puts <code>data-kernix-hydrated</code>, <code>data-kernix-adopted</code> and <code>data-kernix-created</code> on the root.</p>
     </div>
 
     <div class="api-item">
@@ -421,7 +421,7 @@ DEFAULT_CONFIG: Readonly&lt;KernelConfig&gt;</span>
 </div>
 
 <footer class="footer">
-  KernixJS 0.20.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.20.14 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>

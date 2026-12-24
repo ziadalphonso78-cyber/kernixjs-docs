@@ -39,7 +39,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.20.3</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.20.14</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">التثبيت</a>
@@ -282,7 +282,8 @@ export default defineAML((aml, { children, data }) =&gt; {
 
     <ul>
       <li>تعليق <code>&lt;!-- kernix:page --&gt;</code> واحد بالضبط يوضع في الـ body، في موضع يقبل محتوى block. غيابه أو تكراره أو وضعه في مكان خاطئ يُفشل البناء مع تحديد الموقع في <code>index.html</code>. وأي نص يشبهه داخل سكربت أو خاصية أو template لا يُحتسب.</li>
-      <li>الموضع الاختياري <code>&lt;title&gt;&lt;!-- kernix:title --&gt;&lt;/title&gt;</code> يستخدم النص غير الفارغ المُعاد باسم <code>title</code> من <code>load()</code>، مع تهريبه كنص. وإن غاب أو كان فارغًا يصبح العنوان <code>KernixJS</code>. وأي <code>&lt;title&gt;</code> مكتوب حرفيًا يبقى كما هو.</li>
+      <li>الموضع الاختياري <code>&lt;title&gt;&lt;!-- kernix:title --&gt;&lt;/title&gt;</code> يستخدم النص غير الفارغ المُعاد باسم <code>title</code> من <code>load()</code>، مع تهريبه كنص. وإن غاب أو كان فارغًا يصبح العنوان <code>KernixJS</code>. وأي <code>&lt;title&gt;</code> مكتوب حرفيًا في القشرة يبقى كما هو.</li>
+      <li>في الـ layout (بلا <code>index.html</code>)، الصفحة التي تُعيد <code>title</code> من <code>load()</code> تضبط عنوان المستند حتى لو كتب الـ layout <code>&lt;title&gt;</code> ثابتًا: عنوان الصفحة نفسها يفوز، ويحافظ عليه الـ hydration بعد التنقل في المتصفح. والـ layout الذي لا يحتوي عنصر <code>&lt;title&gt;</code> لا يُضاف له واحد.</li>
       <li>القشرة لا تُترجم ولا يُعاد تنسيقها. وباستثناء ملء المواضع وإضافة علامات الإطار في استجابات hybrid أو SPA، تُخرج كما كُتبت.</li>
       <li>بوجود قشرة لا يلفّ الـ root layout الصفحة، فكل شيء مشترك مكانه <code>index.html</code>.</li>
       <li>الأمر <code>kernixjs dev</code> يعيد البناء عند تغيّر <code>index.html</code> في الجذر.</li>
@@ -380,7 +381,7 @@ export default defineAML((aml, { csrf, data }) =&gt; {
       </table>
     </div>
 
-    <p>كل منها يُصيَّر عبر layout المشروع بكود الحالة الخاص به، ويستقبل <code>error</code>:</p>
+    <p>كل منها يُصيَّر عبر layout المشروع بكود الحالة الخاص به، ويستقبل <code>error</code>. وبلا <code>pages/404.kjs</code> يظل الإطار يجيب عن رابط مكتوب خطأً كما ينبغي: يصيّر الحالة عبر الـ layout وقشرة المستند، وبعنوان <code>404 - Not found</code> كعنوان رئيسي وكعنوان للمستند، فتبقى ملاحة الموقع.</p>
 
     <ul>
       <li>في التطوير: <code>{ status, message, stack }</code></li>
@@ -417,14 +418,16 @@ export default defineAML((aml, { csrf, data }) =&gt; {
 
     <p>وحدة الإدخال تُعيد إنشاء الشجرة نفسها، وتستدعي <code>hydrate()</code> فيُتبنّى DOM الخادم بدل إعادة بنائه، ثم تشغّل الراوتر. وتكشف أيضًا <code>window.kernix = { store, bus, data }</code>.</p>
 
-    <p>الـ hydration يترك ثلاثة خصائص، وبها تعرف ما حدث: <code>data-kernix-hydrated</code>، و<code>data-kernix-adopted</code> (عُقد أُبقيت)، و<code>data-kernix-created</code> (عُقد أُعيد بناؤها لأنها لم تتطابق).</p>
+    <p>الـ hydration يُبلّغ بما حدث في القيمة المُعادة: <code>adopted</code> (عُقد أُبقيت)، و<code>created</code> (عُقد أُعيد بناؤها لأنها لم تتطابق)، و<code>listeners</code>. ولا يكتب شيئًا في المستند إلا إذا طلبت: اضبط <code>globalThis.__kernixDebug = true</code> قبل تحميل الصفحة، أو مرّر <code>{ debug: true }</code> إلى <code>hydrate()</code>، فيترك أيضًا <code>data-kernix-hydrated</code> و<code>data-kernix-adopted</code> و<code>data-kernix-created</code> على الجذر. أما علامات الإنتاج فلا تحمل أيًّا منها.</p>
 
     <h3>راوتر المتصفح</h3>
 
     <p>النقر على رابط من نفس المصدر يُعترض، ويُجلب HTML الصفحة التالية، ويُستبدل الـ body، وتُستورد وحدة إدخال تلك الصفحة لتُهدرن العلامات الجديدة. وعنصر document يبقى، فلا يضيع أي شيء مرتبط به.</p>
 
     <ul>
-      <li>النقرة تُترك كما هي إن لم تكن نقرة يسرى عادية، أو كانت مع مفتاح تعديل، أو كان لها <code>target</code> غير <code>_self</code>، أو حملت <code>download</code>، أو أشارت إلى مصدر آخر، أو بدأ رابطها بـ <code>#</code> أو <code>mailto:</code> أو <code>tel:</code> أو <code>javascript:</code>.</li>
+      <li>النقرة تُترك كما هي إن لم تكن نقرة يسرى عادية، أو كانت مع مفتاح تعديل، أو كان لها <code>target</code> غير <code>_self</code>، أو حملت <code>download</code>، أو أشارت إلى مصدر آخر، أو بدأ رابطها بـ <code>mailto:</code> أو <code>tel:</code> أو <code>javascript:</code>.</li>
+      <li>الرابط الذي يبقى في الصفحة نفسها - <code>#section</code>، أو المسار والاستعلام نفسهما مع fragment - ليس تنقلًا. الصفحة تُترك كما هي، والـ viewport ينتقل إلى الهدف، ويُضاف سجل في التاريخ، والرجوع والتقدّم بين الـ fragments لا يجلب شيئًا. والصفحة التي تُفتح بـ fragment تبدأ عند هذا القسم.</li>
+      <li>تنقّلان في نفس الـ tick يُوضعان في طابور: الأخير يفوز، فتنتهي الصفحة حيث أشارت آخر كليكة.</li>
       <li>روابط ملفات الأنماط التي يولّدها الإطار وحدها تُستبدل، فلا تبقى أنماط route غادرته نشطة. أما الروابط التي كتبتها بنفسك فلا تُمسّ.</li>
       <li>إن لم تكن الاستجابة HTML أو لم تكن ناجحة، يقوم المتصفح بتصفّح كامل بدل ذلك.</li>
       <li>زرّا الرجوع والتقدّم يُعالجان عبر <code>popstate</code>.</li>
@@ -455,7 +458,7 @@ export default defineAML((aml, { csrf, data }) =&gt; {
 </div>
 
 <footer class="footer">
-  KernixJS 0.20.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.20.14 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>

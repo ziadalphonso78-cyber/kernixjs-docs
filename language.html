@@ -36,7 +36,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.20.3</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.20.14</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">Install</a>
@@ -274,7 +274,7 @@ export default defineAML((aml, { data }: { data: { items: Item[] } }) => {
           <tr><td>Parameter, return and variable annotations</td><td>removed</td></tr>
           <tr><td>Optional parameters and properties (<code>a?: T</code>)</td><td><code>?</code> removed with the annotation</td></tr>
           <tr><td><code>interface</code>, <code>type</code> aliases, <code>import type</code>, <code>export type</code></td><td>removed whole</td></tr>
-          <tr><td><code>x as T</code>, <code>x satisfies T</code></td><td>removed with the type</td></tr>
+          <tr><td><code>x as T</code>, <code>x as const</code>, <code>x satisfies T</code></td><td>removed with the type</td></tr>
           <tr><td>Type parameter lists on function declarations</td><td>removed</td></tr>
           <tr><td>Call-site type arguments (<code>defineAML&lt;Props&gt;(...)</code>, <code>new Map&lt;K, V&gt;(...)</code>)</td><td>removed, leaving the call</td></tr>
           <tr><td>Non-null assertion (<code>x!.y</code>)</td><td><code>!</code> removed</td></tr>
@@ -293,7 +293,7 @@ export default defineAML((aml, { data }: { data: { items: Item[] } }) => {
           <tr><td><code>declare ...</code>, <code>declare namespace</code>, <code>declare global</code>, <code>declare module 'x'</code></td><td>Ambient: they describe code that exists elsewhere and emit nothing.</td></tr>
           <tr><td><code>abstract</code>, <code>implements</code></td><td>They change class semantics, which would need emitted code.</td></tr>
           <tr><td>Legacy decorators and <code>emitDecoratorMetadata</code></td><td>A different dialect; use standard class decorators.</td></tr>
-          <tr><td>Generic arrow functions (<code>&lt;T&gt;(x) =&gt; x</code>)</td><td>Not in the accepted subset; annotate the parameter instead (<code>(x: T) =&gt; x</code>).</td></tr>
+          <tr><td>Generic arrow functions (<code>&lt;T&gt;(x) =&gt; x</code>)</td><td>Not in the accepted subset, and the error says so by name. Annotate the parameter instead (<code>(x: T) =&gt; x</code>), or in a typed file declare <code>function f&lt;T&gt;(x: T)</code>.</td></tr>
           <tr><td>A type assertion inside an element attribute</td><td>The attribute reader rejects it; assign the value to a variable first.</td></tr>
         </tbody>
       </table>
@@ -396,7 +396,7 @@ new PriceRules().adjustment; // 0</code></pre>
 </div>
 
 <footer class="footer">
-  KernixJS 0.20.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.20.14 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>

@@ -39,7 +39,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.20.3</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.20.14</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">التثبيت</a>
@@ -243,7 +243,7 @@ attributeEntries(props?: Props): [string, unknown][]</span>
       <h3 id="hydrate"><code>hydrate(tree, container, options)</code></h3>
       <span class="sig">hydrate(tree: Child, container: Element, options?: { childrenOnly?: boolean; expose?: unknown }): { adopted: number; created: number; listeners: number }</span>
       <p>يتبنّى DOM الخادم بدل إعادة بنائه: يمشي على الشجرة الافتراضية وعلى DOM جنبًا إلى جنب، ويُبقي كل عنصر مطابق، ويربط ما لا يستطيع الخادم التعبير عنه، وهو مستمعو الأحداث وقيم الخصائص الحيّة. وثلاث قواعد تجعله آمنًا على مستند حقيقي: المشي مرتّب فلا تُتبنّى عقدة مرتين؛ والعُقد التي لا تصفها الشجرة تُترك كما هي، وهكذا تبقى وسوم <code>&lt;script&gt;</code> الخاصة بالخادم؛ والنص المكوّن من مسافات فقط يُتجاهل عند المطابقة.</p>
-      <p>وحيث لا تتطابق عقدة، يُنشئ الـ hydration عقدة جديدة في مكانها، فتكلفة عدم التطابق شجرة فرعية واحدة ولا تصل أبدًا إلى الصفحة كلها. ويكتب <code>data-kernix-hydrated</code> و<code>data-kernix-adopted</code> و<code>data-kernix-created</code> على الجذر، ويُعيد الأعداد.</p>
+      <p>وحيث لا تتطابق عقدة، يُنشئ الـ hydration عقدة جديدة في مكانها، فتكلفة عدم التطابق شجرة فرعية واحدة ولا تصل أبدًا إلى الصفحة كلها. ويُعيد الأعداد (<code>adopted</code>، <code>created</code>، <code>listeners</code>) ولا يكتب شيئًا في المستند إلا إذا مرّرت <code>{ debug: true }</code>، وعندها يضع أيضًا <code>data-kernix-hydrated</code> و<code>data-kernix-adopted</code> و<code>data-kernix-created</code> على الجذر.</p>
     </div>
 
     <div class="api-item">
@@ -424,7 +424,7 @@ DEFAULT_CONFIG: Readonly&lt;KernelConfig&gt;</span>
 </div>
 
 <footer class="footer">
-  KernixJS 0.20.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.20.14 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>
