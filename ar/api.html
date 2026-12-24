@@ -39,7 +39,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.19.3</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.19.5</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">التثبيت</a>
@@ -136,13 +136,13 @@
       <h3 id="createaml"><code>createAML(options?)</code></h3>
       <span class="sig">createAML(options?: { backend?: 'string' | 'dom' | 'auto'; document?: Document }): AML</span>
       <p>الـ builder الذي تُكتب به الصفحات. يُضيف إلى العنصر الذي أنت داخله: <code>aml.div({ className: 'card' }, () =&gt; { aml.h1({}, 'Hi'); })</code>. وbackend‑ان خلف واجهة واحدة: <code>string</code> (الافتراضي) يبني الشجرة نفسها التي ينتجها <code>h()</code>، للتصيير على الخادم والـ hydration، و<code>dom</code> يبني عُقد DOM حقيقية مع مستمعي الأحداث، للودجات التي تعمل في المتصفح وحده. و<code>auto</code> يختار <code>dom</code> عندما يوجد document.</p>
-      <p>الطرق: <code>tag</code>، <code>text</code>، <code>write</code>، <code>embed</code>، <code>fragment</code>، <code>classList</code>، <code>data</code>، <code>aria</code>، <code>style</code>، <code>on</code>، <code>component</code>، <code>typography</code>، <code>tree</code>، <code>toHTML</code>، <code>render</code>، <code>unrender</code>، <code>clear</code>، إضافةً إلى <code>aml.&lt;tag&gt;</code> لأي اسم عنصر. والـ builder حالة، فأنشئ واحدًا لكل تصيير؛ و<code>defineAML</code> يفعل ذلك بدلًا منك.</p>
+      <p>الطرق: <code>tag</code>، <code>text</code>، <code>write</code>، <code>embed</code>، <code>fragment</code>، <code>classList</code>، <code>data</code>، <code>aria</code>، <code>style</code>، <code>on</code>، <code>component</code>، <code>typography</code>، <code>tree</code>، <code>toHTML</code>، <code>render</code>، <code>unrender</code>، <code>clear</code>، إضافةً إلى <code>aml.&lt;tag&gt;</code> لأي اسم عنصر. والـ builder حالة، فأنشئ واحدًا لكل تصيير؛ و<code>defineAML</code> يفعل ذلك بدلًا منك. ومفيش refs: خاصية <code>ref</code> مرفوضة بخطأ يحدد موقعه زي <code>class</code>، وبيسمّي <code>aml.mounted</code> بدلًا منها.</p>
     </div>
 
     <div class="api-item">
       <h3 id="defineaml"><code>defineAML(render)</code></h3>
       <span class="sig">defineAML(render: (aml: AML, props: Props) =&gt; void | AMLNode | null | undefined): (props?: Props) =&gt; AMLNode</span>
-      <p>يلفّ دالة بناء في صورة مكوّن: الخادم يصيّره إلى HTML، والمتصفح ينادي الدالة نفسها ويُهدرن ذلك HTML. والصفحة والـ layout يصدّرانها افتراضيًا. والمكوّن الذي تناديه بـ <code>aml.component(Card, props)</code> ينفع يكون من النوعين: دالة عادية <code>function Card(aml, props)</code> تضيف إلى الـ builder اللي بياخده، أو مكوّن <code>defineAML</code> بيتنادى بالخصائص وحدها وشجرته اللي بيرجّعها بتُركَّب، زي <code>aml.embed(Card(props))</code> بالظبط.</p>
+      <p>يلفّ دالة بناء في صورة مكوّن: الخادم يصيّره إلى HTML، والمتصفح ينادي الدالة نفسها ويُهدرن ذلك HTML. والصفحة والـ layout يصدّرانها افتراضيًا. والمكوّن الذي تناديه بـ <code>aml.component(Card, props)</code> ينفع يكون من النوعين: دالة عادية <code>function Card(aml, props)</code> تضيف إلى الـ builder اللي بياخده، أو مكوّن <code>defineAML</code> بيتنادى بالخصائص وحدها وشجرته اللي بيرجّعها بتُركَّب، زي <code>aml.embed(Card(props))</code> بالظبط. ومكوّن <code>defineAML</code> بياخد كمان الـlifecycle والـlive registry والـstore بتاع الصفحة، فـ<code>aml.mounted</code> و<code>aml.live</code> جوّاه بيشتغلوا زي ما بيشتغلوا في صفحة.</p>
     </div>
 
     <div class="api-item">
@@ -407,7 +407,7 @@ DEFAULT_CONFIG: Readonly&lt;KernelConfig&gt;</span>
 </div>
 
 <footer class="footer">
-  KernixJS 0.19.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.19.5 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>

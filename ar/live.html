@@ -39,7 +39,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.19.3</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.19.5</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">التثبيت</a>
@@ -143,6 +143,7 @@
       <li>مفيش wrapper element، فالمنطقة ما بتغيّرش شكل الـmarkup.</li>
       <li>وقت التحديث العقد اللي بين التعليقين بتتشال والجديدة بتاخد مكانها، وكل اللي برّه التعليقين بيفضل زي ما هو.</li>
       <li>العقد الجديدة بتتبني بنفس مسار الـhydration، فالليسنرز جوه المنطقة بتتربط تاني و<code>aml.mounted</code> بيتنفّذ عليها.</li>
+      <li>المنطقة اللي جوّه مكوّن <code>defineAML</code> بتتسجّل في registry الصفحة، فبتتحدّث زي اللي مكتوبة في الصفحة. و<code>aml.mounted</code> المكتوب على المنطقة نفسها بياخد العنصر اللي المنطقة عايشة جوّاه، قبل كل تحديث وبعده.</li>
       <li>التحديثات بتتجمع في microtask واحد: تلات <code>store.set</code> في كليكة واحدة = render واحد.</li>
       <li>المناطق على نطاق الصفحة. الراوتر بيفكّها مع الـlifecycle قبل ما يستبدل الصفحة.</li>
     </ul>
@@ -161,7 +162,7 @@
 </div>
 
 <footer class="footer">
-  KernixJS 0.19.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.19.5 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>

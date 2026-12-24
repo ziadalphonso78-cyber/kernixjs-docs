@@ -36,7 +36,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.19.3</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.19.5</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">Install</a>
@@ -141,6 +141,7 @@
       <li>No wrapper element, so the region does not change the page's markup.</li>
       <li>On an update the nodes between the two markers are removed and the new ones take their place. Everything outside the markers keeps its nodes.</li>
       <li>The new nodes are built through the same hydration path, so listeners inside the region are attached again and <code>aml.mounted</code> callbacks run for them.</li>
+      <li>A region inside a <code>defineAML</code> component is registered on the page's registry, so it updates like one written on the page. <code>aml.mounted</code> written on the region itself is handed the element the region lives in, before and after every update.</li>
       <li>Updates are batched into one microtask: three <code>store.set</code> calls in one click cost one render.</li>
       <li>Regions are page-scoped. The router tears them down with the lifecycle before it replaces the page.</li>
     </ul>
@@ -159,7 +160,7 @@
 </div>
 
 <footer class="footer">
-  KernixJS 0.19.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.19.5 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>
