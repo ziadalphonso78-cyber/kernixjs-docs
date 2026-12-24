@@ -36,7 +36,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.18.3</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.19.2</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">Install</a>
@@ -122,7 +122,7 @@ npm run dev</code></pre>
 
     <h2 id="manual">Or add it to a Vite project by hand</h2>
 
-    <p>If you would rather start from Vite's own scaffold, the same result takes two more commands. Tested with <code>kernixjs 0.18.3</code> and <code>vite 8.4.5</code> on Node 22.</p>
+    <p>If you would rather start from Vite's own scaffold, the same result takes two more commands. Tested with <code>kernixjs 0.19.2</code> and <code>vite 8.4.5</code> on Node 22.</p>
 
     <div class="code">
       <div class="code-label"><span>shell</span><button class="copy-btn" type="button">copy</button></div>
@@ -166,7 +166,7 @@ export default defineAML((aml, { data }) =&gt; {
 }</code></pre>
     </div>
 
-    <p>Pass a plain function to <code>aml.component</code>. A <code>defineAML</code> component builds a tree of its own and returns it, so it is a page, or something you splice in with <code>aml.embed</code>, not an <code>aml.component</code> argument.</p>
+    <p>Either kind of component goes to <code>aml.component</code>: a plain function appends to the builder, and a <code>defineAML</code> component returns a tree that <code>aml.component</code> embeds, so the call site is the same for both. <code>aml.embed</code> stays the way to splice a tree in by hand.</p>
 
     <h2 id="entry">The entry</h2>
 
@@ -215,7 +215,7 @@ document.querySelector('#bump').addEventListener('click', () =&gt; {
 </div>
 
 <footer class="footer">
-  KernixJS 0.18.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.19.2 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>

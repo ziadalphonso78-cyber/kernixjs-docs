@@ -36,7 +36,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.18.3</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.19.2</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">Install</a>
@@ -180,7 +180,7 @@ export default defineAML((aml, { data }) =&gt; {
       <li>Attributes are an object: <code>className</code>, <code>htmlFor</code>, <code>style</code> objects, boolean attributes and <code>onClick</code>-style props. <code>aml.classList</code>, <code>aml.data</code>, <code>aml.aria</code>, <code>aml.style</code> and <code>aml.on</code> are shorthands for the same things.</li>
       <li>Write <code>className</code>. A <code>class</code> key in an attribute object is a located error naming the file, line and column, and a plain <code>.js</code> module built by the runtime builder gets the same message. JavaScript class declarations are unaffected.</li>
       <li><code>aml.text(value)</code> adds an escaped text child, <code>aml.write(html)</code> inserts trusted HTML, <code>aml.embed(tree)</code> splices in an existing tree (a page inside a layout), and <code>aml.fragment(cb)</code> groups children without a wrapper element.</li>
-      <li>A component is a function that receives the builder and appends to it: <code>function Card(aml, props) { ... }</code>, called with <code>aml.component(Card, props)</code>.</li>
+      <li>A component is a function that receives the builder and appends to it: <code>function Card(aml, props) { ... }</code>, called with <code>aml.component(Card, props)</code>. A <code>defineAML</code> component returns a tree instead, and <code>aml.component</code> embeds it, so both are called the same way.</li>
       <li>The optional <code>index.html</code> document shell is plain HTML, so it uses <code>class</code>.</li>
     </ul>
 
@@ -276,6 +276,7 @@ export default defineAML((aml, { data }: { data: { items: Item[] } }) => {
           <tr><td><code>interface</code>, <code>type</code> aliases, <code>import type</code>, <code>export type</code></td><td>removed whole</td></tr>
           <tr><td><code>x as T</code>, <code>x satisfies T</code></td><td>removed with the type</td></tr>
           <tr><td>Type parameter lists on function declarations</td><td>removed</td></tr>
+          <tr><td>Call-site type arguments (<code>defineAML&lt;Props&gt;(...)</code>, <code>new Map&lt;K, V&gt;(...)</code>)</td><td>removed, leaving the call</td></tr>
           <tr><td>Non-null assertion (<code>x!.y</code>)</td><td><code>!</code> removed</td></tr>
           <tr><td>Class field and member types</td><td>removed with the annotation</td></tr>
           <tr><td><code>readonly</code>, <code>public</code>, <code>private</code>, <code>protected</code></td><td>removed; they carry no runtime code</td></tr>
@@ -293,7 +294,6 @@ export default defineAML((aml, { data }: { data: { items: Item[] } }) => {
           <tr><td><code>abstract</code>, <code>implements</code></td><td>They change class semantics, which would need emitted code.</td></tr>
           <tr><td>Legacy decorators and <code>emitDecoratorMetadata</code></td><td>A different dialect; use standard class decorators.</td></tr>
           <tr><td>Generic arrow functions (<code>&lt;T&gt;(x) =&gt; x</code>)</td><td>Not in the accepted subset; annotate the parameter instead (<code>(x: T) =&gt; x</code>).</td></tr>
-          <tr><td>Call-site type arguments (<code>f&lt;T&gt;(x)</code>)</td><td><code>&lt;</code> is indistinguishable from a comparison.</td></tr>
           <tr><td>A type assertion inside an element attribute</td><td>The attribute reader rejects it; assign the value to a variable first.</td></tr>
         </tbody>
       </table>
@@ -396,7 +396,7 @@ new PriceRules().adjustment; // 0</code></pre>
 </div>
 
 <footer class="footer">
-  KernixJS 0.18.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.19.2 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>

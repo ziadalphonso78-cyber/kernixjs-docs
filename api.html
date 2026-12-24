@@ -36,7 +36,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.18.3</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.19.2</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">Install</a>
@@ -139,7 +139,7 @@
     <div class="api-item">
       <h3 id="defineaml"><code>defineAML(render)</code></h3>
       <span class="sig">defineAML(render: (aml: AML, props: Props) =&gt; void | AMLNode | null | undefined): (props?: Props) =&gt; AMLNode</span>
-      <p>Wraps a builder function as a component: the server renders it to HTML and the browser calls the same function and hydrates that HTML. A page and a layout default-export it. A component you call with <code>aml.component(Card, props)</code> is a plain <code>function Card(aml, props)</code> instead, because <code>aml.component</code> hands it the builder rather than props alone.</p>
+      <p>Wraps a builder function as a component: the server renders it to HTML and the browser calls the same function and hydrates that HTML. A page and a layout default-export it. A component you call with <code>aml.component(Card, props)</code> can be either kind: a plain <code>function Card(aml, props)</code> appends to the builder it is handed, and a <code>defineAML</code> component is called with the props alone and the tree it returns is embedded, the same as <code>aml.embed(Card(props))</code>.</p>
     </div>
 
     <div class="api-item">
@@ -404,7 +404,7 @@ DEFAULT_CONFIG: Readonly&lt;KernelConfig&gt;</span>
 </div>
 
 <footer class="footer">
-  KernixJS 0.18.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.19.2 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>

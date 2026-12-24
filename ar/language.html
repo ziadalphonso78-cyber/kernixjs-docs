@@ -39,7 +39,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.18.3</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.19.2</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">التثبيت</a>
@@ -183,7 +183,7 @@ export default defineAML((aml, { data }) =&gt; {
       <li>الخصائص كائن: <code>className</code>، <code>htmlFor</code>، وكائنات <code>style</code>، والخصائص المنطقية (boolean attributes)، وخصائص بنمط <code>onClick</code>. و<code>aml.classList</code> و<code>aml.data</code> و<code>aml.aria</code> و<code>aml.style</code> و<code>aml.on</code> اختصارات للأشياء نفسها.</li>
       <li>اكتب <code>className</code>. ومفتاح <code>class</code> داخل كائن الخصائص خطأ يحدد الملف والسطر والعمود، ووحدة <code>.js</code> عادية يبنيها الـ builder وقت التشغيل تحصل على الرسالة نفسها. أما تعريفات كلاس JavaScript فلا تتأثر.</li>
       <li><code>aml.text(value)</code> يضيف ابنًا نصيًا مُهرَّبًا، و<code>aml.write(html)</code> يُدرج HTML موثوقًا، و<code>aml.embed(tree)</code> يلحم شجرة موجودة (صفحة داخل layout)، و<code>aml.fragment(cb)</code> يجمع الأبناء بدون عنصر غلاف.</li>
-      <li>المكوّن دالة تستقبل الـ builder وتُضيف إليه: <code>function Card(aml, props) { ... }</code>، وتُنادى بـ <code>aml.component(Card, props)</code>.</li>
+      <li>المكوّن دالة تستقبل الـ builder وتُضيف إليه: <code>function Card(aml, props) { ... }</code>، وتُنادى بـ <code>aml.component(Card, props)</code>. ومكوّن <code>defineAML</code> بيرجّع شجرة و<code>aml.component</code> بيُركّبها، فالنداء واحد في الحالتين.</li>
       <li>قشرة المستند الاختيارية <code>index.html</code> هي HTML عادي، فتستخدم <code>class</code>.</li>
     </ul>
 
@@ -279,6 +279,7 @@ export default defineAML((aml, { data }: { data: { items: Item[] } }) => {
           <tr><td><code>interface</code>، و<code>type</code> aliases، و<code>import type</code>، و<code>export type</code></td><td>تُحذف بالكامل</td></tr>
           <tr><td><code>x as T</code>، <code>x satisfies T</code></td><td>تُحذف مع النوع</td></tr>
           <tr><td>قوائم معاملات النوع على تعريفات الدوال</td><td>تُحذف</td></tr>
+          <tr><td>معاملات النوع عند النداء (<code>defineAML&lt;Props&gt;(...)</code>، <code>new Map&lt;K, V&gt;(...)</code>)</td><td>تُحذف ويبقى النداء</td></tr>
           <tr><td>تأكيد عدم الـ null (<code>x!.y</code>)</td><td>تُحذف <code>!</code></td></tr>
           <tr><td>أنواع الحقول والأعضاء في الكلاس</td><td>تُحذف مع تعريف النوع</td></tr>
           <tr><td><code>readonly</code>، <code>public</code>، <code>private</code>، <code>protected</code></td><td>تُحذف؛ لا تحمل كودًا وقت التشغيل</td></tr>
@@ -296,7 +297,6 @@ export default defineAML((aml, { data }: { data: { items: Item[] } }) => {
           <tr><td><code>abstract</code>، <code>implements</code></td><td>تغيّر دلالات الكلاس، وهذا يحتاج كودًا مُخرَجًا.</td></tr>
           <tr><td>الديكوريتورز القديمة و<code>emitDecoratorMetadata</code></td><td>لهجة مختلفة؛ استخدم ديكوريتورز الكلاسات القياسية.</td></tr>
           <tr><td>دوال السهم العامة (<code>&lt;T&gt;(x) =&gt; x</code>)</td><td>ليست في المجموعة المقبولة؛ اكتب نوع المعامل بدلًا منها (<code>(x: T) =&gt; x</code>).</td></tr>
-          <tr><td>معاملات النوع عند النداء (<code>f&lt;T&gt;(x)</code>)</td><td>لا يمكن تمييز <code>&lt;</code> عن المقارنة.</td></tr>
           <tr><td>تأكيد نوع داخل خاصية عنصر</td><td>قارئ الخصائص يرفضه؛ أسند القيمة إلى متغير أولًا.</td></tr>
         </tbody>
       </table>
@@ -399,7 +399,7 @@ new PriceRules().adjustment; // 0</code></pre>
 </div>
 
 <footer class="footer">
-  KernixJS 0.18.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.19.2 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>
