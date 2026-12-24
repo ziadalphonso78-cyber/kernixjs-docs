@@ -36,7 +36,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.19.5</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.20.3</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">Install</a>
@@ -133,7 +133,7 @@
       <h3 id="createaml"><code>createAML(options?)</code></h3>
       <span class="sig">createAML(options?: { backend?: 'string' | 'dom' | 'auto'; document?: Document }): AML</span>
       <p>The builder pages are written with. It appends to the element you are inside: <code>aml.div({ className: 'card' }, () =&gt; { aml.h1({}, 'Hi'); })</code>. Two backends behind one API: <code>string</code> (the default) builds the same tree <code>h()</code> produces, for server rendering and hydration, and <code>dom</code> builds real DOM nodes with listeners attached, for client-only widgets. <code>auto</code> picks <code>dom</code> when a document exists.</p>
-      <p>Methods: <code>tag</code>, <code>text</code>, <code>write</code>, <code>embed</code>, <code>fragment</code>, <code>classList</code>, <code>data</code>, <code>aria</code>, <code>style</code>, <code>on</code>, <code>component</code>, <code>typography</code>, <code>tree</code>, <code>toHTML</code>, <code>render</code>, <code>unrender</code>, <code>clear</code>, plus <code>aml.&lt;tag&gt;</code> for any tag name. A builder is state, so create one per render; <code>defineAML</code> does that for you. There are no refs: a <code>ref</code> prop is refused with a located error, the way <code>class</code> is, and names <code>aml.mounted</code> instead.</p>
+      <p>Methods: <code>tag</code>, <code>text</code>, <code>write</code>, <code>embed</code>, <code>fragment</code>, <code>classList</code>, <code>data</code>, <code>aria</code>, <code>style</code>, <code>on</code>, <code>component</code>, <code>readRef</code>, <code>readRefs</code>, <code>typography</code>, <code>tree</code>, <code>toHTML</code>, <code>render</code>, <code>unrender</code>, <code>clear</code>, plus <code>aml.&lt;tag&gt;</code> for any tag name. A builder is state, so create one per render; <code>defineAML</code> does that for you. A <code>ref</code> is a name on an element and <code>aml.readRef(name)</code> returns that element once the page is in the document: it is not an HTML attribute, and it is <code>null</code> on the server, before hydration, and after the router replaces the page.</p>
     </div>
 
     <div class="api-item">
@@ -146,6 +146,23 @@
       <h3 id="aml"><code>AML</code></h3>
       <span class="sig">type AML = AMLMethods &amp; { [tag: string]: any }</span>
       <p>The builder type. Components type their first parameter with it: <code>function Card(aml: AML, props: CardProps) { ... }</code>.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="readref"><code>aml.readRef(name)</code></h3>
+      <span class="sig">readRef(name: string): Element | null</span>
+      <p>The element that carries <code>ref: name</code>. <code>ref</code> is an attribute on the element and never reaches the markup; hydration records which element each node turned out to be. Returns <code>null</code> on the server, <code>null</code> before hydration and <code>null</code> after the router replaces the page, so it never throws. Refs are page-scoped: a ref written inside a component is read from the page. A ref name is unique across the page - the page's own elements and every component's, one namespace - so two elements with the same ref is a located error, and a reusable component takes a prefixed name or receives one in props. A live region that re-renders and writes its ref again is not a duplicate.</p>
+      <pre><code>aml.input({ type: 'search', ref: 'search' });
+aml.mounted(() =&gt; {
+  const input = aml.readRef('search');
+  if (input) input.focus();
+});</code></pre>
+      <p>A <code>ref</code> is one element. For several at once, group them with <code>name</code> and <code>key</code> and read the group with <code>aml.readRefs(name)</code>, a <code>Map</code> of key to element in render order - empty on the server, before hydration and after a navigation. <code>key</code> without <code>name</code> is a located error; <code>name</code> without a <code>key</code> stays an ordinary HTML attribute, so a form field keeps its <code>name</code>. Keys are strings, a repeated key in one render is a located error, and neither <code>name</code> nor <code>key</code> reaches the markup.</p>
+      <pre><code>aml.li({ name: 'row', key: item.id }, item.label);
+aml.mounted(() =&gt; {
+  const rows = aml.readRefs('row');      // Map&lt;string, Element&gt;
+  rows.get('a').classList.add('is-first');
+});</code></pre>
     </div>
 
     <div class="api-item">
@@ -404,7 +421,7 @@ DEFAULT_CONFIG: Readonly&lt;KernelConfig&gt;</span>
 </div>
 
 <footer class="footer">
-  KernixJS 0.19.5 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.20.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>

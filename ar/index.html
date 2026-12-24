@@ -39,7 +39,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.19.5</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.20.3</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">التثبيت</a>
@@ -110,7 +110,7 @@
       <h1>KernixJS</h1>
       <p class="lead">إطار عمل هجين بين SPA وMPA، تُكتب العلامات فيه بـ <strong>AML</strong>، وهو builder يُستورد من الـ runtime: الصفحة نفسها تُصيّر HTML على الخادم ثم يُهدرنه المتصفح. لا JSX، ولا تحويل للعلامات يحتاج إعدادًا، ولا اعتماديات في وقت التشغيل.</p>
       <div class="hero-tags">
-        <span class="tag">v0.19.5</span>
+        <span class="tag">v0.20.3</span>
         <span class="tag">Node 20+</span>
         <span class="tag">0 اعتماديات</span>
         <span class="tag">MIT</span>
@@ -197,13 +197,13 @@ export default defineAML((aml, { data, csrf }) =&gt; {
 
     <p>وهذه هي الحلقة كاملة: الصفحة تُصيّر على الخادم، ونموذج HTML عادي يُرسل <code>POST</code> إلى action، والـ action يكتب في الجلسة ويرد بـ <code>303</code>. لا حاجة إلى أي JavaScript في المتصفح لأي جزء من ذلك.</p>
 
-    <h2 id="status">ما يعمل في 0.19.5</h2>
+    <h2 id="status">ما يعمل في 0.20.3</h2>
 
     <h3>اللغة والمترجم</h3>
     <ul>
       <li>مُحلّل معجمي ومُحلّل نحوي وشجرة AST ومحلّل دلالي، مكتوبة يدويًا لـ <code>.kjs</code>، مع تشخيصات تحمل اسم الملف والسطر والعمود.</li>
       <li>مجموعة موثّقة من JavaScript: الدوال والأسهم، و<code>if</code>/<code>else</code>، و<code>for</code>، و<code>for ... of</code>، و<code>for ... in</code>، و<code>for await</code>، و<code>while</code>، و<code>do</code>/<code>while</code>، و<code>switch</code>، و<code>try</code>/<code>catch</code>/<code>finally</code>، والحلقات المُسمّاة، والمولّدات (generators)، والكلاسات مع <code>extends</code>، وaccessors، والأعضاء static، والأسماء الخاصة، وstatic blocks، والتفكيك (destructuring)، والـ spread، وtemplate literals، وregex literals، و<code>import()</code>، و<code>import.meta</code>. وأي شيء خارج هذه المجموعة يُرفض بخطأ يحدد موقعه بدل التخمين.</li>
-      <li>AML، الـ builder الذي تُكتب به كل صفحة وlayout ومكوّن: <code>aml.div</code>، <code>aml.text</code>، <code>aml.on</code>، <code>aml.component</code>، <code>aml.embed</code>. وتُكتب الخصائص باسم <code>className</code>. والمكوّنات بتتركّب: الدالة العادية بتضيف للـ builder، ومكوّن <code>defineAML</code> بيرجّع شجرة و<code>aml.component</code> بيُركّبها، و<code>children</code> callback الأب بيبعته.</li>
+      <li>AML، الـ builder الذي تُكتب به كل صفحة وlayout ومكوّن: <code>aml.div</code>، <code>aml.text</code>، <code>aml.on</code>، <code>aml.component</code>، <code>aml.embed</code>. وتُكتب الخصائص باسم <code>className</code>. والمكوّنات بتتركّب: الدالة العادية بتضيف للـ builder، ومكوّن <code>defineAML</code> بيرجّع شجرة و<code>aml.component</code> بيُركّبها، و<code>children</code> callback الأب بيبعته. و<code>ref</code> بيسمّي عنصر، و<code>aml.readRef(name)</code> بترجّعه بعد الـhydration؛ و<code>name</code> و<code>key</code> بيجمّعوا عناصر و<code>aml.readRefs(name)</code> بترجّعهم Map.</li>
       <li>ديكوريتورز للكلاسات بمعيار TC39 (Stage 3) في <code>.kjs</code> و<code>.kjsx</code> و<code>.ts</code>.</li>
       <li>TypeScript اختياري لكل ملف: <code>"use types";</code> كأول عبارة في ملف <code>.kjs</code> أو <code>.kjsx</code>، أو وحدة خادم بامتداد <code>.ts</code>. مع TypeScript يُمحى وقت الترجمة، مع <code>enum</code> و<code>namespace</code> في ملف واحد.</li>
       <li>سياسة امتدادات واحدة: <code>.kjs</code> للصفحات والمكوّنات والـ layouts، و<code>.kjsx</code> للمصدر نفسه محزومًا بـ Vite، و<code>.js</code>/<code>.ts</code> لوحدات الخادم. ومشروع مكتوب بـ <code>.kjs</code> لا يحتاج Vite إطلاقًا.</li>
@@ -238,7 +238,7 @@ export default defineAML((aml, { data, csrf }) =&gt; {
     </ul>
 
     <div class="callout note">
-      <p><strong>الإصدار.</strong> هذه الصفحات توثّق KernixJS <strong>0.19.5</strong>، وهو الإصدار المنشور على npm. كل توقيع وقيمة افتراضية وقاعدة خطأ هنا تحقّقت مقابل كود الحزمة، والأمثلة شُغّلت عليه.</p>
+      <p><strong>الإصدار.</strong> هذه الصفحات توثّق KernixJS <strong>0.20.3</strong>، وهو الإصدار المنشور على npm. كل توقيع وقيمة افتراضية وقاعدة خطأ هنا تحقّقت مقابل كود الحزمة، والأمثلة شُغّلت عليه.</p>
     </div>
 
     <div class="pager">
@@ -249,7 +249,7 @@ export default defineAML((aml, { data, csrf }) =&gt; {
 </div>
 
 <footer class="footer">
-  KernixJS 0.19.5 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.20.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>

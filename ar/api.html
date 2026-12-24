@@ -39,7 +39,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.19.5</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.20.3</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">التثبيت</a>
@@ -136,7 +136,7 @@
       <h3 id="createaml"><code>createAML(options?)</code></h3>
       <span class="sig">createAML(options?: { backend?: 'string' | 'dom' | 'auto'; document?: Document }): AML</span>
       <p>الـ builder الذي تُكتب به الصفحات. يُضيف إلى العنصر الذي أنت داخله: <code>aml.div({ className: 'card' }, () =&gt; { aml.h1({}, 'Hi'); })</code>. وbackend‑ان خلف واجهة واحدة: <code>string</code> (الافتراضي) يبني الشجرة نفسها التي ينتجها <code>h()</code>، للتصيير على الخادم والـ hydration، و<code>dom</code> يبني عُقد DOM حقيقية مع مستمعي الأحداث، للودجات التي تعمل في المتصفح وحده. و<code>auto</code> يختار <code>dom</code> عندما يوجد document.</p>
-      <p>الطرق: <code>tag</code>، <code>text</code>، <code>write</code>، <code>embed</code>، <code>fragment</code>، <code>classList</code>، <code>data</code>، <code>aria</code>، <code>style</code>، <code>on</code>، <code>component</code>، <code>typography</code>، <code>tree</code>، <code>toHTML</code>، <code>render</code>، <code>unrender</code>، <code>clear</code>، إضافةً إلى <code>aml.&lt;tag&gt;</code> لأي اسم عنصر. والـ builder حالة، فأنشئ واحدًا لكل تصيير؛ و<code>defineAML</code> يفعل ذلك بدلًا منك. ومفيش refs: خاصية <code>ref</code> مرفوضة بخطأ يحدد موقعه زي <code>class</code>، وبيسمّي <code>aml.mounted</code> بدلًا منها.</p>
+      <p>الطرق: <code>tag</code>، <code>text</code>، <code>write</code>، <code>embed</code>، <code>fragment</code>، <code>classList</code>، <code>data</code>، <code>aria</code>، <code>style</code>، <code>on</code>، <code>component</code>، <code>readRef</code>، <code>readRefs</code>، <code>typography</code>، <code>tree</code>، <code>toHTML</code>، <code>render</code>، <code>unrender</code>، <code>clear</code>، إضافةً إلى <code>aml.&lt;tag&gt;</code> لأي اسم عنصر. والـ builder حالة، فأنشئ واحدًا لكل تصيير؛ و<code>defineAML</code> يفعل ذلك بدلًا منك. و<code>ref</code> اسم على العنصر، و<code>aml.readRef(name)</code> بترجّع العنصر ده بعد ما الصفحة تبقى في المستند: مش attribute في الـHTML، وبترجّع <code>null</code> على الخادم وقبل الـhydration وبعد ما الراوتر يبدّل الصفحة.</p>
     </div>
 
     <div class="api-item">
@@ -149,6 +149,23 @@
       <h3 id="aml"><code>AML</code></h3>
       <span class="sig">type AML = AMLMethods &amp; { [tag: string]: any }</span>
       <p>نوع الـ builder. المكوّنات تكتب نوع معاملها الأول به: <code>function Card(aml: AML, props: CardProps) { ... }</code>.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="readref"><code>aml.readRef(name)</code></h3>
+      <span class="sig">readRef(name: string): Element | null</span>
+      <p>العنصر اللي شايل <code>ref: name</code>. و<code>ref</code> attribute على العنصر ومش بيوصل للـHTML؛ والـhydration بيسجّل كل عقدة طلعت أنهي عنصر. وبترجّع <code>null</code> على الخادم، وقبل الـhydration، وبعد ما الراوتر يبدّل الصفحة، فمش بترمي خطأ. والـrefs على مستوى الصفحة: الـref المكتوب جوّه مكوّن بيتقرأ من الصفحة. واسم الـref فريد على مستوى الصفحة كلها، عناصرها وعناصر أي كومبوننت، فهو namespace واحد؛ فعنصرين بنفس الـref خطأ بيحدد موقعه، والكومبوننت القابل لإعادة الاستخدام يا إما ياخد اسم مبدوء بحاجة خاصة بيه يا إما ياخده من الـprops. أما منطقة live بتتعاد وتكتب الـref تاني فده مش تكرار.</p>
+      <pre><code>aml.input({ type: 'search', ref: 'search' });
+aml.mounted(() =&gt; {
+  const input = aml.readRef('search');
+  if (input) input.focus();
+});</code></pre>
+      <p>و<code>ref</code> لعنصر واحد. أما أكتر من عنصر فبتتجمّع بـ<code>name</code> و<code>key</code> وتتقرأ بـ<code>aml.readRefs(name)</code>، وهي <code>Map</code> من المفتاح للعنصر بترتيب الرسم، وفاضية على الخادم وقبل الـhydration وبعد التنقل. و<code>key</code> من غير <code>name</code> خطأ بيحدد موقعه؛ أما <code>name</code> من غير <code>key</code> فبيفضل attribute عادي في الـHTML، فخانة الفورم بتحتفظ بـ<code>name</code> بتاعها. والمفاتيح نصوص، وتكرار مفتاح في تصيير واحد خطأ بيحدد موقعه، ومش <code>name</code> ولا <code>key</code> بيوصلوا للـHTML.</p>
+      <pre><code>aml.li({ name: 'row', key: item.id }, item.label);
+aml.mounted(() =&gt; {
+  const rows = aml.readRefs('row');      // Map&lt;string, Element&gt;
+  rows.get('a').classList.add('is-first');
+});</code></pre>
     </div>
 
     <div class="api-item">
@@ -407,7 +424,7 @@ DEFAULT_CONFIG: Readonly&lt;KernelConfig&gt;</span>
 </div>
 
 <footer class="footer">
-  KernixJS 0.19.5 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.20.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>

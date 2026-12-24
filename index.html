@@ -36,7 +36,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.19.5</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.20.3</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">Install</a>
@@ -107,7 +107,7 @@
       <h1>KernixJS</h1>
       <p class="lead">A hybrid SPA/MPA framework where markup is written with <strong>AML</strong>, a builder imported from the runtime: the same page renders HTML on the server and hydrates it in the browser. No JSX, no markup transform to configure, and no runtime dependencies.</p>
       <div class="hero-tags">
-        <span class="tag">v0.19.5</span>
+        <span class="tag">v0.20.3</span>
         <span class="tag">Node 20+</span>
         <span class="tag">0 dependencies</span>
         <span class="tag">MIT</span>
@@ -194,13 +194,13 @@ export default defineAML((aml, { data, csrf }) =&gt; {
 
     <p>That is the whole loop: a page renders on the server, a plain HTML form posts to an action, the action writes the session and answers with a <code>303</code>. No client JavaScript is needed for any of it.</p>
 
-    <h2 id="status">What works in 0.19.5</h2>
+    <h2 id="status">What works in 0.20.3</h2>
 
     <h3>Language and compiler</h3>
     <ul>
       <li>A hand-written lexer, parser, AST and semantic analyser for <code>.kjs</code>, with diagnostics that carry file, line and column.</li>
       <li>A documented subset of JavaScript: functions and arrows, <code>if</code>/<code>else</code>, <code>for</code>, <code>for ... of</code>, <code>for ... in</code>, <code>for await</code>, <code>while</code>, <code>do</code>/<code>while</code>, <code>switch</code>, <code>try</code>/<code>catch</code>/<code>finally</code>, labelled loops, generators, classes with <code>extends</code>, accessors, static members, private names and static blocks, destructuring, spread, template literals, regex literals, <code>import()</code> and <code>import.meta</code>. Anything outside the subset is refused with a located error rather than guessed.</li>
-      <li>AML, the builder every page, layout and component is written with: <code>aml.div</code>, <code>aml.text</code>, <code>aml.on</code>, <code>aml.component</code>, <code>aml.embed</code>. Attributes are written <code>className</code>. Components compose: a plain function appends to the builder, a <code>defineAML</code> component returns a tree that <code>aml.component</code> embeds, and <code>children</code> is a callback the parent passes.</li>
+      <li>AML, the builder every page, layout and component is written with: <code>aml.div</code>, <code>aml.text</code>, <code>aml.on</code>, <code>aml.component</code>, <code>aml.embed</code>. Attributes are written <code>className</code>. Components compose: a plain function appends to the builder, a <code>defineAML</code> component returns a tree that <code>aml.component</code> embeds, and <code>children</code> is a callback the parent passes. A <code>ref</code> names an element and <code>aml.readRef(name)</code> returns it after hydration; <code>name</code> and <code>key</code> group elements and <code>aml.readRefs(name)</code> returns them as a Map.</li>
       <li>Standard (TC39 Stage 3) class decorators in <code>.kjs</code>, <code>.kjsx</code> and <code>.ts</code>.</li>
       <li>TypeScript as a per-file opt-in: <code>"use types";</code> as the first statement of a <code>.kjs</code> or <code>.kjsx</code> file, or a <code>.ts</code> server module. TypeScript that erases at compile time, plus <code>enum</code> and single-file <code>namespace</code>.</li>
       <li>One extension policy: <code>.kjs</code> for pages, components and layouts, <code>.kjsx</code> for the same source bundled by Vite, <code>.js</code>/<code>.ts</code> for server modules. A <code>.kjs</code> project never needs Vite.</li>
@@ -235,7 +235,7 @@ export default defineAML((aml, { data, csrf }) =&gt; {
     </ul>
 
     <div class="callout note">
-      <p><strong>Version.</strong> These pages document KernixJS <strong>0.19.5</strong>, the version on npm. Every signature, default and error rule here was checked against the package source, and the examples were run against it.</p>
+      <p><strong>Version.</strong> These pages document KernixJS <strong>0.20.3</strong>, the version on npm. Every signature, default and error rule here was checked against the package source, and the examples were run against it.</p>
     </div>
 
     <div class="pager">
@@ -246,7 +246,7 @@ export default defineAML((aml, { data, csrf }) =&gt; {
 </div>
 
 <footer class="footer">
-  KernixJS 0.19.5 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.20.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>
