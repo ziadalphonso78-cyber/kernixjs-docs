@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الـReactivity — KernixJS</title>
+<meta name="description" content="نواة الـreactivity في استيراد واحد: DependencyTracker وScheduler وBatch وQueue، وaml.watch بيحط callback على قيمة واحدة.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../kernix-docs.css">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli|conditionals|events|live)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|conditionals|events|live)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<script src="../kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.23.0</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">التثبيت</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="../state.html" hreflang="en" lang="en" title="English" aria-label="Switch to English">EN</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="تبديل المظهر">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">البداية</p>
+      <ul>
+        <li><a href="index.html">نظرة عامة</a></li>
+        <li><a href="index.html#install">التثبيت</a></li>
+        <li><a href="vite.html">التركيب مع Vite</a></li>
+        <li><a href="index.html#first-page">أول صفحة لك</a></li>
+        <li><a href="index.html#status">ما يعمل</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">الدليل</p>
+      <ul>
+        <li><a href="guide.html#project">هيكل المشروع</a></li>
+        <li><a href="guide.html#requests">كيف يُنفَّذ الطلب</a></li>
+        <li><a href="guide.html#routing">التوجيه</a></li>
+        <li><a href="guide.html#actions">actions والنماذج</a></li>
+        <li><a href="guide.html#layouts">layouts وقشرة HTML</a></li>
+        <li><a href="guide.html#css">استيراد CSS</a></li>
+        <li><a href="guide.html#sessions">الجلسات وCSRF</a></li>
+        <li><a href="guide.html#errors">صفحات الأخطاء</a></li>
+        <li><a href="guide.html#modes">static وhybrid وSPA</a></li>
+        <li><a href="live.html">المناطق الحيّة</a></li>
+        <li><a href="state.html">الحالة (State)</a></li>
+        <li><a href="computed.html">computed و effect</a></li>
+        <li><a class="active" href="reactivity.html">الـReactivity</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">المرجع</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">الإعدادات</a></li>
+        <li><a href="api.html">API</a></li>
+        <li><a href="api.html#runtime">runtime</a></li>
+        <li><a href="api.html#client">client runtime</a></li>
+        <li><a href="api.html#server">server</a></li>
+        <li><a href="api.html#types">الأنواع</a></li>
+        <li><a href="api.html#errors">الأخطاء</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">اللغة</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="language.html#aml">AML</a></li>
+        <li><a href="conditionals.html">مساعدات الـbuilder</a></li>
+        <li><a href="conditionals.html#conditional">الشروط (Conditional)</a></li>
+        <li><a href="conditionals.html#reactive">toggle (Reactive)</a></li>
+        <li><a href="conditionals.html#mapping">aml.map (Mapping)</a></li>
+        <li><a href="events.html">الأحداث ودورة الحياة</a></li>
+        <li><a href="language.html#errors">أخطاء مبكرة</a></li>
+        <li><a href="language.html#boundaries">الصياغة المرفوضة</a></li>
+        <li><a href="language.html#typescript">TypeScript (اختياري)</a></li>
+        <li><a href="language.html#decorators">الديكوريتورز</a></li>
+      </ul>
+    </div>
+  </nav>
+
+    <main>
+      <h1>الـReactivity</h1>
+      <p class="lead">الأربعة اللي <code>aml.state</code> و<code>aml.computed</code> و<code>aml.effect</code> و<code>aml.watch</code> مبنيين عليهم، ومصدّرين من مسار واحد.</p>
+
+      <div class="code">
+        <div class="code-label"><span>src/reactivity/index.js</span><button class="copy-btn" type="button">نسخ</button></div>
+        <pre><code>import { DependencyTracker, Scheduler, Batch, Queue } from 'kernixjs/reactivity';</code></pre>
+      </div>
+
+      <p>الصفحة مش محتاجة تستوردهم: دول الطبقة اللي تحت الـbuilder. والترتيب اللي تحت هو ترتيب اعتمادهم على بعض.</p>
+
+      <h2>DependencyTracker</h2>
+      <p>اللي بيتسجّل فيه اللي دالة شغّالة قرأته. الـcomputed بيشغّل دالته، وكل قراية state جوّاه بتبلّغ بمفتاحها هنا، فمفيش dependency list تتكتب. والدالة اللي بتشتغل جوّه دالة تانية بتحفظ التشغيل الخارجي وترجّعه، فالقراية بتتسجّل على الدالة الأعمق اللي شغّالة. و<code>trackingComputed()</code> بتبقى true جوّه الـcomputed بس، وده اللي بيخلي الـstate handle قابل للنداء هناك ومش في أي مكان تاني.</p>
+
+      <h2>Scheduler</h2>
+      <p>بيقرّر امتى الشغل يتنفّذ. مش شايل شغل بنفسه: اللي بينادي بيديه دالة flush، ومهما نادى في نفس الدورة، الـflush بيتنفّذ مرة واحدة في الـmicrotask اللي بعدها. وده اللي بيخلّي تلات كتابات في هاندلر واحد تكلّف رسمة واحدة. و<code>cancel()</code> بيلغي الـwake المعلّق.</p>
+
+      <h2>Batch</h2>
+      <p>إزاي تغييرات الدورة بتتجمّع. الكتابة بتضيف مفتاحها، والمفاتيح اللي اتجمّعت في دورة واحدة بتتسلّم للمستمعين مرة واحدة كليستة واحدة. و<code>run(fn)</code> بيسيب الـbatch مفتوح طول ما <code>fn</code> شغالة، فكل الكتابات اللي جوّاها بتتسلّم مع بعض.</p>
+
+      <h2>Queue</h2>
+      <p>الشغل المستني دوره. <code>Set</code>، فالمهمة اللي اتضافت مرتين في دورة واحدة بتتنفّذ مرة؛ و<code>drain()</code> بيسلّم المهام ويفضّي الطابور.</p>
+
+      <h2>watch</h2>
+      <p>الـcallback اللي فوق الأربعة: <code>aml.watch(handle, callback)</code> بينادي <code>callback(newValue, oldValue)</code> لما قيمة واحدة تتغيّر، وبيرجّع unsubscribe.</p>
+      <div class="code">
+        <div class="code-label"><span>pages/cart.kjs</span><button class="copy-btn" type="button">نسخ</button></div>
+        <pre><code>const stop = aml.watch(quantityState, (next, previous) =&gt; {
+  console.log(previous, '-&gt;', next);
+});</code></pre>
+      </div>
+      <ul>
+        <li>بياخد state handle أو computed أو اسم ستور عادي.</li>
+        <li>بيتنفّذ مرة واحدة في الدورة، بالقيمة زي ما هي بعد الكتابات: تلات كتابات في هاندلر واحد = نداء واحد، والقيمة القديمة هي اللي قبل الدورة.</li>
+        <li>كتابة قيمة مساوية بـ<code>Object.is</code> مش تغيير ومش بتنده حاجة.</li>
+        <li>مش رسم: مفيش حاجة في الصفحة بتتغيّر إلا لو الـcallback غيّرها.</li>
+        <li><code>stop()</code> بيلغي الاشتراك. وعلى الصفحة، الـbatch اللي بيسمع منه بيروح مع الصفحة.</li>
+      </ul>
+
+      <h2>إزاي بيتركّبوا مع بعض</h2>
+      <p>الكتابة بتضيف مفتاحها للـbatch، والـbatch بيحط drain واحد في الطابور ويطلب من الـscheduler يصحّي، وبعد microtask واحدة الريجنات بترسم تاني والإفكتات بتشتغل والواتشرز بتتنادى. والـcomputed مش في السلسلة دي: بيتعلّم بايظ من الكتابة وبيتحسب في القراية اللي بعدها، وده اللي بيخلي ريجن بيعرض computed وريجن بيعرض الـstate اللي قراه يرجعوا في نفس التمريرة.</p>
+    </main>
+</div>
+
+<footer class="footer">
+  KernixJS 0.23.0 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+</footer>
+
+</body>
+</html>

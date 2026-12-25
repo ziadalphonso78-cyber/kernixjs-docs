@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reactivity — KernixJS</title>
+<meta name="description" content="The reactivity core in one import: DependencyTracker, Scheduler, Batch, Queue. aml.watch puts a callback on one value.">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli|conditionals|events|live)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|conditionals|events|live)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="kernix-docs.css">
+<script src="kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.23.0</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">Install</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="ar/reactivity.html" hreflang="ar" lang="ar" title="العربية" aria-label="Switch to Arabic">ع</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="Toggle theme">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">Start</p>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="index.html#install">Install</a></li>
+        <li><a href="vite.html">Install with Vite</a></li>
+        <li><a href="index.html#first-page">Your first page</a></li>
+        <li><a href="index.html#status">What works</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Guide</p>
+      <ul>
+        <li><a href="guide.html#project">Project layout</a></li>
+        <li><a href="guide.html#requests">How a request runs</a></li>
+        <li><a href="guide.html#routing">Routing</a></li>
+        <li><a href="guide.html#actions">Actions and forms</a></li>
+        <li><a href="guide.html#layouts">Layouts and the HTML shell</a></li>
+        <li><a href="guide.html#css">CSS imports</a></li>
+        <li><a href="guide.html#sessions">Sessions and CSRF</a></li>
+        <li><a href="guide.html#errors">Error pages</a></li>
+        <li><a href="guide.html#modes">Static, hybrid and SPA</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Reference</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">Configuration</a></li>
+        <li><a href="api.html">API</a></li>
+        <li><a href="api.html#runtime">Runtime</a></li>
+        <li><a href="api.html#client">Client runtime</a></li>
+        <li><a href="api.html#server">Server</a></li>
+        <li><a href="api.html#types">Types</a></li>
+        <li><a href="api.html#errors">Errors</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Language</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="language.html#aml">AML</a></li>
+        <li><a href="conditionals.html">Builder helpers</a></li>
+        <li><a href="conditionals.html#conditional">Conditional</a></li>
+        <li><a href="conditionals.html#reactive">Reactive</a></li>
+        <li><a href="conditionals.html#mapping">Mapping</a></li>
+        <li><a href="events.html">Events and lifecycle</a></li>
+        <li><a href="live.html">Live regions</a></li>
+        <li><a href="state.html">State</a></li>
+        <li><a href="computed.html">computed and effect</a></li>
+        <li><a class="active" href="reactivity.html">Reactivity</a></li>
+        <li><a href="language.html#errors">Early errors</a></li>
+        <li><a href="language.html#boundaries">Refused syntax</a></li>
+        <li><a href="language.html#typescript">TypeScript (opt-in)</a></li>
+        <li><a href="language.html#decorators">Decorators</a></li>
+      </ul>
+    </div>
+  </nav>
+
+    <main>
+      <h1>Reactivity</h1>
+      <p class="lead">The four pieces <code>aml.state</code>, <code>aml.computed</code>, <code>aml.effect</code> and <code>aml.watch</code> are built on, exported from one path.</p>
+
+      <div class="code">
+        <div class="code-label"><span>src/reactivity/index.js</span><button class="copy-btn" type="button">copy</button></div>
+        <pre><code>import { DependencyTracker, Scheduler, Batch, Queue } from 'kernixjs/reactivity';</code></pre>
+      </div>
+
+      <p>A page never has to import them: they are the layer under the builder. The order below is the order they depend on each other.</p>
+
+      <h2>DependencyTracker</h2>
+      <p>What a running function read. A computed runs its function, and every state read inside it reports its key here, so there is no dependency list to keep. A function that runs inside another one saves the outer run and restores it, so a read lands on the innermost function that is running. <code>trackingComputed()</code> is true only inside a computed, which is what makes a state handle callable there and nowhere else.</p>
+
+      <h2>Scheduler</h2>
+      <p>When the work runs. It holds no work of its own: a caller hands it a flush function, and however many times the caller asks in one turn, the flush runs once, in the next microtask. That is what makes three writes in one handler cost one render. <code>cancel()</code> drops the pending wake.</p>
+
+      <h2>Batch</h2>
+      <p>How a turn's changes are grouped. A write adds its key; the keys collected in one turn are handed to the listeners once, as one list. <code>run(fn)</code> holds the batch open for the length of <code>fn</code>, so several writes inside it release together.</p>
+
+      <h2>Queue</h2>
+      <p>The work waiting for its turn. A <code>Set</code>, so a job added twice in one turn runs once; <code>drain()</code> hands the jobs over and empties the queue.</p>
+
+      <h2>watch</h2>
+      <p>The callback on top of the four: <code>aml.watch(handle, callback)</code> calls <code>callback(newValue, oldValue)</code> when one value changes, and returns an unsubscribe.</p>
+      <div class="code">
+        <div class="code-label"><span>pages/cart.kjs</span><button class="copy-btn" type="button">copy</button></div>
+        <pre><code>const stop = aml.watch(quantityState, (next, previous) =&gt; {
+  console.log(previous, '-&gt;', next);
+});</code></pre>
+      </div>
+      <ul>
+        <li>It takes a state handle, a computed, or a plain store name.</li>
+        <li>It runs once per turn, with the value as it is after the writes: three writes in one handler are one call, and the old value is the one before the turn.</li>
+        <li>A write of an <code>Object.is</code>-equal value is not a change and calls nothing.</li>
+        <li>It is not a render: nothing in the page changes unless the callback changes it.</li>
+        <li><code>stop()</code> unsubscribes. On a page, the batch it listens to goes away with the page.</li>
+      </ul>
+
+      <h2>How they fit together</h2>
+      <p>A write adds its key to the batch, the batch queues one drain and asks the scheduler to wake, and one microtask later the regions re-render, the effects run and the watchers call. A computed is not in that chain: it is invalidated by the write and recomputed by the next read, which is why a region that shows a computed and a region that shows the state it read re-render in the same pass.</p>
+    </main>
+</div>
+
+<footer class="footer">
+  KernixJS 0.23.0 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+</footer>
+
+</body>
+</html>
