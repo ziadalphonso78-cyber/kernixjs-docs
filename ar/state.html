@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الحالة (State) — KernixJS</title>
+<meta name="description" content="aml.live: منطقة في الصفحة بتتعاد لما الستور يتغير، من غير virtual DOM ومن غير diff، وتكلفة ده إيه.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../kernix-docs.css">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli|conditionals|events|live)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|conditionals|events|live)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<script src="../kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.21.1</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">التثبيت</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="../state.html" hreflang="en" lang="en" title="English" aria-label="Switch to English">EN</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="تبديل المظهر">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">البداية</p>
+      <ul>
+        <li><a href="index.html">نظرة عامة</a></li>
+        <li><a href="index.html#install">التثبيت</a></li>
+        <li><a href="vite.html">التركيب مع Vite</a></li>
+        <li><a href="index.html#first-page">أول صفحة لك</a></li>
+        <li><a href="index.html#status">ما يعمل</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">الدليل</p>
+      <ul>
+        <li><a href="guide.html#project">هيكل المشروع</a></li>
+        <li><a href="guide.html#requests">كيف يُنفَّذ الطلب</a></li>
+        <li><a href="guide.html#routing">التوجيه</a></li>
+        <li><a href="guide.html#actions">actions والنماذج</a></li>
+        <li><a href="guide.html#layouts">layouts وقشرة HTML</a></li>
+        <li><a href="guide.html#css">استيراد CSS</a></li>
+        <li><a href="guide.html#sessions">الجلسات وCSRF</a></li>
+        <li><a href="guide.html#errors">صفحات الأخطاء</a></li>
+        <li><a href="guide.html#modes">static وhybrid وSPA</a></li>
+        <li><a href="live.html">المناطق الحيّة</a></li>
+        <li><a class="active" href="state.html">الحالة (State)</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">المرجع</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">الإعدادات</a></li>
+        <li><a href="api.html">API</a></li>
+        <li><a href="api.html#runtime">runtime</a></li>
+        <li><a href="api.html#client">client runtime</a></li>
+        <li><a href="api.html#server">server</a></li>
+        <li><a href="api.html#types">الأنواع</a></li>
+        <li><a href="api.html#errors">الأخطاء</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">اللغة</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="language.html#aml">AML</a></li>
+        <li><a href="conditionals.html">مساعدات الـbuilder</a></li>
+        <li><a href="conditionals.html#conditional">الشروط (Conditional)</a></li>
+        <li><a href="conditionals.html#reactive">toggle (Reactive)</a></li>
+        <li><a href="conditionals.html#mapping">aml.map (Mapping)</a></li>
+        <li><a href="events.html">الأحداث ودورة الحياة</a></li>
+        <li><a href="language.html#errors">أخطاء مبكرة</a></li>
+        <li><a href="language.html#boundaries">الصياغة المرفوضة</a></li>
+        <li><a href="language.html#typescript">TypeScript (اختياري)</a></li>
+        <li><a href="language.html#decorators">الديكوريتورز</a></li>
+      </ul>
+    </div>
+  </nav>
+
+    <main>
+      <h1>الحالة (State)</h1>
+      <p class="lead">قيمة في الصفحة يرسمها الخادم ويحتفظ بها المتصفح. <code>aml.state(init)</code> تُعيد <code>[value, setValue]</code>: فكّها بالـdestructuring أو احتفظ بالمصفوفة كـhandle.</p>
+
+      <div class="code">
+        <div class="code-label"><span>pages/counter.kjs</span><button class="copy-btn" type="button">نسخ</button></div>
+        <pre><code>const countState = aml.state(0);
+const [count, setCount] = countState;
+
+aml.p({}, 'count: ' + countState.get());
+aml.button({ on: { click: () =&gt; setCount(count + 1) } }, '+1');
+
+aml.live((region) =&gt; {
+  region.p({}, 'count: ' + countState.get());
+}, { keys: [countState] });</code></pre>
+      </div>
+
+      <h2>ما الذي يُعاد رسمه</h2>
+      <p>الكتابة تذهب إلى store الصفحة، والمناطق الحيّة المرتبطة بتلك القيمة تُعاد. و<code>keys</code> يقبل المصفوفة نفسها أو اسمًا في الـstore، والمنطقة بلا <code>keys</code> تُعاد مع أي كتابة. ولا شيء غير ذلك يُعاد: كل ما هو خارج منطقة يحتفظ بالقيمة التي رُسم بها، وعلامات المكوّن لا تتحدّث إلا إذا كانت داخل منطقة.</p>
+
+      <h2>قاعدة الـsnapshot</h2>
+      <p><code>const [value] = aml.state(init)</code> هي القيمة لحظة التصريح، ولا تتغيّر. وتقرأ القيمة الحالية بثلاث طرق:</p>
+      <ul>
+        <li><strong>داخل منطقة live</strong>: المنطقة تُنفَّذ من أولها، فالـdestructuring يأخذ القيمة وقتها.</li>
+        <li><strong>احتفظ بالمصفوفة ونادِ <code>get()</code></strong>: <code>countState.get()</code> تقرأ القيمة الحالية في أي مكان.</li>
+        <li><strong>في الـupdater الخاص بالـsetter</strong>: <code>setCount((value) =&gt; value + 1)</code> يستقبل القيمة الحالية.</li>
+      </ul>
+
+      <h2>الهوية</h2>
+      <p>القيمة تُعرَّف بنطاق الرسم الذي صُرّحت فيه (الصفحة، أو منطقة حيّة واحدة) وبعدد نداءات الـstate التي سبقتها في الرسم الحالي لذلك النطاق. فنداءان لمكوّن واحد هما ترتيبان في نطاق واحد، ولذلك تحتفظ نسختان بقيمتين مستقلتين. والقيمة المصرَّح بها داخل منطقة تحتفظ بمكانها بين رسمات تلك المنطقة.</p>
+      <p>صرّح بالحالة دون شرط في نطاقها: نداء داخل <code>if</code> يزحزح ترتيب كل ما بعده.</p>
+
+      <h2>الخادم والـhydration والتنقل</h2>
+      <p>الخادم يرسم القيمة الابتدائية والـhydration يتبنّاها، فأول قراءة في المتصفح هي القيمة نفسها. والكتابة أثناء رسم الخادم تؤثر في ذلك الرسم فقط. والحالة ملك الصفحة: التنقل في المتصفح يبدأ صفحة جديدة، فتعود القيم إلى الابتدائية، والقيمة التي يجب أن تعبر التنقل مكانها الـsession.</p>
+
+      <h2>ما لا يفعله</h2>
+      <ul>
+        <li>لا إعادة رسم خارج منطقة live، ولا إعادة رسم للمكوّن: لا يوجد virtual DOM.</li>
+        <li>لا قيم مشتقّة: القيمة المحسوبة من غيرها هي منطقة live تقرأ الاثنين، أو دالة تناديها.</li>
+        <li>لا حفظ بين الصفحات.</li>
+        <li>الكتابة بنفس القيمة لا تُبلّغ أحدًا، فلا يُعاد شيء.</li>
+      </ul>
+    </main>
+</div>
+
+<footer class="footer">
+  KernixJS 0.21.1 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+</footer>
+
+</body>
+</html>

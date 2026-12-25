@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>State — KernixJS</title>
+<meta name="description" content="aml.live: a region of the page re-renders when the store changes, with no virtual DOM and no diff, and what that costs.">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli|conditionals|events|live)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|conditionals|events|live)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="kernix-docs.css">
+<script src="kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.21.1</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">Install</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="ar/state.html" hreflang="ar" lang="ar" title="العربية" aria-label="Switch to Arabic">ع</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="Toggle theme">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">Start</p>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="index.html#install">Install</a></li>
+        <li><a href="vite.html">Install with Vite</a></li>
+        <li><a href="index.html#first-page">Your first page</a></li>
+        <li><a href="index.html#status">What works</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Guide</p>
+      <ul>
+        <li><a href="guide.html#project">Project layout</a></li>
+        <li><a href="guide.html#requests">How a request runs</a></li>
+        <li><a href="guide.html#routing">Routing</a></li>
+        <li><a href="guide.html#actions">Actions and forms</a></li>
+        <li><a href="guide.html#layouts">Layouts and the HTML shell</a></li>
+        <li><a href="guide.html#css">CSS imports</a></li>
+        <li><a href="guide.html#sessions">Sessions and CSRF</a></li>
+        <li><a href="guide.html#errors">Error pages</a></li>
+        <li><a href="guide.html#modes">Static, hybrid and SPA</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Reference</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">Configuration</a></li>
+        <li><a href="api.html">API</a></li>
+        <li><a href="api.html#runtime">Runtime</a></li>
+        <li><a href="api.html#client">Client runtime</a></li>
+        <li><a href="api.html#server">Server</a></li>
+        <li><a href="api.html#types">Types</a></li>
+        <li><a href="api.html#errors">Errors</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Language</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="language.html#aml">AML</a></li>
+        <li><a href="conditionals.html">Builder helpers</a></li>
+        <li><a href="conditionals.html#conditional">Conditional</a></li>
+        <li><a href="conditionals.html#reactive">Reactive</a></li>
+        <li><a href="conditionals.html#mapping">Mapping</a></li>
+        <li><a href="events.html">Events and lifecycle</a></li>
+        <li><a href="live.html">Live regions</a></li>
+        <li><a class="active" href="state.html">State</a></li>
+        <li><a href="language.html#errors">Early errors</a></li>
+        <li><a href="language.html#boundaries">Refused syntax</a></li>
+        <li><a href="language.html#typescript">TypeScript (opt-in)</a></li>
+        <li><a href="language.html#decorators">Decorators</a></li>
+      </ul>
+    </div>
+  </nav>
+
+    <main>
+      <h1>State</h1>
+      <p class="lead">A page value the server renders and the browser keeps. <code>aml.state(init)</code> returns <code>[value, setValue]</code>: destructure it, or keep the array as a handle.</p>
+
+      <div class="code">
+        <div class="code-label"><span>pages/counter.kjs</span><button class="copy-btn" type="button">copy</button></div>
+        <pre><code>const countState = aml.state(0);
+const [count, setCount] = countState;
+
+aml.p({}, 'count: ' + countState.get());
+aml.button({ on: { click: () =&gt; setCount(count + 1) } }, '+1');
+
+aml.live((region) =&gt; {
+  region.p({}, 'count: ' + countState.get());
+}, { keys: [countState] });</code></pre>
+      </div>
+
+      <h2>What re-renders</h2>
+      <p>A write goes into the page store, and the live regions bound to that value re-run. <code>keys</code> takes the tuple itself or a plain store name, and a region without <code>keys</code> re-runs on any write. Nothing else re-renders: everything outside a region keeps the value it was rendered with, and a component's markup only updates if it is inside a region.</p>
+
+      <h2>The snapshot rule</h2>
+      <p><code>const [value] = aml.state(init)</code> is the value at the moment of declaration, and it does not change. Read the current one three ways:</p>
+      <ul>
+        <li><strong>Inside a live region</strong>: the region re-runs from the top, so the destructuring takes the value as it is at that render.</li>
+        <li><strong>Keep the array and call <code>get()</code></strong>: <code>countState.get()</code> reads the current value anywhere.</li>
+        <li><strong>In the setter's updater</strong>: <code>setCount((value) =&gt; value + 1)</code> receives the current value.</li>
+      </ul>
+
+      <h2>Identity</h2>
+      <p>A value is identified by the render scope it was declared in (the page, or one live region) and by how many state calls came before it in that scope's current render. Two calls of the same component are two ordinals in one scope, so two instances keep their own value. A value declared inside a region keeps its slot across the region's re-renders.</p>
+      <p>Declare state unconditionally in its scope: a call inside an <code>if</code> shifts the ordinals of everything after it.</p>
+
+      <h2>Server, hydration and navigation</h2>
+      <p>The server renders the initial value and hydration adopts it, so the browser's first read is the same value. A write during the server render affects that render only. State belongs to the page: a client-side navigation starts a new page, so the values go back to their initial ones, and a value that has to survive one belongs in the session.</p>
+
+      <h2>What it does not do</h2>
+      <ul>
+        <li>No re-render outside a live region, and no component re-render: there is no virtual DOM.</li>
+        <li>No derived values: a value computed from others is a live region reading both, or a function you call.</li>
+        <li>No cross-page persistence.</li>
+        <li>An unchanged write notifies nobody, so nothing re-renders.</li>
+      </ul>
+    </main>
+</div>
+
+<footer class="footer">
+  KernixJS 0.21.1 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+</footer>
+
+</body>
+</html>
