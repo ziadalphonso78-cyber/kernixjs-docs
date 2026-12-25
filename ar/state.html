@@ -39,7 +39,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.21.3</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.22.3</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">التثبيت</a>
@@ -74,6 +74,7 @@
         <li><a href="guide.html#modes">static وhybrid وSPA</a></li>
         <li><a href="live.html">المناطق الحيّة</a></li>
         <li><a class="active" href="state.html">الحالة (State)</a></li>
+        <li><a href="computed.html">computed و effect</a></li>
       </ul>
     </div>
     <div class="nav-group">
@@ -109,7 +110,7 @@
 
     <main>
       <h1>الحالة (State)</h1>
-      <p class="lead">قيمة في الصفحة يرسمها الخادم ويحتفظ بها المتصفح. <code>aml.state(init)</code> تُعيد <code>[value, setValue]</code>: فكّها بالـdestructuring أو احتفظ بالمصفوفة كـhandle.</p>
+      <p class="lead">قيمة في الصفحة يرسمها الخادم ويحتفظ بها المتصفح. <code>aml.state(init)</code> تُعيد <code>[value, setValue]</code>: فكّها بالـdestructuring أو احتفظ بالـtuple كـhandle. الـ<code>get()</code> بيقرا في أي مكان، والنداء بيقرا جوّه <code>aml.computed</code> بس.</p>
 
       <div class="code">
         <div class="code-label"><span>pages/counter.kjs</span><button class="copy-btn" type="button">نسخ</button></div>
@@ -123,6 +124,9 @@ aml.live((region) =&gt; {
   region.p({}, 'count: ' + countState.get());
 }, { keys: [countState] });</code></pre>
       </div>
+
+      <h2>القراية بالنداء</h2>
+      <p>الـhandle قابل للنداء كمان، والنداء هو القراية اللي الـcomputed بيستخدمها: <code>aml.computed(() =&gt; priceState() * 2)</code>. والنداء مسموح <strong>جوّه <code>aml.computed</code> بس</strong>. في أي مكان تاني بيرمي <code>TypeError</code> فيه اسم الملف والسطر والعمود، لأن برّا الـcomputed مفيش اعتماد يتسجّل، والنداء في الغالب قيمة كان المفروض تتقرا بـ<code>get()</code>. الـ<code>get()</code> شغال في أي مكان وبيسجّل الاعتماد لما يكون فيه تتبّع، فهو القراية اللي تستخدمها في هاندلر أو في ريجن أو في دالة عادية. شوف <a href="computed.html">computed و effect</a>.</p>
 
       <h2>ما الذي يُعاد رسمه</h2>
       <p>الكتابة تذهب إلى store الصفحة، والمناطق الحيّة المرتبطة بتلك القيمة تُعاد. و<code>keys</code> يقبل المصفوفة نفسها أو اسمًا في الـstore، والمنطقة بلا <code>keys</code> تُعاد مع أي كتابة. ولا شيء غير ذلك يُعاد: كل ما هو خارج منطقة يحتفظ بالقيمة التي رُسم بها، وعلامات المكوّن لا تتحدّث إلا إذا كانت داخل منطقة.</p>
@@ -153,7 +157,7 @@ aml.live((region) =&gt; {
 </div>
 
 <footer class="footer">
-  KernixJS 0.21.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.22.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>

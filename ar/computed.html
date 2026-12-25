@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>computed و effect — KernixJS</title>
+<meta name="description" content="aml.computed: قيمة مشتقّة من الحالة، متخزّنة ومحسوبة من جديد بس لما قيمة قراها تتغيّر، من غير أي dependency list. وaml.effect: شغل جانبي بيعيد نفسه معاها.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../kernix-docs.css">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli|conditionals|events|live)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|conditionals|events|live)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<script src="../kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.22.3</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">التثبيت</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="../state.html" hreflang="en" lang="en" title="English" aria-label="Switch to English">EN</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="تبديل المظهر">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">البداية</p>
+      <ul>
+        <li><a href="index.html">نظرة عامة</a></li>
+        <li><a href="index.html#install">التثبيت</a></li>
+        <li><a href="vite.html">التركيب مع Vite</a></li>
+        <li><a href="index.html#first-page">أول صفحة لك</a></li>
+        <li><a href="index.html#status">ما يعمل</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">الدليل</p>
+      <ul>
+        <li><a href="guide.html#project">هيكل المشروع</a></li>
+        <li><a href="guide.html#requests">كيف يُنفَّذ الطلب</a></li>
+        <li><a href="guide.html#routing">التوجيه</a></li>
+        <li><a href="guide.html#actions">actions والنماذج</a></li>
+        <li><a href="guide.html#layouts">layouts وقشرة HTML</a></li>
+        <li><a href="guide.html#css">استيراد CSS</a></li>
+        <li><a href="guide.html#sessions">الجلسات وCSRF</a></li>
+        <li><a href="guide.html#errors">صفحات الأخطاء</a></li>
+        <li><a href="guide.html#modes">static وhybrid وSPA</a></li>
+        <li><a href="live.html">المناطق الحيّة</a></li>
+        <li><a href="state.html">الحالة (State)</a></li>
+        <li><a class="active" href="computed.html">computed و effect</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">المرجع</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">الإعدادات</a></li>
+        <li><a href="api.html">API</a></li>
+        <li><a href="api.html#runtime">runtime</a></li>
+        <li><a href="api.html#client">client runtime</a></li>
+        <li><a href="api.html#server">server</a></li>
+        <li><a href="api.html#types">الأنواع</a></li>
+        <li><a href="api.html#errors">الأخطاء</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">اللغة</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="language.html#aml">AML</a></li>
+        <li><a href="conditionals.html">مساعدات الـbuilder</a></li>
+        <li><a href="conditionals.html#conditional">الشروط (Conditional)</a></li>
+        <li><a href="conditionals.html#reactive">toggle (Reactive)</a></li>
+        <li><a href="conditionals.html#mapping">aml.map (Mapping)</a></li>
+        <li><a href="events.html">الأحداث ودورة الحياة</a></li>
+        <li><a href="language.html#errors">أخطاء مبكرة</a></li>
+        <li><a href="language.html#boundaries">الصياغة المرفوضة</a></li>
+        <li><a href="language.html#typescript">TypeScript (اختياري)</a></li>
+        <li><a href="language.html#decorators">الديكوريتورز</a></li>
+      </ul>
+    </div>
+  </nav>
+
+    <main>
+      <h1>computed و effect</h1>
+      <p class="lead">طريقتين تشتقّ بيهم شغل من الحالة من غير ما تكتب هو بيعتمد على إيه. <code>aml.computed(fn)</code> بيسجّل قرايات الحالة اللي حصلت جوّه <code>fn</code>، بيخزّن الناتج، وبيعيد حسابه بس لما واحدة من القيم دي تتغيّر.</p>
+
+      <div class="code">
+        <div class="code-label"><span>pages/cart.kjs</span><button class="copy-btn" type="button">نسخ</button></div>
+        <pre><code>const priceState = aml.state(100);
+const quantityState = aml.state(3);
+
+const total = aml.computed(() =&gt; priceState() * quantityState());
+
+aml.live((region) =&gt; {
+  region.p({}, 'total: ' + total());
+  region.button({ on: { click: () =&gt; quantityState.set(quantityState.get() + 1) } }, '+1');
+}, { keys: [total] });</code></pre>
+      </div>
+
+      <h2>التلات قواعد</h2>
+      <ul>
+        <li><strong>القرايات متتبَّعة.</strong> جوّه <code>fn</code> الـhandle بيتقرا بالنداء (<code>priceState()</code>) أو بـ<code>get()</code>، والاتنين بيسجّلوا نفس الاعتماد. والنداء برّا الـcomputed بيرمي خطأ فيه اسم الملف والسطر والعمود.</li>
+        <li><strong>الناتج متخزّن وكسول.</strong> الكتابة في قيمة معتمدة بتعلّم الـcomputed إنه بايظ وبتقف عند كده. أول قراية بعدها بتحسب مرة واحدة وتخزّن تاني: <code>total()</code> وبعدها <code>total()</code> = حساب واحد؛ وبعد الكتابة، أول <code>total()</code> هو الحساب التاني.</li>
+        <li><strong>الكتابة في حاجة مش معتمدة مش بتغيّر حاجة.</strong> الـcomputed بيتعلّم بايظ بس بسبب القيم اللي قراها فعلاً في آخر حساب.</li>
+      </ul>
+
+      <h2>ربط ريجن بـcomputed</h2>
+      <p>الـcomputed شايل <code>key</code>، فالريجن بياخده في <code>keys</code> زي الـstate handle. أي كتابة في قيمة معتمدة بتعيد الريجن، والريجن بيقرا الـcomputed، والـcomputed بيحسب تاني بس لو كان اتعلّم بايظ. من برّه، ريجن مربوط بـstate handle وريجن مربوط بـcomputed فوق نفس الـstate سلوكهم واحد؛ والـcomputed بيستحق لما أكتر من مكان يقرا القيمة المشتقّة.</p>
+      <p>والـcomputed ممكن يقرا computed تاني: اللي برّه بيتعلّم بايظ لما اللي جوّه يتعلّم بايظ.</p>
+
+      <h2>effect</h2>
+      <p><code>aml.effect(fn, deps)</code> شغل جانبي: بيشتغل مرة واحدة لما الصفحة تبقى في المستند، وبعدها لما أي قيمة مسمّاة في <code>deps</code> تتغيّر.</p>
+      <ul>
+        <li><strong>الباراميتر التاني هو ليستة الاعتماد.</strong> بياخد handles (state handle أو computed) أو اسم ستور عادي. <code>aml.effect(fn, [quantityState])</code> بيعيد نفسه لما <code>quantityState</code> تتغيّر، وبس.</li>
+        <li><strong>من غير ليستة، أو ليستة فاضية، يعني مرة واحدة.</strong> <code>aml.effect(fn)</code> و<code>aml.effect(fn, [])</code> بيشتغلوا مرة واحدة من أول الصفحة لآخرها.</li>
+        <li><strong>الليستة هي الاعتماد، مش القرايات.</strong> الإفكت مش بيسجّل أي حاجة عن اللي دالته قرأته: <code>[count]</code> بتعيده حتى لو ما قراش <code>count</code>، ومن غير ليستة مش بيعيد نفسه حتى لو قرا عشر قيم.</li>
+        <li><strong>الإفكت مش لازم يلمس state خالص.</strong> شغل جانبي مفيش حاجة يراقبها = <code>aml.effect(fn)</code>.</li>
+        <li><strong>بيشتغل بعد الـhydration</strong>، مرة واحدة، لما الصفحة تبقى في المستند. ومش بيشتغل خالص في رسم الخادم.</li>
+        <li><strong>بيعيد نفسه في microtask.</strong> تلات كتابات في هاندلر واحد = إعادة واحدة.</li>
+        <li><strong>الـcleanup بيشتغل قبل كل إعادة وعند الـteardown</strong> (لحظة تبديل الصفحة). اللي بترجّعه الدالة بيتخد كـcleanup لو function، وغير كده بيتجاهل.</li>
+        <li><strong>النداء على state handle لسه بيرمي</strong> جوّه الإفكت، زي أي مكان برّا الـcomputed: اقرا بـ<code>get()</code>، أو نادي الـcomputed اللي بتعتمد عليه.</li>
+      </ul>
+      <p>الـeffect مش رسم: مش بيلمس الماركب اللي الـbuilder عمله، ومش بديل عن الريجن. استخدم الريجن تعرض قيمة، والـeffect تعمل حاجة بالقيمة.</p>
+
+      <h2>الخادم والتنقّل</h2>
+      <p><code>aml.computed</code> بيشتغل في رسم الخادم: بيحسب وقت القراية، ومفيش cache يتعلّم بايظ لأن مفيش كتابة في الرسم. أما <code>aml.effect</code> فمش بيعمل حاجة هناك، فالصفحة تقدر تعرّف الاتنين والباكد بس هو اللي بيشغّل الشغل الجانبي. والتنقّل في المتصفح بيبدأ صفحة جديدة، فالـcomputed بيحسب من قيم الصفحة الجديدة.</p>
+
+      <h2>اللي مش بيعمله</h2>
+      <ul>
+        <li>مفيش إعادة رسم أوتوماتيك لأي حاجة برّا الريجن.</li>
+        <li>مفيش استنتاج اعتماد للإفكت: الليستة اللي بتمرّرها هي كل الحكاية، فإفكت بيقرا قيمة مش مسمّية فيها مش هيعيد نفسه بسببها.</li>
+        <li>مفيش async: الـeffect اللي فيه <code>await</code> مش بيتتبَّع بعد أول <code>await</code>، فاقرا اللي محتاجه قبله.</li>
+      </ul>
+    </main>
+</div>
+
+<footer class="footer">
+  KernixJS 0.22.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+</footer>
+
+</body>
+</html>

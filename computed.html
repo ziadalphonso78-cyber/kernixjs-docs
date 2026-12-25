@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>computed and effect — KernixJS</title>
+<meta name="description" content="aml.computed: a value derived from state, cached and recomputed only when a state it read changed, with no dependency list. aml.effect: side work that re-runs with it.">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli|conditionals|events|live)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|conditionals|events|live)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="kernix-docs.css">
+<script src="kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.22.3</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">Install</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="ar/computed.html" hreflang="ar" lang="ar" title="العربية" aria-label="Switch to Arabic">ع</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="Toggle theme">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">Start</p>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="index.html#install">Install</a></li>
+        <li><a href="vite.html">Install with Vite</a></li>
+        <li><a href="index.html#first-page">Your first page</a></li>
+        <li><a href="index.html#status">What works</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Guide</p>
+      <ul>
+        <li><a href="guide.html#project">Project layout</a></li>
+        <li><a href="guide.html#requests">How a request runs</a></li>
+        <li><a href="guide.html#routing">Routing</a></li>
+        <li><a href="guide.html#actions">Actions and forms</a></li>
+        <li><a href="guide.html#layouts">Layouts and the HTML shell</a></li>
+        <li><a href="guide.html#css">CSS imports</a></li>
+        <li><a href="guide.html#sessions">Sessions and CSRF</a></li>
+        <li><a href="guide.html#errors">Error pages</a></li>
+        <li><a href="guide.html#modes">Static, hybrid and SPA</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Reference</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">Configuration</a></li>
+        <li><a href="api.html">API</a></li>
+        <li><a href="api.html#runtime">Runtime</a></li>
+        <li><a href="api.html#client">Client runtime</a></li>
+        <li><a href="api.html#server">Server</a></li>
+        <li><a href="api.html#types">Types</a></li>
+        <li><a href="api.html#errors">Errors</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Language</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="language.html#aml">AML</a></li>
+        <li><a href="conditionals.html">Builder helpers</a></li>
+        <li><a href="conditionals.html#conditional">Conditional</a></li>
+        <li><a href="conditionals.html#reactive">Reactive</a></li>
+        <li><a href="conditionals.html#mapping">Mapping</a></li>
+        <li><a href="events.html">Events and lifecycle</a></li>
+        <li><a href="live.html">Live regions</a></li>
+        <li><a href="state.html">State</a></li>
+        <li><a class="active" href="computed.html">computed and effect</a></li>
+        <li><a href="language.html#errors">Early errors</a></li>
+        <li><a href="language.html#boundaries">Refused syntax</a></li>
+        <li><a href="language.html#typescript">TypeScript (opt-in)</a></li>
+        <li><a href="language.html#decorators">Decorators</a></li>
+      </ul>
+    </div>
+  </nav>
+
+    <main>
+      <h1>computed and effect</h1>
+      <p class="lead">Two ways to derive work from state without listing what it depends on. <code>aml.computed(fn)</code> records the state reads inside <code>fn</code>, caches the result, and recomputes it only when one of those values changed.</p>
+
+      <div class="code">
+        <div class="code-label"><span>pages/cart.kjs</span><button class="copy-btn" type="button">copy</button></div>
+        <pre><code>const priceState = aml.state(100);
+const quantityState = aml.state(3);
+
+const total = aml.computed(() =&gt; priceState() * quantityState());
+
+aml.live((region) =&gt; {
+  region.p({}, 'total: ' + total());
+  region.button({ on: { click: () =&gt; quantityState.set(quantityState.get() + 1) } }, '+1');
+}, { keys: [total] });</code></pre>
+      </div>
+
+      <h2>The three rules</h2>
+      <ul>
+        <li><strong>Reads are tracked.</strong> Inside <code>fn</code>, a state handle is read by calling it (<code>priceState()</code>) or with <code>get()</code>. Both record the same dependency. Calling a handle outside a computed throws, with the caller's file, line and column.</li>
+        <li><strong>The result is cached and lazy.</strong> A write to a dependency marks the computed stale and stops there. The next read recomputes once and caches again: <code>total()</code>, <code>total()</code> is one run; after a write, the next <code>total()</code> is the second.</li>
+        <li><strong>A write outside the dependencies changes nothing.</strong> A computed is invalidated only by the state it actually read on its last run.</li>
+      </ul>
+
+      <h2>Binding a region to a computed</h2>
+      <p>A computed carries a <code>key</code>, so a live region takes it in <code>keys</code> like a state handle. A write to any dependency re-runs the region, and the region reads the computed, which recomputes only if it was invalidated. A region bound to a state handle and a region bound to a computed over that state behave the same from the outside; the computed is worth it when several places read the derived value.</p>
+      <p>A computed may also read another computed: the outer one is invalidated when the inner one is.</p>
+
+      <h2>effect</h2>
+      <p><code>aml.effect(fn, deps)</code> is side work: it runs once when the page is in the document, and again when a value named in <code>deps</code> changes.</p>
+      <ul>
+        <li><strong>The second argument is the dependency list.</strong> It takes handles (a state handle or a computed) or a plain store name. <code>aml.effect(fn, [quantityState])</code> re-runs when <code>quantityState</code> changes, and only then.</li>
+        <li><strong>No list, or an empty one, means once.</strong> <code>aml.effect(fn)</code> and <code>aml.effect(fn, [])</code> both run a single time, from mount to unmount.</li>
+        <li><strong>The list is the dependency, not the reads.</strong> An effect records nothing about what its function read: <code>[count]</code> re-runs it even if it never read <code>count</code>, and no list means it never re-runs even if it read ten values.</li>
+        <li><strong>An effect does not have to touch state at all.</strong> Side work with nothing to watch is just <code>aml.effect(fn)</code>.</li>
+        <li><strong>Runs after hydration</strong>, once, when the page is in the document. It never runs during a server render.</li>
+        <li><strong>Re-runs in a microtask.</strong> Three writes in one handler cost one re-run.</li>
+        <li><strong>The cleanup runs before the next run and on teardown</strong>, which is the router's swap. The function's return value is the cleanup when it is a function, and ignored otherwise.</li>
+        <li><strong>A call on a state handle still throws</strong> inside an effect, the same as anywhere outside a computed: read with <code>get()</code>, or call the computed you depend on.</li>
+      </ul>
+      <p>An effect is not a render: it does not touch the markup the builder made, and it does not replace a live region. Use a region to show a value, an effect to do something with it.</p>
+
+      <h2>Server and navigation</h2>
+      <p><code>aml.computed</code> works in a server render: it evaluates on read, and there is no cache to invalidate because nothing writes during a render. <code>aml.effect</code> does nothing there, so a page can declare both and only the browser runs the side work. A client-side navigation starts a new page, so a computed recomputes from the new page's values.</p>
+
+      <h2>What it does not do</h2>
+      <ul>
+        <li>No automatic re-render of anything outside a live region.</li>
+        <li>No dependency inference for effects: the list you pass is the whole story, so an effect that reads a value it did not name will not re-run for it.</li>
+        <li>No async: an effect that awaits is not tracked past the first <code>await</code>, so read what you need before it.</li>
+      </ul>
+    </main>
+</div>
+
+<footer class="footer">
+  KernixJS 0.22.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+</footer>
+
+</body>
+</html>

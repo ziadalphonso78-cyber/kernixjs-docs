@@ -36,7 +36,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.21.3</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.22.3</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">Install</a>
@@ -97,6 +97,7 @@
         <li><a href="events.html">Events and lifecycle</a></li>
         <li><a href="live.html">Live regions</a></li>
         <li><a href="state.html">State</a></li>
+        <li><a href="computed.html">computed and effect</a></li>
         <li><a href="language.html#boundaries">Refused syntax</a></li>
         <li><a href="language.html#typescript">TypeScript (opt-in)</a></li>
         <li><a href="language.html#decorators">Decorators</a></li>
@@ -271,6 +272,18 @@ attributeEntries(props?: Props): [string, unknown][]</span>
     </div>
 
     <div class="api-item">
+      <h3 id="createeffectregistry"><code>createEffectRegistry(options)</code></h3>
+      <span class="sig">createEffectRegistry(options?: { states?: StateRegistry | null; document?: Document | null }): EffectRegistry</span>
+      <p>What <code>aml.effect</code> registers into. The client entry creates one, starts it after hydration and tears it down before the router swaps the page. With no document it ignores every registration, so a server render runs no side work.</p>
+      <dl class="props">
+        <dt>add(fn)</dt><dd>Registers an effect. False when the registry has no document.</dd>
+        <dt>start()</dt><dd>Runs every effect once and subscribes to state changes. Starting twice runs nothing extra.</dd>
+        <dt>teardown()</dt><dd>Runs every cleanup and drops the subscription.</dd>
+        <dt>size</dt><dd>How many effects are registered.</dd>
+      </dl>
+    </div>
+
+    <div class="api-item">
       <h3 id="createeventbus"><code>createEventBus()</code></h3>
       <span class="sig">createEventBus(): EventBus</span>
       <p>A map of event names to listeners, also client-only.</p>
@@ -422,7 +435,7 @@ DEFAULT_CONFIG: Readonly&lt;KernelConfig&gt;</span>
 </div>
 
 <footer class="footer">
-  KernixJS 0.21.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.22.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>

@@ -39,7 +39,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.21.3</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.22.3</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">التثبيت</a>
@@ -100,6 +100,7 @@
         <li><a href="events.html">الأحداث ودورة الحياة</a></li>
         <li><a href="live.html">المناطق الحيّة</a></li>
         <li><a href="state.html">الحالة (State)</a></li>
+        <li><a href="computed.html">computed و effect</a></li>
         <li><a href="language.html#boundaries">الصياغة المرفوضة</a></li>
         <li><a href="language.html#typescript">TypeScript (اختياري)</a></li>
         <li><a href="language.html#decorators">الديكوريتورز</a></li>
@@ -274,6 +275,18 @@ attributeEntries(props?: Props): [string, unknown][]</span>
     </div>
 
     <div class="api-item">
+      <h3 id="createeffectregistry"><code>createEffectRegistry(options)</code></h3>
+      <span class="sig">createEffectRegistry(options?: { states?: StateRegistry | null; document?: Document | null }): EffectRegistry</span>
+      <p>ده اللي <code>aml.effect</code> بيسجّل فيه. الـclient entry بيعمل واحد، بيبدأه بعد الـhydration، وبينضّفه قبل ما الراوتر يبدّل الصفحة. ومن غير document بيتجاهل كل تسجيل، فرسم الخادم مش بيشغّل أي شغل جانبي.</p>
+      <dl class="props">
+        <dt>add(fn)</dt><dd>بيسجّل إفكت. بيرجّع false لو الـregistry من غير document.</dd>
+        <dt>start()</dt><dd>بيشغّل كل إفكت مرة، وبيشترك في تغييرات الحالة. تشغيله تاني مش بيشغّل حاجة زيادة.</dd>
+        <dt>teardown()</dt><dd>بيشغّل كل cleanup ويلغي الاشتراك.</dd>
+        <dt>size</dt><dd>عدد الإفكتات المسجّلة.</dd>
+      </dl>
+    </div>
+
+    <div class="api-item">
       <h3 id="createeventbus"><code>createEventBus()</code></h3>
       <span class="sig">createEventBus(): EventBus</span>
       <p>خريطة من أسماء الأحداث إلى مستمعين، وهي أيضًا للـ client فقط.</p>
@@ -425,7 +438,7 @@ DEFAULT_CONFIG: Readonly&lt;KernelConfig&gt;</span>
 </div>
 
 <footer class="footer">
-  KernixJS 0.21.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.22.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>

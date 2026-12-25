@@ -36,7 +36,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.21.3</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.22.3</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">Install</a>
@@ -96,6 +96,7 @@
         <li><a href="events.html">Events and lifecycle</a></li>
         <li><a href="live.html">Live regions</a></li>
         <li><a class="active" href="state.html">State</a></li>
+        <li><a href="computed.html">computed and effect</a></li>
         <li><a href="language.html#errors">Early errors</a></li>
         <li><a href="language.html#boundaries">Refused syntax</a></li>
         <li><a href="language.html#typescript">TypeScript (opt-in)</a></li>
@@ -106,7 +107,7 @@
 
     <main>
       <h1>State</h1>
-      <p class="lead">A page value the server renders and the browser keeps. <code>aml.state(init)</code> returns <code>[value, setValue]</code>: destructure it, or keep the array as a handle.</p>
+      <p class="lead">A page value the server renders and the browser keeps. <code>aml.state(init)</code> returns <code>[value, setValue]</code>: destructure it, or keep the tuple as a handle. <code>get()</code> reads anywhere; calling the handle reads inside <code>aml.computed</code> only.</p>
 
       <div class="code">
         <div class="code-label"><span>pages/counter.kjs</span><button class="copy-btn" type="button">copy</button></div>
@@ -121,8 +122,11 @@ aml.live((region) =&gt; {
 }, { keys: [countState] });</code></pre>
       </div>
 
+      <h2>Reading by calling</h2>
+      <p>The handle is also callable, and calling it is the read a computed uses: <code>aml.computed(() =&gt; priceState() * 2)</code>. A call is allowed <strong>inside <code>aml.computed</code> only</strong>. Anywhere else it throws a <code>TypeError</code> that names the caller's file, line and column, because outside a computed there is no dependency to record and a call is almost always a value meant to be read with <code>get()</code>. <code>get()</code> works everywhere and records the dependency when something is tracking, so it is the read to reach for in a handler, in a region, or in a plain function. See <a href="computed.html">computed and effect</a>.</p>
+
       <h2>What re-renders</h2>
-      <p>A write goes into the page store, and the live regions bound to that value re-run. <code>keys</code> takes the tuple itself or a plain store name, and a region without <code>keys</code> re-runs on any write. Nothing else re-renders: everything outside a region keeps the value it was rendered with, and a component's markup only updates if it is inside a region.</p>
+      <p>A write goes into the page store, and the live regions bound to that value re-run. <code>keys</code> takes the handle, a computed, or a plain store name, and a region without <code>keys</code> re-runs on any write. Nothing else re-renders: everything outside a region keeps the value it was rendered with, and a component's markup only updates if it is inside a region.</p>
 
       <h2>The snapshot rule</h2>
       <p><code>const [value] = aml.state(init)</code> is the value at the moment of declaration, and it does not change. Read the current one three ways:</p>
@@ -130,6 +134,7 @@ aml.live((region) =&gt; {
         <li><strong>Inside a live region</strong>: the region re-runs from the top, so the destructuring takes the value as it is at that render.</li>
         <li><strong>Keep the array and call <code>get()</code></strong>: <code>countState.get()</code> reads the current value anywhere.</li>
         <li><strong>In the setter's updater</strong>: <code>setCount((value) =&gt; value + 1)</code> receives the current value.</li>
+        <li><strong>Inside <code>aml.computed</code></strong>: <code>countState()</code> reads the current value and records it as a dependency.</li>
       </ul>
 
       <h2>Identity</h2>
@@ -142,7 +147,7 @@ aml.live((region) =&gt; {
       <h2>What it does not do</h2>
       <ul>
         <li>No re-render outside a live region, and no component re-render: there is no virtual DOM.</li>
-        <li>No derived values: a value computed from others is a live region reading both, or a function you call.</li>
+        <li>No derived values of its own: a value computed from others is <code>aml.computed</code>, or a live region reading both.</li>
         <li>No cross-page persistence.</li>
         <li>An unchanged write notifies nobody, so nothing re-renders.</li>
       </ul>
@@ -150,7 +155,7 @@ aml.live((region) =&gt; {
 </div>
 
 <footer class="footer">
-  KernixJS 0.21.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.22.3 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>
