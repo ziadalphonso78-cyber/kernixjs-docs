@@ -39,7 +39,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.20.14</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.20.16</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">التثبيت</a>
@@ -322,7 +322,7 @@ isResponse(value: unknown): value is KernelResponse</span>
     <div class="api-item">
       <h3 id="buildproject"><code>buildProject(projectDir, options)</code></h3>
       <span class="sig">buildProject(projectDir: string, options?: { log?: (line: string) =&gt; void; dev?: boolean }): Promise&lt;{ config, manifest, pages, actions, layout, staticPages, client, outDir, serverDir, publicDir }&gt;</span>
-      <p>ما يشغّله الأمر <code>kernixjs build</code>. يترجم كل ملف <code>.kjs</code> و<code>.kjsx</code> و<code>.ts</code> يحتاج ترجمة (وما لا يحتاج يُنسخ بايت ببايت)، وينسخ ملفات <code>.js</code> و<code>.json</code>، ويسجّل رسم ملفات الأنماط، وينسخ <code>public/</code> و<code>src/styles/</code>، ويصيّر الصفحات الساكنة إن طلبت الإعدادات ذلك، ويُخرج حزمة client في وضعي <code>spa</code> و<code>hybrid</code>، ويبني حزمة Vite لكل صفحة <code>.kjsx</code>، ويكتب <code>.kernix/routes.json</code>.</p>
+      <p>ما يشغّله الأمر <code>kernixjs build</code>. يُحلّل ويتحقّق من كل ملف <code>.kjs</code> و<code>.kjsx</code> و<code>.ts</code>، ويترجم ما يحتاج ترجمة، وينسخ ما لا يحتاج بايت ببايت، وينسخ ملفات <code>.js</code> و<code>.json</code>، ويسجّل رسم ملفات الأنماط، وينسخ <code>public/</code> و<code>src/styles/</code>، ويصيّر الصفحات الساكنة إن طلبت الإعدادات ذلك، ويُخرج حزمة client في وضعي <code>spa</code> و<code>hybrid</code>، ويبني حزمة Vite لكل صفحة <code>.kjsx</code>، ويكتب <code>.kernix/routes.json</code>.</p>
     </div>
 
     <div class="api-item">
@@ -424,7 +424,7 @@ DEFAULT_CONFIG: Readonly&lt;KernelConfig&gt;</span>
 </div>
 
 <footer class="footer">
-  KernixJS 0.20.14 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.20.16 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>

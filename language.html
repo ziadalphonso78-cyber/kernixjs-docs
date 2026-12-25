@@ -36,7 +36,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.20.14</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.20.16</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">Install</a>
@@ -105,7 +105,7 @@
 
   <main class="content">
     <h1>The language</h1>
-    <p class="lead">KernixJS files are modern JavaScript. Markup is written with <a href="#aml">AML</a>, a builder from the runtime, so a <code>.kjs</code> page needs no compiler at all: a file with nothing to rewrite is copied byte for byte. The compiler accepts a documented subset and rejects everything else with a located error. Nothing is silently accepted.</p>
+    <p class="lead">KernixJS files are modern JavaScript. Markup is written with <a href="#aml">AML</a>, a builder from the runtime, so a <code>.kjs</code> page needs no transform: a file with nothing to rewrite is parsed and checked, then copied byte for byte. The compiler accepts a documented subset and rejects everything else with a located error. Nothing is silently accepted, and nothing skips the check: a page that is only copied still fails the build if it does not parse.</p>
 
     <h2 id="modules">Modules</h2>
 
@@ -234,7 +234,7 @@ export default defineAML((aml, { data }) =&gt; {
       </table>
     </div>
 
-    <p>A page, component or layout written as <code>.js</code> or <code>.ts</code> is refused: those directories are client source. Assets there (<code>.css</code>, <code>.json</code>, <code>.svg</code>, images) are left alone. A file whose text needs no change is copied byte for byte, so "no compile step" is a fact about the output rather than a promise.</p>
+    <p>A page, component or layout written as <code>.js</code> or <code>.ts</code> is refused: those directories are client source. Assets there (<code>.css</code>, <code>.json</code>, <code>.svg</code>, images) are left alone. A file whose text needs no change is parsed and checked first, then copied byte for byte, so "no compile step" is a fact about the output rather than a promise - and a file the build cannot parse is a build error wherever it lives.</p>
 
     <h2 id="typescript">TypeScript</h2>
 
@@ -396,7 +396,7 @@ new PriceRules().adjustment; // 0</code></pre>
 </div>
 
 <footer class="footer">
-  KernixJS 0.20.14 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.20.16 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>

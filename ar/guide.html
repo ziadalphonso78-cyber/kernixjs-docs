@@ -39,7 +39,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.20.14</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.20.16</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">التثبيت</a>
@@ -142,7 +142,7 @@
   session-secret the cookie signing secret, written on first use</code></pre>
     </div>
 
-    <p>الصفحات والمكوّنات والـ layouts بامتداد <code>.kjs</code> (أو <code>.kjsx</code> لبناء Vite للعميل). ووحدات الخادم بامتداد <code>.js</code> أو <code>.ts</code>. والملف الذي لا يحتاج أي تعديل يُنسخ بايت ببايت، والذي يستورد ملف مصدر آخر أو ملف أنماط يُترجم. التفاصيل في <a href="language.html#extensions">أي امتداد يأخذه الملف</a>.</p>
+    <p>الصفحات والمكوّنات والـ layouts بامتداد <code>.kjs</code> (أو <code>.kjsx</code> لبناء Vite للعميل). ووحدات الخادم بامتداد <code>.js</code> أو <code>.ts</code>. والملف الذي لا يحتاج أي تعديل يُحلّل ويُتحقّق منه ثم يُنسخ بايت ببايت، والذي يستورد ملف مصدر آخر أو ملف أنماط يُترجم. وفي الحالتين يرفض البناء ملفًا لا يُحلّل، أو صفحة بلا default export، أو مفتاح خاصية مرفوض. التفاصيل في <a href="language.html#extensions">أي امتداد يأخذه الملف</a>.</p>
 
     <h2 id="requests">كيف يُنفَّذ الطلب</h2>
 
@@ -151,7 +151,7 @@
       <li>الراوتر يطابق المسار مع routes الصفحات المترجمة ويستخرج الشرائح الديناميكية، فيطابق <code>/product/clay-cup</code> الملف <code>pages/product/[id].kjs</code> مع <code>{ id: 'clay-cup' }</code>.</li>
       <li>تُنفَّذ <code>load(context)</code> في وحدة الصفحة، إن كانت تصدّرها، وتُعيد البيانات.</li>
       <li>يُنادى التصدير الافتراضي بخصائص الصفحة، ويُعيد شجرة من الـ virtual nodes.</li>
-      <li>الملف <code>src/layouts/root.kjs</code> يلفّ هذه الشجرة ويستقبلها كـ <code>children</code>؛ أو يستقبل ملف <code>index.html</code> في جذر المشروع الصفحة المصيَّرة في موضع الصفحة. وإن لم يوجد أيٌّ منهما يُستخدم مستند افتراضي.</li>
+      <li>الملف <code>src/layouts/root.kjs</code> يلفّ هذه الشجرة ويستقبلها كـ <code>children</code>؛ أو يستقبل ملف <code>index.html</code> في جذر المشروع الصفحة المصيَّرة في موضع الصفحة. وإن لم يوجد أيٌّ منهما يُستخدم مستند افتراضي. والاثنان بديلان لا طبقتان: فوجود <code>index.html</code> في الجذر يستبدل الـ layout في كل صفحة، ويُترجم الـ layout لكنه لا يُطبَّق. ويجوز أن يُصدّر الـ layout مكوّنه بـ <code>export default</code> أو باسم <code>layout</code> أو كدالة التصدير الوحيدة فيه؛ والـ layout الذي لا يُصدّر شيئًا خطأ بناء، و<code>layouts/index.html</code> مرفوض لأن لا شيء يقرأه.</li>
       <li>المصيّر يحوّل الشجرة إلى HTML، والاستجابة تحمل كوكي الجلسة.</li>
     </ol>
 
@@ -237,7 +237,7 @@ export default function addToCartAction({ form, session }) {
 
     <h3>layout بـ <code>.kjs</code></h3>
 
-    <p>الملف <code>src/layouts/root.kjs</code> يُعيد المستند كاملًا ويستقبل الصفحة كـ <code>children</code>. والـ doctype يكتبه المصيّر؛ أما الـ layout فيحفظ <code>&lt;html&gt;</code> و<code>lang</code> و<code>dir</code> في مكان واحد، وهكذا يصبح موقع من اليمين إلى اليسار خاصية واحدة.</p>
+    <p>الملف <code>src/layouts/root.kjs</code> يُعيد المستند كاملًا ويستقبل الصفحة كـ <code>children</code>. وهو ملف الـ layout الوحيد الذي يقرأه البناء، ويجوز أن يكون مكوّنه هو الـ default export أو تصديرًا باسم <code>layout</code> أو دالة التصدير الوحيدة في الملف. والـ doctype يكتبه المصيّر؛ أما الـ layout فيحفظ <code>&lt;html&gt;</code> و<code>lang</code> و<code>dir</code> في مكان واحد، وهكذا يصبح موقع من اليمين إلى اليسار خاصية واحدة.</p>
 
     <div class="code">
       <div class="code-label"><span>src/layouts/root.kjs</span><button class="copy-btn" type="button">نسخ</button></div>
@@ -458,7 +458,7 @@ export default defineAML((aml, { csrf, data }) =&gt; {
 </div>
 
 <footer class="footer">
-  KernixJS 0.20.14 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.20.16 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>

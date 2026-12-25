@@ -39,7 +39,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.20.14</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.20.16</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">التثبيت</a>
@@ -108,7 +108,7 @@
 
   <main class="content">
     <h1>اللغة</h1>
-    <p class="lead">ملفات KernixJS هي JavaScript حديثة. وتُكتب العلامات بـ <a href="#aml">AML</a>، وهو builder من الـ runtime، فصفحة <code>.kjs</code> لا تحتاج مترجمًا على الإطلاق: الملف الذي لا يحتاج أي تعديل يُنسخ بايت ببايت. والمترجم يقبل مجموعة موثّقة ويرفض كل ما عداها بخطأ يحدد موقعه. لا شيء يُقبل بصمت.</p>
+    <p class="lead">ملفات KernixJS هي JavaScript حديثة. وتُكتب العلامات بـ <a href="#aml">AML</a>، وهو builder من الـ runtime، فصفحة <code>.kjs</code> لا تحتاج أي تحويل: الملف الذي لا يحتاج أي تعديل يُحلّل ويُتحقّق منه ثم يُنسخ بايت ببايت. والمترجم يقبل مجموعة موثّقة ويرفض كل ما عداها بخطأ يحدد موقعه. لا شيء يُقبل بصمت، ولا شيء يتخطّى التحقق: الصفحة التي تُنسخ فقط تفشل في البناء إن لم تُحلّل.</p>
 
     <h2 id="modules">الوحدات</h2>
 
@@ -237,7 +237,7 @@ export default defineAML((aml, { data }) =&gt; {
       </table>
     </div>
 
-    <p>وأي صفحة أو مكوّن أو layout مكتوب بـ <code>.js</code> أو <code>.ts</code> مرفوض: تلك المجلدات مصدر للعميل. أما الأصول فيها (<code>.css</code>، <code>.json</code>، <code>.svg</code>، الصور) فتُترك كما هي. والملف الذي لا يحتاج أي تعديل في نصه يُنسخ بايت ببايت، فـ«بلا خطوة ترجمة» حقيقة عن المخرجات لا وعد.</p>
+    <p>وأي صفحة أو مكوّن أو layout مكتوب بـ <code>.js</code> أو <code>.ts</code> مرفوض: تلك المجلدات مصدر للعميل. أما الأصول فيها (<code>.css</code>، <code>.json</code>، <code>.svg</code>، الصور) فتُترك كما هي. والملف الذي لا يحتاج أي تعديل في نصه يُحلّل ويُتحقّق منه أولًا ثم يُنسخ بايت ببايت، فـ«بلا خطوة ترجمة» حقيقة عن المخرجات لا وعد - وأي ملف لا يستطيع البناء تحليله هو خطأ بناء أينما كان.</p>
 
     <h2 id="typescript">TypeScript</h2>
 
@@ -399,7 +399,7 @@ new PriceRules().adjustment; // 0</code></pre>
 </div>
 
 <footer class="footer">
-  KernixJS 0.20.14 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.20.16 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>

@@ -36,7 +36,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.20.14</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.20.16</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">Install</a>
@@ -139,7 +139,7 @@
   session-secret the cookie signing secret, written on first use</code></pre>
     </div>
 
-    <p>Pages, components and layouts are <code>.kjs</code> (or <code>.kjsx</code> for the Vite client build). Server-side modules are <code>.js</code> or <code>.ts</code>. A file with nothing to rewrite is copied byte for byte; one that imports another source file or a stylesheet is compiled. See <a href="language.html#extensions">which extension a file gets</a>.</p>
+    <p>Pages, components and layouts are <code>.kjs</code> (or <code>.kjsx</code> for the Vite client build). Server-side modules are <code>.js</code> or <code>.ts</code>. A file with nothing to rewrite is parsed and checked, then copied byte for byte; one that imports another source file or a stylesheet is compiled. Either way the build rejects a file that does not parse, a page with no default export, or a refused attribute key. See <a href="language.html#extensions">which extension a file gets</a>.</p>
 
     <h2 id="requests">How a request runs</h2>
 
@@ -148,7 +148,7 @@
       <li>The router matches the path against the compiled page routes and extracts dynamic segments, so <code>/product/clay-cup</code> matches <code>pages/product/[id].kjs</code> with <code>{ id: 'clay-cup' }</code>.</li>
       <li>The page module's <code>load(context)</code> runs, if it exports one, and returns data.</li>
       <li>The default export is called with the page props and returns a virtual node tree.</li>
-      <li><code>src/layouts/root.kjs</code> wraps that tree and receives it as <code>children</code>; or a project-root <code>index.html</code> receives the rendered page at its page slot. With neither, a default document is used.</li>
+      <li><code>src/layouts/root.kjs</code> wraps that tree and receives it as <code>children</code>; or a project-root <code>index.html</code> receives the rendered page at its page slot. With neither, a default document is used. The two are alternatives, not layers: when the root <code>index.html</code> exists it replaces the layout for every page, and the layout is compiled but never applied. The layout module may export its component as <code>export default</code>, as a named <code>layout</code>, or as its only function export; a layout that exports nothing is a build error, and <code>layouts/index.html</code> is refused because nothing reads it.</li>
       <li>The renderer turns the tree into HTML and the response carries the session cookie.</li>
     </ol>
 
@@ -234,7 +234,7 @@ export default function addToCartAction({ form, session }) {
 
     <h3>A layout in <code>.kjs</code></h3>
 
-    <p><code>src/layouts/root.kjs</code> returns the whole document and receives the page as <code>children</code>. The renderer writes the doctype; the layout owns <code>&lt;html&gt;</code>, <code>lang</code> and <code>dir</code> in one place, which is how a right-to-left site is one attribute.</p>
+    <p><code>src/layouts/root.kjs</code> returns the whole document and receives the page as <code>children</code>. It is the only layout file the build reads, and its component may be the default export, a named <code>layout</code>, or the module's only function export. The renderer writes the doctype; the layout owns <code>&lt;html&gt;</code>, <code>lang</code> and <code>dir</code> in one place, which is how a right-to-left site is one attribute.</p>
 
     <div class="code">
       <div class="code-label"><span>src/layouts/root.kjs</span><button class="copy-btn" type="button">copy</button></div>
@@ -455,7 +455,7 @@ export default defineAML((aml, { csrf, data }) =&gt; {
 </div>
 
 <footer class="footer">
-  KernixJS 0.20.14 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.20.16 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>
