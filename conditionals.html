@@ -36,7 +36,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.23.0</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.24.0</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">Install</a>
@@ -97,7 +97,6 @@
         <li><a href="live.html">Live regions</a></li>
         <li><a href="state.html">State</a></li>
         <li><a href="computed.html">computed and effect</a></li>
-        <li><a href="reactivity.html">Reactivity</a></li>
         <li><a href="language.html#errors">Early errors</a></li>
         <li><a href="language.html#boundaries">Refused syntax</a></li>
         <li><a href="language.html#typescript">TypeScript (opt-in)</a></li>
@@ -116,7 +115,7 @@
         <tbody>
           <tr><td>Conditional</td><td><code>aml.when</code>, <code>aml.unless</code>, <code>aml.ifElse</code>, <code>aml.switch</code></td><td>Render a branch.</td></tr>
           <tr><td>Reactive</td><td><code>aml.toggle</code></td><td>A button that opens and closes a panel in place.</td></tr>
-          <tr><td>Mapping</td><td><code>aml.map</code></td><td>One node per item in a list.</td></tr>
+          <tr><td>Mapping</td><td><code>aml.map</code></td><td>One node per item in a list, optionally keyed for reconciliation.</td></tr>
         </tbody>
       </table>
     </div>
@@ -200,7 +199,23 @@
 
     <h2 id="mapping">Mapping</h2>
 
-    <p><code>aml.map(items, callback)</code> renders one result per item, in order. The callback gets <code>(item, index, list)</code> exactly like <code>Array.prototype.map</code>, so the index and the whole list are there when a row needs them.</p>
+    <p><code>aml.map(items, callback, options?)</code> renders one result per item, in order. The callback gets <code>(item, index, list)</code> exactly like <code>Array.prototype.map</code>, so the index and the whole list are there when a row needs them.</p>
+
+    <p>The optional third argument is <code>{ key }</code>. With a key function a live region reconciles the list by key instead of rebuilding it: an item whose key is still there keeps its DOM node - moved to its new place, its markup patched in place - so focus, a typed value and a text selection survive a reorder. A new key is built, a missing key is removed, and two items with the same key are a <code>TypeError</code>. Without <code>key</code> the list is rebuilt on every render, which is what it always did.</p>
+
+    <div class="code">
+      <div class="code-label"><span>pages/todos.kjs</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>aml.live((region) =&gt; {
+  region.ul({}, () =&gt; {
+    region.map(todos.get(), (todo) =&gt; {
+      region.li({}, () =&gt; {
+        region.input({ value: todo.text });
+        region.button({ on: { click: () =&gt; remove(todo.id) } }, 'x');
+      });
+    }, { key: (todo) =&gt; todo.id });
+  });
+}, { keys: [todos] });</code></pre>
+    </div>
 
     <div class="code">
       <div class="code-label"><span>src/pages/index.kjs</span><button class="copy-btn" type="button">copy</button></div>
@@ -244,7 +259,7 @@ aml.each(items, (item) =&gt; { ... });          // &lt;each ...&gt;</code></pre>
 </div>
 
 <footer class="footer">
-  KernixJS 0.23.0 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.24.0 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>

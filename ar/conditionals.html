@@ -39,7 +39,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.23.0</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.24.0</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">التثبيت</a>
@@ -100,7 +100,6 @@
         <li><a href="live.html">المناطق الحيّة</a></li>
         <li><a href="state.html">الحالة (State)</a></li>
         <li><a href="computed.html">computed و effect</a></li>
-        <li><a href="reactivity.html">الـReactivity</a></li>
         <li><a href="language.html#errors">أخطاء مبكرة</a></li>
         <li><a href="language.html#boundaries">الصياغة المرفوضة</a></li>
         <li><a href="language.html#typescript">TypeScript (اختياري)</a></li>
@@ -119,7 +118,7 @@
         <tbody>
           <tr><td>Conditional</td><td><code>aml.when</code> و<code>aml.unless</code> و<code>aml.ifElse</code> و<code>aml.switch</code></td><td>ترسم فرع.</td></tr>
           <tr><td>Reactive</td><td><code>aml.toggle</code></td><td>زرار بيفتح ويقفل بانل في مكانه.</td></tr>
-          <tr><td>Mapping</td><td><code>aml.map</code></td><td>عقدة لكل عنصر في قايمة.</td></tr>
+          <tr><td>Mapping</td><td><code>aml.map</code></td><td>عقدة لكل عنصر في قايمة، ومعاها <code>key</code> اختياري للـreconciliation.</td></tr>
         </tbody>
       </table>
     </div>
@@ -203,7 +202,23 @@
 
     <h2 id="mapping">Mapping</h2>
 
-    <p><code>aml.map(items, callback)</code> بيرسم نتيجة لكل عنصر، بالترتيب. والـcallback بياخد <code>(item, index, list)</code> زي <code>Array.prototype.map</code> بالحرف، فالـindex والقايمة كلها موجودين لو الصف محتاجهم.</p>
+    <p><code>aml.map(items, callback, options?)</code> بيرسم نتيجة لكل عنصر، بالترتيب. والـcallback بياخد <code>(item, index, list)</code> زي <code>Array.prototype.map</code> بالحرف، فالـindex والقايمة كلها موجودين لو الصف محتاجهم.</p>
+
+    <p>الباراميتر التالت الاختياري هو <code>{ key }</code>. لما تدّي دالة مفتاح، الريجن بيعمل reconcile للستة بالمفتاح بدل ما يبنيها من جديد: العنصر اللي مفتاحه لسه موجود بيحتفظ بعنصر الـDOM بتاعه — بيتحرك لمكانه الجديد وماركبه بيتصلّح في مكانه — فالـfocus والقيمة المكتوبة وتحديد النص بيفضلوا معاه بعد إعادة الترتيب. المفتاح الجديد بيتبنى، والمختفي بيتشال، ومفتاحين متكررين بيرموا <code>TypeError</code>. ومن غير <code>key</code> الستة بتتبنى من جديد كل رندر، زي ما كانت بالظبط.</p>
+
+    <div class="code">
+      <div class="code-label"><span>pages/todos.kjs</span><button class="copy-btn" type="button">نسخ</button></div>
+      <pre><code>aml.live((region) =&gt; {
+  region.ul({}, () =&gt; {
+    region.map(todos.get(), (todo) =&gt; {
+      region.li({}, () =&gt; {
+        region.input({ value: todo.text });
+        region.button({ on: { click: () =&gt; remove(todo.id) } }, 'x');
+      });
+    }, { key: (todo) =&gt; todo.id });
+  });
+}, { keys: [todos] });</code></pre>
+    </div>
 
     <div class="code">
       <div class="code-label"><span>src/pages/index.kjs</span><button class="copy-btn" type="button">نسخ</button></div>
@@ -247,7 +262,7 @@ aml.each(items, (item) =&gt; { ... });          // &lt;each ...&gt;</code></pre>
 </div>
 
 <footer class="footer">
-  KernixJS 0.23.0 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.24.0 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>
