@@ -15,9 +15,9 @@
     var path = location.pathname, target = null;
     if (here === 'en') {
       target = /\/$/.test(path) ? path + 'ar/index.html'
-        : path.replace(/(index|guide|api|language|cli|conditionals|events|live)\.html$/, 'ar/$1.html');
+        : path.replace(/(index|guide|api|language|cli|database|reconciliation|conditionals|events|live)\.html$/, 'ar/$1.html');
     } else {
-      target = path.replace(/\/ar\/(index|guide|api|language|cli|conditionals|events|live)\.html$/, '/$1.html');
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|database|reconciliation|conditionals|events|live)\.html$/, '/$1.html');
     }
     if (!target || target === path) return;
     var guard = 'kernix-lang:' + target;
@@ -36,7 +36,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.24.1</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.30.4</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">Install</a>
@@ -76,6 +76,8 @@
       <ul>
         <li><a class="active" href="cli.html">CLI</a></li>
         <li><a href="cli.html#config">Configuration</a></li>
+        <li><a href="database.html">Database</a></li>
+        <li><a href="reconciliation.html">Reconciliation</a></li>
         <li><a href="api.html">API</a></li>
         <li><a href="api.html#runtime">Runtime</a></li>
         <li><a href="api.html#client">Client runtime</a></li>
@@ -178,6 +180,10 @@
           <tr><td><code>session.ttlMs</code></td><td><code>604800000</code></td><td>Session lifetime in milliseconds, seven days.</td></tr>
           <tr><td><code>session.dir</code></td><td><code>'sessions'</code></td><td>Directory for session files, relative to <code>outDir</code>.</td></tr>
           <tr><td><code>session.secret</code></td><td><code>null</code></td><td>Cookie signing secret. Left <code>null</code>, one is generated and stored in <code>outDir</code>.</td></tr>
+          <tr><td><code>session.store</code></td><td><code>'file'</code></td><td>Where sessions live: <code>'file'</code>, <code>'memory'</code> or <code>'postgres'</code>.</td></tr>
+          <tr><td><code>database.url</code></td><td><code>null</code></td><td>Postgres connection string. Without it there is no database handle.</td></tr>
+          <tr><td><code>database.schema</code></td><td><code>'public'</code></td><td>Schema for tables, indexes, enums and the migrations table. Created on the first migration if missing.</td></tr>
+          <tr><td><code>database.pool.max</code></td><td><code>3</code></td><td>Connections the pool opens at most.</td></tr>
         </tbody>
       </table>
     </div>
@@ -206,7 +212,7 @@
 </div>
 
 <footer class="footer">
-  KernixJS 0.24.1 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  KernixJS 0.30.4 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
 </footer>
 
 </body>

@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قاعدة البيانات — KernixJS</title>
+<meta name="description" content="بلوك database، وcreateDatabase، والاستعلامات والترانزاكشنز، والترحيلات، والموديلات والـDDL، والـORM، والـsessions على Postgres.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../kernix-docs.css">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli|database|conditionals|events|live)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|database|conditionals|events|live)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<script src="../kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.30.4</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">التثبيت</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="../database.html" hreflang="en" lang="en" title="English" aria-label="Switch to English">EN</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="تبديل المظهر">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">البداية</p>
+      <ul>
+        <li><a href="index.html">نظرة عامة</a></li>
+        <li><a href="index.html#install">التثبيت</a></li>
+        <li><a href="vite.html">التركيب مع Vite</a></li>
+        <li><a href="index.html#first-page">أول صفحة لك</a></li>
+        <li><a href="index.html#status">ما يعمل</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">الدليل</p>
+      <ul>
+        <li><a href="guide.html#project">هيكل المشروع</a></li>
+        <li><a href="guide.html#requests">كيف يُنفَّذ الطلب</a></li>
+        <li><a href="guide.html#routing">التوجيه</a></li>
+        <li><a href="guide.html#actions">actions والنماذج</a></li>
+        <li><a href="guide.html#layouts">layouts وقشرة HTML</a></li>
+        <li><a href="guide.html#css">استيراد CSS</a></li>
+        <li><a href="guide.html#sessions">الجلسات وCSRF</a></li>
+        <li><a href="guide.html#errors">صفحات الأخطاء</a></li>
+        <li><a href="guide.html#modes">static وhybrid وSPA</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">المرجع</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">الإعدادات</a></li>
+        <li><a class="active" href="database.html">قاعدة البيانات</a></li>
+        <li><a href="api.html">API</a></li>
+        <li><a href="api.html#runtime">runtime</a></li>
+        <li><a href="api.html#client">client runtime</a></li>
+        <li><a href="api.html#server">server</a></li>
+        <li><a href="api.html#types">الأنواع</a></li>
+        <li><a href="api.html#errors">الأخطاء</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">اللغة</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="language.html#aml">AML</a></li>
+        <li><a href="conditionals.html">مساعدات الـbuilder</a></li>
+        <li><a href="conditionals.html#conditional">الشروط (Conditional)</a></li>
+        <li><a href="conditionals.html#reactive">toggle (Reactive)</a></li>
+        <li><a href="conditionals.html#mapping">aml.map (Mapping)</a></li>
+        <li><a href="events.html">الأحداث ودورة الحياة</a></li>
+        <li><a href="live.html">المناطق الحيّة</a></li>
+        <li><a href="state.html">الحالة (State)</a></li>
+        <li><a href="computed.html">computed و effect</a></li>
+        <li><a href="language.html#boundaries">الصياغة المرفوضة</a></li>
+        <li><a href="language.html#typescript">TypeScript (اختياري)</a></li>
+        <li><a href="language.html#decorators">الديكوريتورز</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="content">
+    <h1>قاعدة البيانات</h1>
+    <p class="lead">pool وترحيلات وORM فوق اعتمادية اختيارية واحدة.</p>
+
+    <h2 id="config">الإعداد</h2>
+
+    <p>أضف بلوك <code>database</code> إلى <code>kernix.config.js</code>. المشروع من غير البلوك ده لا يحمّل أي driver.</p>
+
+    <div class="code">
+      <div class="code-label"><span>kernix.config.js</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>export default {
+  database: {
+    url: process.env.DATABASE_URL,
+    schema: 'shop',       // schema
+    pool: { max: 3 }      // pool
+  },
+  session: { store: 'postgres' }   // optional
+};</code></pre>
+    </div>
+
+    <p><code>pg</code> peer dependency اختيارية: تتثبّت في المشروع اللي بيستخدم داتابيز. الإطار نفسه يفضل من غير أي dependency مفروضة.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المفتاح</th><th>الافتراضي</th><th>المعنى</th></tr></thead>
+        <tbody>
+          <tr><td><code>database.url</code></td><td><code>null</code></td><td>connection string. من غيره الـhandle مايتعملش.</td></tr>
+          <tr><td><code>database.schema</code></td><td><code>public</code></td><td>الـschema للجداول والفهارس والـenums وجدول الترحيلات. يتعمل في أول migration لو مش موجود.</td></tr>
+          <tr><td><code>database.pool.max</code></td><td><code>3</code></td><td>أقصى عدد اتصالات الـpool.</td></tr>
+          <tr><td><code>database.pool.idleTimeoutMillis</code></td><td><code>10000</code></td><td>مدة الخمول قبل قفل الاتصال.</td></tr>
+          <tr><td><code>database.pool.connectionTimeoutMillis</code></td><td><code>5000</code></td><td>الانتظار لاتصال فاضي قبل الفشل.</td></tr>
+          <tr><td><code>database.queryTimeoutMs</code></td><td><code>5000</code></td><td>مهلة الاستعلام الواحد.</td></tr>
+          <tr><td><code>database.ssl</code></td><td>من الـURL</td><td><code>true</code> أو <code>false</code> أو object بيتسلّم للـdriver.</td></tr>
+          <tr><td><code>database.pgbouncer</code></td><td><code>false</code></td><td>يتخطى أوامر الـsession مع transaction pooler.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="handle">الـhandle</h2>
+
+    <div class="code">
+      <div class="code-label"><span>src/db/index.js</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>import { createDatabase } from 'kernixjs/db';
+
+export const db = createDatabase({
+  url: process.env.DATABASE_URL,
+  schema: 'shop'
+});</code></pre>
+    </div>
+
+    <div class="code">
+      <div class="code-label"><span>query و transaction</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>const { rows, rowCount } = await db.query(
+  'select id, name from products where id = $1', [id]
+);
+
+await db.tx(async (tx) =&gt; {
+  await tx.query('update stock set n = n - 1 where product_id = $1', [id]);
+  await tx.query('insert into orders (product_id) values ($1)', [id]);
+});</code></pre>
+    </div>
+
+    <ul>
+      <li><code>query</code> بيرجّع الاتصال أول ما الاستعلام يخلص.</li>
+      <li><code>tx</code> بيعمل commit لو الدالة رجعت، وrollback لو رميت خطأ، وبيرمي الخطأ نفسه.</li>
+      <li><code>tx</code> جوه <code>tx</code> يبقى savepoint على نفس الاتصال.</li>
+      <li>مفيش اتصال قبل أول استعلام، و<code>db.close()</code> بيقفل الـpool.</li>
+    </ul>
+
+    <h2 id="context">في page أو action</h2>
+
+    <p><code>db</code> جزء من الـcontext، على السيرفر بس. المتصفح مايستلمهوش: مش جزء من الـpayload اللي الصفحة الـhybrid بتحمله.</p>
+
+    <div class="code">
+      <div class="code-label"><span>pages/products.kjs</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>export async function load({ db }) {
+  const { rows } = await db.query('select * from products order by id');
+  return { products: rows };
+}
+
+export async function addToCart({ db, form, session }) {
+  await db.query(
+    'insert into cart (session_id, product_id) values ($1, $2)',
+    [session.id, form.id]
+  );
+  return { redirect: '/cart' };
+}</code></pre>
+    </div>
+
+    <h2 id="migrations">الترحيلات</h2>
+
+    <p>ملفات في <code>migrations/</code> في جذر المشروع، بتتنفّذ بترتيب الاسم، وترانزاكشن واحدة لكل ملف. كل ملف بيتسجل مع checksum في جدول <code>_kernix_migrations</code> في نفس الـschema، فأي تعديل في ملف اتنفّذ قبل كده يبقى خطأ مش تجاهل صامت. التنفيذ بيمسك advisory lock، فنسختين بيقوموا في نفس اللحظة مايعملوش نفس الملف مرتين.</p>
+
+    <div class="code">
+      <div class="code-label"><span>terminal</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>kernixjs db migrate     # ينفّذ اللي ناقص
+kernixjs db status      # اتنفّذ، ناقص، اتغيّر
+kernixjs db ddl         # يطبع SQL لـsrc/db/schema.js</code></pre>
+    </div>
+
+    <h2 id="models">الموديلات والـDDL</h2>
+
+    <p>الجدول تعريف مش SQL مكتوب بالإيد: الأعمدة والمفاتيح والفهارس والقيود والـenums والـsequences في object واحد، والـschema جزء منه.</p>
+
+    <div class="code">
+      <div class="code-label"><span>src/db/schema.js</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>import { model } from 'kernixjs/orm';
+
+export const Product = model('products', {
+  schema: 'shop',
+  columns: {
+    id:     { type: 'serial', primaryKey: true },
+    name:   { type: 'text', notNull: true },
+    price:  { type: 'numeric', notNull: true, check: 'price &gt;= 0' },
+    status: { type: 'product_status', notNull: true, default: "'draft'" }
+  },
+  enums: { product_status: ['draft', 'live', 'archived'] },
+  indexes: [{ columns: ['name'] }],
+  relations: {
+    orders: { model: 'orders', type: 'hasMany', from: 'id', to: 'product_id' }
+  }
+});
+
+export const models = [Product];</code></pre>
+    </div>
+
+    <p><code>kernixjs db ddl</code> بيطبع الـSQL للموديلات دي. الـSQL ده يبقى ملف migration بتعمله commit وتراجعه؛ الـORM مايغيّرش جدول لوحده ومايولّدش migration من فرق في الشكل.</p>
+
+    <h2 id="queries">الاستعلامات</h2>
+
+    <div class="code">
+      <div class="code-label"><span>src/db/index.js</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>import { createOrm } from 'kernixjs/orm';
+import { db } from './db/index.js';
+import { models } from './db/schema.js';
+
+const orm = createOrm(db, models);
+
+const live = await orm.products.find({
+  where: { status: 'live', price: { lte: 500 } },
+  order: { price: 'asc' },
+  limit: 20
+});
+
+const one = await orm.products.findOne({ where: { id }, include: { orders: true } });
+await orm.products.create({ name: 'Lamp', price: 420 });
+await orm.products.update({ id }, { price: 400 });
+await orm.products.delete({ id });</code></pre>
+    </div>
+
+    <ul>
+      <li><code>where</code> بياخد قيمة (<code>=</code>) أو <code>null</code> (<code>is null</code>) أو object عمليات: <code>eq</code>، <code>ne</code>، <code>gt</code>، <code>gte</code>، <code>lt</code>، <code>lte</code>، <code>like</code>، <code>ilike</code>، <code>in</code>، <code>notIn</code>، <code>isNull</code>، <code>isNotNull</code>.</li>
+      <li><code>include</code> استعلام زيادة لكل علاقة، وبيتجمّع في الكود: <code>hasMany</code> بيرجّع array، و<code>hasOne</code> و<code>belongsTo</code> بيرجّعوا row أو <code>null</code>. مفيش lazy loading ولا identity map.</li>
+      <li><code>update</code> و<code>delete</code> بيرفضوا <code>where</code> فاضي.</li>
+      <li><code>orm.db</code> هو نفس الـhandle، فالـSQL المباشر والترانزاكشنز موجودين دايمًا.</li>
+    </ul>
+
+    <h2 id="sessions">الـsessions في الداتابيز</h2>
+
+    <p>مع <code>session.store: 'postgres'</code> الـsession بتبقى row واحد في <code>"&lt;schema&gt;"."kernix_sessions"</code>، مشترك بين كل النسخ وبيفضل بعد أي deploy. الواجهة نفسها بتاعة file وmemory، فالتبديل سطر إعداد واحد.</p>
+
+    <p><code>session.destroy()</code> بينهي الـsession فعلاً: الـrow بيتشال والمتصفح بياخد أمر يمسح الكوكي. الكوكي بياخد <code>Secure</code> لما الطلب ييجي على TLS، بما في ذلك ورا proxy بيحدد <code>X-Forwarded-Proto</code>. الـsessions المنتهية بتتنضّف عند البدء وكل خمسة عشر دقيقة.</p>
+
+    <h2 id="limits">اللي مش موجود</h2>
+
+    <p>مفيش joins، ولا query builder أكبر من الأربع جمل، ولا علاقات أكبر من <code>include</code>، ولا <code>sync()</code> ولا مقارنة schema. الـadapter واجهة، فأي داتابيز تانية تتضاف بعدين من غير كسر.</p>
+
+    <p class="next"><a href="api.html">مرجع الـAPI</a></p>
+  </main>
+</div>
+
+<footer class="footer">
+  KernixJS 0.30.4 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+</footer>
+
+</body>
+</html>

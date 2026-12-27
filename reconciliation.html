@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reconciliation — KernixJS</title>
+<meta name="description" content="aml.reconcile: one turn for a block of writes, the change records it returns, the scope option, and the page as a scope.">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli|database|conditionals|events|live)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|database|conditionals|events|live)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="kernix-docs.css">
+<script src="kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.30.4</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">Install</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="ar/reconciliation.html" hreflang="ar" lang="ar" title="العربية" aria-label="Switch to Arabic">ع</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="Toggle theme">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">Start</p>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="index.html#install">Install</a></li>
+        <li><a href="vite.html">Install with Vite</a></li>
+        <li><a href="index.html#first-page">Your first page</a></li>
+        <li><a href="index.html#status">What works</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Guide</p>
+      <ul>
+        <li><a href="guide.html#project">Project layout</a></li>
+        <li><a href="guide.html#requests">How a request runs</a></li>
+        <li><a href="guide.html#routing">Routing</a></li>
+        <li><a href="guide.html#actions">Actions and forms</a></li>
+        <li><a href="guide.html#layouts">Layouts and the HTML shell</a></li>
+        <li><a href="guide.html#css">CSS imports</a></li>
+        <li><a href="guide.html#sessions">Sessions and CSRF</a></li>
+        <li><a href="guide.html#errors">Error pages</a></li>
+        <li><a href="guide.html#modes">Static, hybrid and SPA</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Reference</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">Configuration</a></li>
+        <li><a href="database.html">Database</a></li>
+        <li><a class="active" href="reconciliation.html">Reconciliation</a></li>
+        <li><a href="api.html">API</a></li>
+        <li><a href="api.html#runtime">Runtime</a></li>
+        <li><a href="api.html#client">Client runtime</a></li>
+        <li><a href="api.html#server">Server</a></li>
+        <li><a href="api.html#types">Types</a></li>
+        <li><a href="api.html#errors">Errors</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Language</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="language.html#aml">AML</a></li>
+        <li><a href="conditionals.html">Builder helpers</a></li>
+        <li><a href="conditionals.html#conditional">Conditional</a></li>
+        <li><a href="conditionals.html#reactive">Reactive</a></li>
+        <li><a href="conditionals.html#mapping">Mapping</a></li>
+        <li><a href="events.html">Events and lifecycle</a></li>
+        <li><a href="live.html">Live regions</a></li>
+        <li><a href="state.html">State</a></li>
+        <li><a href="computed.html">computed and effect</a></li>
+        <li><a href="language.html#boundaries">Refused syntax</a></li>
+        <li><a href="language.html#typescript">TypeScript (opt-in)</a></li>
+        <li><a href="language.html#decorators">Decorators</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="content">
+    <h1>Reconciliation</h1>
+    <p class="lead">One block of writes, one turn, and a list of what changed.</p>
+
+    <h2 id="transaction">A transaction</h2>
+
+    <p>A write to <code>aml.state</code> replaces a value. The reconciler decides what that replacement does to the DOM, and <code>aml.reconcile</code> is the boundary that makes a block of writes one turn.</p>
+
+    <div class="code">
+      <div class="code-label"><span>one transaction</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>const changes = aml.reconcile(() =&gt; {
+  quantity.set(quantity.get() + 1);
+  note.set('one more');
+});</code></pre>
+    </div>
+
+    <ul>
+      <li>Everything written inside the block joins the page's batch, and the batch releases once, when the outermost transaction closes. Ten writes cost one turn, not ten.</li>
+      <li>A nested <code>aml.reconcile</code> joins the transaction already open and returns an empty list; the outermost call is the one that closes it.</li>
+      <li>A transaction closes even when the block throws: the writes happened, so they are released, and the error goes on to the caller.</li>
+      <li>A builder with no page batch - a bare <code>createAML()</code> in a test, or a server render - still records what the block changed; it just has no turn to group the writes into.</li>
+    </ul>
+
+    <h2 id="records">Change records</h2>
+
+    <p>The outermost call returns the records the block made:</p>
+
+    <div class="code">
+      <div class="code-label"><span>a change record</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>{ target: 'state:quantity', type: 'UPDATE', path: '',
+  previousValue: 1, currentValue: 2, timestamp: 1766847000000 }</code></pre>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>target</code></td><td>The state key or store name that changed.</td></tr>
+          <tr><td><code>type</code></td><td><code>SET</code>, <code>ADD</code>, <code>DELETE</code>, <code>UPDATE</code> or <code>REPLACE</code>.</td></tr>
+          <tr><td><code>path</code></td><td>Where inside the target the change happened.</td></tr>
+          <tr><td><code>previousValue</code>, <code>currentValue</code></td><td>The value before and after.</td></tr>
+          <tr><td><code>timestamp</code></td><td>When the change was recorded.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Writes outside a transaction are not recorded: a transaction is the only thing that asks for records.</p>
+
+    <h2 id="scope">Which scopes the turn applies to</h2>
+
+    <div class="code">
+      <div class="code-label"><span>aml.reconcile(fn, { scope })</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>aml.reconcile(() =&gt; {
+  quantity.set(3);
+}, { scope: 'page' });</code></pre>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th><code>scope</code></th><th>What the turn re-renders</th></tr></thead>
+        <tbody>
+          <tr><td><code>'dependency'</code> (default)</td><td>The scopes that read a value that changed.</td></tr>
+          <tr><td><code>'page'</code></td><td>The page, whatever it read.</td></tr>
+          <tr><td><code>'region'</code></td><td>Nothing at the page level: the regions do the work.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>The page scope reads the option when the turn lands and clears it.</p>
+
+    <h2 id="page">The page as a scope</h2>
+
+    <p>Before the page scope existed, only a live region could re-render. Now a page render runs in the page's own state scope, and a page-level write can patch the page.</p>
+
+    <ul>
+      <li>The page re-renders as one unit. Replacement is the default; patching happens where a key is present.</li>
+      <li>A live region inside the page is one opaque unit: the page patch steps over it, and the region's own scope owns what happens inside it.</li>
+      <li>A page write leaves everything outside the changed value alone, so an input keeps its DOM node, its typed text and its focus.</li>
+    </ul>
+
+    <h2 id="keyed">Relation to a keyed list</h2>
+
+    <p><code>aml.map(items, callback, { key })</code> reconciles a list by key inside a live region: an item whose key is still present keeps its node, moved and patched in place. <code>aml.reconcile</code> is the layer above it. It decides how many turns a block of writes costs and which scopes hear them; the keyed list is one of the things a turn can apply.</p>
+
+    <p class="next"><a href="database.html">Database</a></p>
+  </main>
+</div>
+
+<footer class="footer">
+  KernixJS 0.30.4 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+</footer>
+
+</body>
+</html>

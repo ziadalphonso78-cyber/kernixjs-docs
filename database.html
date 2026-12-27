@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database — KernixJS</title>
+<meta name="description" content="The database block, createDatabase, query and transactions, migrations, models and DDL, the ORM, and sessions in Postgres.">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli|database|conditionals|events|live)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|database|conditionals|events|live)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="kernix-docs.css">
+<script src="kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.30.4</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">Install</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="ar/database.html" hreflang="ar" lang="ar" title="العربية" aria-label="Switch to Arabic">ع</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="Toggle theme">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">Start</p>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="index.html#install">Install</a></li>
+        <li><a href="vite.html">Install with Vite</a></li>
+        <li><a href="index.html#first-page">Your first page</a></li>
+        <li><a href="index.html#status">What works</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Guide</p>
+      <ul>
+        <li><a href="guide.html#project">Project layout</a></li>
+        <li><a href="guide.html#requests">How a request runs</a></li>
+        <li><a href="guide.html#routing">Routing</a></li>
+        <li><a href="guide.html#actions">Actions and forms</a></li>
+        <li><a href="guide.html#layouts">Layouts and the HTML shell</a></li>
+        <li><a href="guide.html#css">CSS imports</a></li>
+        <li><a href="guide.html#sessions">Sessions and CSRF</a></li>
+        <li><a href="guide.html#errors">Error pages</a></li>
+        <li><a href="guide.html#modes">Static, hybrid and SPA</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Reference</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">Configuration</a></li>
+        <li><a class="active" href="database.html">Database</a></li>
+        <li><a href="api.html">API</a></li>
+        <li><a href="api.html#runtime">Runtime</a></li>
+        <li><a href="api.html#client">Client runtime</a></li>
+        <li><a href="api.html#server">Server</a></li>
+        <li><a href="api.html#types">Types</a></li>
+        <li><a href="api.html#errors">Errors</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Language</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="language.html#aml">AML</a></li>
+        <li><a href="conditionals.html">Builder helpers</a></li>
+        <li><a href="conditionals.html#conditional">Conditional</a></li>
+        <li><a href="conditionals.html#reactive">Reactive</a></li>
+        <li><a href="conditionals.html#mapping">Mapping</a></li>
+        <li><a href="events.html">Events and lifecycle</a></li>
+        <li><a href="live.html">Live regions</a></li>
+        <li><a href="state.html">State</a></li>
+        <li><a href="computed.html">computed and effect</a></li>
+        <li><a href="language.html#boundaries">Refused syntax</a></li>
+        <li><a href="language.html#typescript">TypeScript (opt-in)</a></li>
+        <li><a href="language.html#decorators">Decorators</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="content">
+    <h1>Database</h1>
+    <p class="lead">A pool, migrations and an ORM over one optional dependency.</p>
+
+    <h2 id="config">Configuration</h2>
+
+    <p>Add a <code>database</code> block to <code>kernix.config.js</code>. A project without one never loads a driver.</p>
+
+    <div class="code">
+      <div class="code-label"><span>kernix.config.js</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>export default {
+  database: {
+    url: process.env.DATABASE_URL,
+    schema: 'shop',       // the schema every table lives in
+    pool: { max: 3 }      // the defaults are sized for a small host
+  },
+  session: { store: 'postgres' }   // optional: sessions in the database
+};</code></pre>
+    </div>
+
+    <p><code>pg</code> is an optional peer dependency: install it in the project that uses a database. The framework keeps zero required dependencies.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>database.url</code></td><td><code>null</code></td><td>Connection string. Without it the handle is not created.</td></tr>
+          <tr><td><code>database.schema</code></td><td><code>public</code></td><td>Schema for tables, indexes, enums and the migrations table. Created on the first migration if missing.</td></tr>
+          <tr><td><code>database.pool.max</code></td><td><code>3</code></td><td>Connections the pool opens at most.</td></tr>
+          <tr><td><code>database.pool.idleTimeoutMillis</code></td><td><code>10000</code></td><td>Idle time before a connection is closed.</td></tr>
+          <tr><td><code>database.pool.connectionTimeoutMillis</code></td><td><code>5000</code></td><td>Wait for a free connection before failing.</td></tr>
+          <tr><td><code>database.queryTimeoutMs</code></td><td><code>5000</code></td><td>Per-statement timeout.</td></tr>
+          <tr><td><code>database.ssl</code></td><td>from the URL</td><td><code>true</code>, <code>false</code> or an object passed to the driver.</td></tr>
+          <tr><td><code>database.pgbouncer</code></td><td><code>false</code></td><td>Skips session-level statements for a transaction pooler.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="handle">The handle</h2>
+
+    <div class="code">
+      <div class="code-label"><span>src/db/index.js</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>import { createDatabase } from 'kernixjs/db';
+
+export const db = createDatabase({
+  url: process.env.DATABASE_URL,
+  schema: 'shop'
+});</code></pre>
+    </div>
+
+    <div class="code">
+      <div class="code-label"><span>query and transaction</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>const { rows, rowCount } = await db.query(
+  'select id, name from products where id = $1', [id]
+);
+
+await db.tx(async (tx) =&gt; {
+  await tx.query('update stock set n = n - 1 where product_id = $1', [id]);
+  await tx.query('insert into orders (product_id) values ($1)', [id]);
+});</code></pre>
+    </div>
+
+    <ul>
+      <li><code>query</code> releases its connection as soon as the statement settles.</li>
+      <li><code>tx</code> commits when the function returns, rolls back when it throws, and re-throws the error.</li>
+      <li>A <code>tx</code> inside a <code>tx</code> is a savepoint on the same connection.</li>
+      <li>Nothing connects until the first query, and <code>db.close()</code> ends the pool.</li>
+    </ul>
+
+    <h2 id="context">In a page or an action</h2>
+
+    <p><code>db</code> is part of the context, on the server only. The browser never receives it: it is not part of the payload a hybrid page carries.</p>
+
+    <div class="code">
+      <div class="code-label"><span>pages/products.kjs</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>export async function load({ db }) {
+  const { rows } = await db.query('select * from products order by id');
+  return { products: rows };
+}
+
+export async function addToCart({ db, form, session }) {
+  await db.query(
+    'insert into cart (session_id, product_id) values ($1, $2)',
+    [session.id, form.id]
+  );
+  return { redirect: '/cart' };
+}</code></pre>
+    </div>
+
+    <h2 id="migrations">Migrations</h2>
+
+    <p>Files in <code>migrations/</code> at the project root, applied in filename order, one transaction per file. Each one is recorded with a checksum in the project schema's <code>_kernix_migrations</code> table, so an edited file that already ran is an error rather than a silent no-op. The run holds an advisory lock, so two instances booting together cannot apply the same file twice.</p>
+
+    <div class="code">
+      <div class="code-label"><span>terminal</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>kernixjs db migrate     # apply what is pending
+kernixjs db status      # applied, pending, changed
+kernixjs db ddl         # print the SQL for src/db/schema.js</code></pre>
+    </div>
+
+    <h2 id="models">Models and DDL</h2>
+
+    <p>A table is a definition, not hand-written SQL: columns, keys, indexes, constraints, enums and sequences sit in one object, and the schema is part of it.</p>
+
+    <div class="code">
+      <div class="code-label"><span>src/db/schema.js</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>import { model } from 'kernixjs/orm';
+
+export const Product = model('products', {
+  schema: 'shop',
+  columns: {
+    id:     { type: 'serial', primaryKey: true },
+    name:   { type: 'text', notNull: true },
+    price:  { type: 'numeric', notNull: true, check: 'price &gt;= 0' },
+    status: { type: 'product_status', notNull: true, default: "'draft'" }
+  },
+  enums: { product_status: ['draft', 'live', 'archived'] },
+  indexes: [{ columns: ['name'] }],
+  relations: {
+    orders: { model: 'orders', type: 'hasMany', from: 'id', to: 'product_id' }
+  }
+});
+
+export const models = [Product];</code></pre>
+    </div>
+
+    <p><code>kernixjs db ddl</code> prints the SQL for those models. That SQL becomes a migration file you commit and review; the ORM never alters a table by itself and never generates a migration from a difference in shape.</p>
+
+    <h2 id="queries">Queries</h2>
+
+    <div class="code">
+      <div class="code-label"><span>src/db/index.js</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>import { createOrm } from 'kernixjs/orm';
+import { db } from './db/index.js';
+import { models } from './db/schema.js';
+
+const orm = createOrm(db, models);
+
+const live = await orm.products.find({
+  where: { status: 'live', price: { lte: 500 } },
+  order: { price: 'asc' },
+  limit: 20
+});
+
+const one = await orm.products.findOne({ where: { id }, include: { orders: true } });
+await orm.products.create({ name: 'Lamp', price: 420 });
+await orm.products.update({ id }, { price: 400 });
+await orm.products.delete({ id });</code></pre>
+    </div>
+
+    <ul>
+      <li><code>where</code> takes a value (<code>=</code>), <code>null</code> (<code>is null</code>) or an operator object: <code>eq</code>, <code>ne</code>, <code>gt</code>, <code>gte</code>, <code>lt</code>, <code>lte</code>, <code>like</code>, <code>ilike</code>, <code>in</code>, <code>notIn</code>, <code>isNull</code>, <code>isNotNull</code>.</li>
+      <li><code>include</code> is one extra query per relation, assembled in code: <code>hasMany</code> gives an array, <code>hasOne</code> and <code>belongsTo</code> give a row or <code>null</code>. No lazy loading, no identity map.</li>
+      <li><code>update</code> and <code>delete</code> refuse an empty <code>where</code>.</li>
+      <li><code>orm.db</code> is the same handle, so raw SQL and transactions are always there.</li>
+    </ul>
+
+    <h2 id="sessions">Sessions in the database</h2>
+
+    <p>With <code>session.store: 'postgres'</code> a session is one row in <code>"&lt;schema&gt;"."kernix_sessions"</code>, shared by every instance and surviving a redeploy. The interface is the same as the file and memory stores, so switching is one line of configuration.</p>
+
+    <p><code>session.destroy()</code> ends a session for real: the row is deleted and the browser is told to drop the cookie. The cookie carries <code>Secure</code> when the request arrived over TLS, including behind a proxy that sets <code>X-Forwarded-Proto</code>. Expired sessions are pruned at startup and every fifteen minutes.</p>
+
+    <h2 id="limits">What this is not</h2>
+
+    <p>No joins, no query builder beyond the four statements, no relations beyond <code>include</code>, no <code>sync()</code> and no schema diffing. The adapter is an interface, so another database can be added later without a breaking change.</p>
+
+    <p class="next"><a href="api.html">API reference</a></p>
+  </main>
+</div>
+
+<footer class="footer">
+  KernixJS 0.30.4 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+</footer>
+
+</body>
+</html>

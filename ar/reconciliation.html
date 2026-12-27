@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الـreconciliation — KernixJS</title>
+<meta name="description" content="aml.reconcile: turn واحد لبلوك كتابة، وسجلات التغيير اللي بيرجّعها، واختيار الـscope، والصفحة كـscope.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../kernix-docs.css">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli|database|conditionals|events|live)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|database|conditionals|events|live)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<script src="../kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.30.4</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">التثبيت</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="../reconciliation.html" hreflang="en" lang="en" title="English" aria-label="Switch to English">EN</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="تبديل المظهر">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">البداية</p>
+      <ul>
+        <li><a href="index.html">نظرة عامة</a></li>
+        <li><a href="index.html#install">التثبيت</a></li>
+        <li><a href="vite.html">التركيب مع Vite</a></li>
+        <li><a href="index.html#first-page">أول صفحة لك</a></li>
+        <li><a href="index.html#status">ما يعمل</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">الدليل</p>
+      <ul>
+        <li><a href="guide.html#project">هيكل المشروع</a></li>
+        <li><a href="guide.html#requests">كيف يُنفَّذ الطلب</a></li>
+        <li><a href="guide.html#routing">التوجيه</a></li>
+        <li><a href="guide.html#actions">actions والنماذج</a></li>
+        <li><a href="guide.html#layouts">layouts وقشرة HTML</a></li>
+        <li><a href="guide.html#css">استيراد CSS</a></li>
+        <li><a href="guide.html#sessions">الجلسات وCSRF</a></li>
+        <li><a href="guide.html#errors">صفحات الأخطاء</a></li>
+        <li><a href="guide.html#modes">static وhybrid وSPA</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">المرجع</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">الإعدادات</a></li>
+        <li><a href="database.html">قاعدة البيانات</a></li>
+        <li><a class="active" href="reconciliation.html">الـreconciliation</a></li>
+        <li><a href="api.html">API</a></li>
+        <li><a href="api.html#runtime">runtime</a></li>
+        <li><a href="api.html#client">client runtime</a></li>
+        <li><a href="api.html#server">server</a></li>
+        <li><a href="api.html#types">الأنواع</a></li>
+        <li><a href="api.html#errors">الأخطاء</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">اللغة</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="language.html#aml">AML</a></li>
+        <li><a href="conditionals.html">مساعدات الـbuilder</a></li>
+        <li><a href="conditionals.html#conditional">الشروط (Conditional)</a></li>
+        <li><a href="conditionals.html#reactive">toggle (Reactive)</a></li>
+        <li><a href="conditionals.html#mapping">aml.map (Mapping)</a></li>
+        <li><a href="events.html">الأحداث ودورة الحياة</a></li>
+        <li><a href="live.html">المناطق الحيّة</a></li>
+        <li><a href="state.html">الحالة (State)</a></li>
+        <li><a href="computed.html">computed و effect</a></li>
+        <li><a href="language.html#boundaries">الصياغة المرفوضة</a></li>
+        <li><a href="language.html#typescript">TypeScript (اختياري)</a></li>
+        <li><a href="language.html#decorators">الديكوريتورز</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="content">
+    <h1>الـreconciliation</h1>
+    <p class="lead">بلوك كتابة واحد، turn واحد، وقائمة باللي اتغيّر.</p>
+
+    <h2 id="transaction">الترانزاكشن</h2>
+
+    <p>الكتابة على <code>aml.state</code> بتستبدل قيمة. الـreconciler بيقرر الاستبدال ده بيعمل إيه في الـDOM، و<code>aml.reconcile</code> هو الحد اللي بيخلي بلوك كتابة واحد turn واحد.</p>
+
+    <div class="code">
+      <div class="code-label"><span>ترانزاكشن واحدة</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>const changes = aml.reconcile(() =&gt; {
+  quantity.set(quantity.get() + 1);
+  note.set('one more');
+});</code></pre>
+    </div>
+
+    <ul>
+      <li>كل كتابة جوه البلوك بتدخل batch الصفحة، والـbatch بيتحرر مرة واحدة لما الترانزاكشن الخارجية تقفل. عشر كتابات بتتكلف turn واحد مش عشرة.</li>
+      <li><code>aml.reconcile</code> جوه <code>aml.reconcile</code> بينضم للترانزاكشن المفتوحة وبيرجّع قائمة فاضية؛ الخارجية هي اللي بتقفل.</li>
+      <li>الترانزاكشن بتقفل حتى لو البلوك رمى خطأ: الكتابات حصلت فعلاً، فبتتحرر، والخطأ بيروح للمستدعي.</li>
+      <li>builder من غير batch صفحة - <code>createAML()</code> لوحده في تيست أو server render - بيسجل برضه اللي البلوك غيّره؛ بس مفيش turn يجمّع فيه الكتابات.</li>
+    </ul>
+
+    <h2 id="records">سجلات التغيير</h2>
+
+    <p>النداء الخارجي بيرجّع السجلات اللي البلوك عملها:</p>
+
+    <div class="code">
+      <div class="code-label"><span>سجل تغيير</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>{ target: 'state:quantity', type: 'UPDATE', path: '',
+  previousValue: 1, currentValue: 2, timestamp: 1766847000000 }</code></pre>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الحقل</th><th>المعنى</th></tr></thead>
+        <tbody>
+          <tr><td><code>target</code></td><td>مفتاح الحالة أو اسم الـstore اللي اتغيّر.</td></tr>
+          <tr><td><code>type</code></td><td><code>SET</code> أو <code>ADD</code> أو <code>DELETE</code> أو <code>UPDATE</code> أو <code>REPLACE</code>.</td></tr>
+          <tr><td><code>path</code></td><td>مكان التغيير جوه الـtarget.</td></tr>
+          <tr><td><code>previousValue</code> و<code>currentValue</code></td><td>القيمة قبل وبعد.</td></tr>
+          <tr><td><code>timestamp</code></td><td>وقت تسجيل التغيير.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>الكتابة بره ترانزاكشن مش بتتسجل: الترانزاكشن هي الحاجة الوحيدة اللي بتطلب السجلات.</p>
+
+    <h2 id="scope">الـturn بيطبّق على أنهي scopes</h2>
+
+    <div class="code">
+      <div class="code-label"><span>aml.reconcile(fn, { scope })</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>aml.reconcile(() =&gt; {
+  quantity.set(3);
+}, { scope: 'page' });</code></pre>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th><code>scope</code></th><th>الـturn بيعيد رسم إيه</th></tr></thead>
+        <tbody>
+          <tr><td><code>'dependency'</code> (الافتراضي)</td><td>الـscopes اللي قرأت قيمة اتغيّرت.</td></tr>
+          <tr><td><code>'page'</code></td><td>الصفحة، مهما كانت قرأت.</td></tr>
+          <tr><td><code>'region'</code></td><td>لا شيء على مستوى الصفحة: الـregions هي اللي بتشتغل.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>الـpage scope بيقرأ الاختيار لما الـturn يوصل وبيفضّيه.</p>
+
+    <h2 id="page">الصفحة كـscope</h2>
+
+    <p>قبل الـpage scope، ماكانش فيه غير الـlive region اللي يقدر يعيد الرسم. دلوقتي رسم الصفحة بيتم في state scope بتاع الصفحة، فالكتابة على مستوى الصفحة بتقدر تعدّل الصفحة.</p>
+
+    <ul>
+      <li>الصفحة بتتعاد كوحدة واحدة. الاستبدال هو الافتراضي؛ والتعديل بيحصل لما يكون فيه key.</li>
+      <li>الـlive region جوه الصفحة وحدة واحدة مغلقة: تعديل الصفحة بيعديها، والـscope بتاعها هو المسؤول عن اللي جواها.</li>
+      <li>الكتابة على مستوى الصفحة بتسيب كل حاجة بره القيمة المتغيّرة: الـinput بيحتفظ بالـnode وبالنص المكتوب وبالـfocus.</li>
+    </ul>
+
+    <h2 id="keyed">علاقتها بالقائمة المفتاحية</h2>
+
+    <p><code>aml.map(items, callback, { key })</code> بيعمل reconcile للقائمة بالمفتاح جوه live region: العنصر اللي مفتاحه لسه موجود بيحتفظ بالـnode، بيتحرك ويتعدّل في مكانه. <code>aml.reconcile</code> هي الطبقة اللي فوقها: بتقرر البلوك بيتكلف كام turn والـscopes اللي بتسمعه؛ والقائمة المفتاحية واحدة من الحاجات اللي الـturn بيطبّقها.</p>
+
+    <p class="next"><a href="database.html">قاعدة البيانات</a></p>
+  </main>
+</div>
+
+<footer class="footer">
+  KernixJS 0.30.4 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+</footer>
+
+</body>
+</html>
