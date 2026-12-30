@@ -165,8 +165,8 @@ aml.mounted(() =&gt; {
       <h3 id="genid"><code>aml.genId(text, isPrefix)</code></h3>
       <span class="sig">genId(text?: string, isPrefix?: boolean): string</span>
       <p>id فريد لمكوّن ممكن يتكرر أكتر من مرة في الصفحة. و<code>id</code> attribute عادي وبيوصل للـHTML، والصفحة مش مسموح فيها نفس الـid مرتين: تاني عنصر بيوقّف التصيير بخطأ بيسمّي المكانين، بنفس صرامة الـrefs. و<code>genId</code> بيرقّم الـids عشان نسختين من نفس المكوّن ما يترابطوش بالغلط في الـlabels.</p>
-      <p>لما <code>isPrefix</code> بـ true (الافتراضي) النص بيجي قبل الرقم؛ ولما تكون <code>false</code> بيجي بعده. وعدّاد واحد بيرقّم كل نداء، فبيفضل ماشي مهما استخدمته بأي شكل.</p>
-      <pre><code>// النص قبل الرقم: field-1, field-2
+      <p>الرقم دايمًا شايل <code>r</code>. من غير نص، <code>aml.genId()</code> بترجّع <code>r1</code>، <code>r2</code>. ولما <code>isPrefix</code> بـ true (الافتراضي) النص بيجي قبل الجزء المترقّم؛ ولما تكون <code>false</code> بيجي بعده. وعدّاد واحد بيرقّم كل نداء، فبيفضل ماشي مهما استخدمته بأي شكل.</p>
+      <pre><code>// النص قبل الجزء المترقّم: field-r1, field-r2
 function Field(aml, { label }) {
   const id = aml.genId('field');
   aml.label({ htmlFor: id }, label);
@@ -174,9 +174,11 @@ function Field(aml, { label }) {
 }
 aml.component(Field, { label: 'Username' });
 aml.component(Field, { label: 'Email' });
-// &lt;label for="field-1"&gt;Username&lt;/label&gt;&lt;input id="field-1"&gt;
-// &lt;label for="field-2"&gt;Email&lt;/label&gt;&lt;input id="field-2"&gt;</code></pre>
-      <pre><code>// النص بعد الرقم: 1-row, 2-row
+// &lt;label for="field-r1"&gt;Username&lt;/label&gt;&lt;input id="field-r1"&gt;
+// &lt;label for="field-r2"&gt;Email&lt;/label&gt;&lt;input id="field-r2"&gt;</code></pre>
+      <pre><code>// من غير نص: r1, r2
+const plain = aml.genId();
+// النص بعد الجزء المترقّم: r3-row, r4-row
 const id = aml.genId('row', false);
 aml.tr({ id }, () =&gt; aml.td({}, 'first'));</code></pre>
       <p>العدّاد بتاع تصيير الصفحة: بيبدأ من 1 على الخادم وبيبدأ من 1 تاني في المتصفح، فالناحيتين بيولّدوا نفس الـids والـhydration بياخد markup الخادم بدل ما يعيد بناءه. أما id عشوائي كان هيتصيّر تمام على الخادم ويختلف في المتصفح.</p>
