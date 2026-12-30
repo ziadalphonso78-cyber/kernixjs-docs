@@ -126,7 +126,7 @@
       <h3 id="createaml"><code>createAML(options?)</code></h3>
       <span class="sig">createAML(options?: { backend?: 'string' | 'dom' | 'auto'; document?: Document }): AML</span>
       <p>The builder pages are written with. It appends to the element you are inside: <code>aml.div({ className: 'card' }, () =&gt; { aml.h1({}, 'Hi'); })</code>. Two backends behind one API: <code>string</code> (the default) builds the same tree <code>h()</code> produces, for server rendering and hydration, and <code>dom</code> builds real DOM nodes with listeners attached, for client-only widgets. <code>auto</code> picks <code>dom</code> when a document exists.</p>
-      <p>Methods: <code>tag</code>, <code>text</code>, <code>write</code>, <code>embed</code>, <code>fragment</code>, <code>classList</code>, <code>data</code>, <code>aria</code>, <code>style</code>, <code>on</code>, <code>component</code>, <code>readRef</code>, <code>readRefs</code>, <code>typography</code>, <code>tree</code>, <code>toHTML</code>, <code>render</code>, <code>unrender</code>, <code>clear</code>, plus <code>aml.&lt;tag&gt;</code> for any tag name. A builder is state, so create one per render; <code>defineAML</code> does that for you. A <code>ref</code> is a name on an element and <code>aml.readRef(name)</code> returns that element once the page is in the document: it is not an HTML attribute, and it is <code>null</code> on the server, before hydration, and after the router replaces the page.</p>
+      <p>Methods: <code>tag</code>, <code>text</code>, <code>write</code>, <code>embed</code>, <code>fragment</code>, <code>classList</code>, <code>data</code>, <code>aria</code>, <code>style</code>, <code>on</code>, <code>component</code>, <code>readRef</code>, <code>readRefs</code>, <code>genId</code>, <code>typography</code>, <code>tree</code>, <code>toHTML</code>, <code>render</code>, <code>unrender</code>, <code>clear</code>, plus <code>aml.&lt;tag&gt;</code> for any tag name. A builder is state, so create one per render; <code>defineAML</code> does that for you. A <code>ref</code> is a name on an element and <code>aml.readRef(name)</code> returns that element once the page is in the document: it is not an HTML attribute, and it is <code>null</code> on the server, before hydration, and after the router replaces the page.</p>
     </div>
 
     <div class="api-item">
@@ -157,6 +157,28 @@ aml.mounted(() =&gt; {
   rows.get('a').classList.add('is-first');
 });</code></pre>
     </div>
+
+    <div class="api-item">
+      <h3 id="genid"><code>aml.genId(text, isPrefix)</code></h3>
+      <span class="sig">genId(text?: string, isPrefix?: boolean): string</span>
+      <p>A unique id for a component that may render more than once on a page. <code>id</code> is an ordinary attribute and reaches the markup, and a page may not carry the same id twice: the second element fails the render with an error naming both places, the same strictness refs follow. <code>genId</code> labels the ids so two copies of a component do not cross-link their labels.</p>
+      <p>With <code>isPrefix</code> true (the default) the text goes before the number; with <code>false</code> it goes after it. One counter numbers every call, so it keeps moving whichever way it is used.</p>
+      <pre><code>// text before the number: field-1, field-2
+function Field(aml, { label }) {
+  const id = aml.genId('field');
+  aml.label({ htmlFor: id }, label);
+  aml.input({ id });
+}
+aml.component(Field, { label: 'Username' });
+aml.component(Field, { label: 'Email' });
+// &lt;label for="field-1"&gt;Username&lt;/label&gt;&lt;input id="field-1"&gt;
+// &lt;label for="field-2"&gt;Email&lt;/label&gt;&lt;input id="field-2"&gt;</code></pre>
+      <pre><code>// text after the number: 1-row, 2-row
+const id = aml.genId('row', false);
+aml.tr({ id }, () =&gt; aml.td({}, 'first'));</code></pre>
+      <p>The counter belongs to the page render: it starts at 1 on the server render and again on the browser render, so both sides generate the same ids and hydration adopts the server's markup instead of rebuilding it. A random id would render fine on the server and mismatch in the browser.</p>
+    </div>
+
 
     <div class="api-item">
       <h3 id="h"><code>h(type, props, ...children)</code></h3>

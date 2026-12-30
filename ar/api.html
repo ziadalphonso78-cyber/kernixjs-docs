@@ -129,7 +129,7 @@
       <h3 id="createaml"><code>createAML(options?)</code></h3>
       <span class="sig">createAML(options?: { backend?: 'string' | 'dom' | 'auto'; document?: Document }): AML</span>
       <p>الـ builder الذي تُكتب به الصفحات. يُضيف إلى العنصر الذي أنت داخله: <code>aml.div({ className: 'card' }, () =&gt; { aml.h1({}, 'Hi'); })</code>. وbackend‑ان خلف واجهة واحدة: <code>string</code> (الافتراضي) يبني الشجرة نفسها التي ينتجها <code>h()</code>، للتصيير على الخادم والـ hydration، و<code>dom</code> يبني عُقد DOM حقيقية مع مستمعي الأحداث، للودجات التي تعمل في المتصفح وحده. و<code>auto</code> يختار <code>dom</code> عندما يوجد document.</p>
-      <p>الطرق: <code>tag</code>، <code>text</code>، <code>write</code>، <code>embed</code>، <code>fragment</code>، <code>classList</code>، <code>data</code>، <code>aria</code>، <code>style</code>، <code>on</code>، <code>component</code>، <code>readRef</code>، <code>readRefs</code>، <code>typography</code>، <code>tree</code>، <code>toHTML</code>، <code>render</code>، <code>unrender</code>، <code>clear</code>، إضافةً إلى <code>aml.&lt;tag&gt;</code> لأي اسم عنصر. والـ builder حالة، فأنشئ واحدًا لكل تصيير؛ و<code>defineAML</code> يفعل ذلك بدلًا منك. و<code>ref</code> اسم على العنصر، و<code>aml.readRef(name)</code> بترجّع العنصر ده بعد ما الصفحة تبقى في المستند: مش attribute في الـHTML، وبترجّع <code>null</code> على الخادم وقبل الـhydration وبعد ما الراوتر يبدّل الصفحة.</p>
+      <p>الطرق: <code>tag</code>، <code>text</code>، <code>write</code>، <code>embed</code>، <code>fragment</code>، <code>classList</code>، <code>data</code>، <code>aria</code>، <code>style</code>، <code>on</code>، <code>component</code>، <code>readRef</code>، <code>readRefs</code>، <code>genId</code>، <code>typography</code>، <code>tree</code>، <code>toHTML</code>، <code>render</code>، <code>unrender</code>، <code>clear</code>، إضافةً إلى <code>aml.&lt;tag&gt;</code> لأي اسم عنصر. والـ builder حالة، فأنشئ واحدًا لكل تصيير؛ و<code>defineAML</code> يفعل ذلك بدلًا منك. و<code>ref</code> اسم على العنصر، و<code>aml.readRef(name)</code> بترجّع العنصر ده بعد ما الصفحة تبقى في المستند: مش attribute في الـHTML، وبترجّع <code>null</code> على الخادم وقبل الـhydration وبعد ما الراوتر يبدّل الصفحة.</p>
     </div>
 
     <div class="api-item">
@@ -160,6 +160,28 @@ aml.mounted(() =&gt; {
   rows.get('a').classList.add('is-first');
 });</code></pre>
     </div>
+
+    <div class="api-item">
+      <h3 id="genid"><code>aml.genId(text, isPrefix)</code></h3>
+      <span class="sig">genId(text?: string, isPrefix?: boolean): string</span>
+      <p>id فريد لمكوّن ممكن يتكرر أكتر من مرة في الصفحة. و<code>id</code> attribute عادي وبيوصل للـHTML، والصفحة مش مسموح فيها نفس الـid مرتين: تاني عنصر بيوقّف التصيير بخطأ بيسمّي المكانين، بنفس صرامة الـrefs. و<code>genId</code> بيرقّم الـids عشان نسختين من نفس المكوّن ما يترابطوش بالغلط في الـlabels.</p>
+      <p>لما <code>isPrefix</code> بـ true (الافتراضي) النص بيجي قبل الرقم؛ ولما تكون <code>false</code> بيجي بعده. وعدّاد واحد بيرقّم كل نداء، فبيفضل ماشي مهما استخدمته بأي شكل.</p>
+      <pre><code>// النص قبل الرقم: field-1, field-2
+function Field(aml, { label }) {
+  const id = aml.genId('field');
+  aml.label({ htmlFor: id }, label);
+  aml.input({ id });
+}
+aml.component(Field, { label: 'Username' });
+aml.component(Field, { label: 'Email' });
+// &lt;label for="field-1"&gt;Username&lt;/label&gt;&lt;input id="field-1"&gt;
+// &lt;label for="field-2"&gt;Email&lt;/label&gt;&lt;input id="field-2"&gt;</code></pre>
+      <pre><code>// النص بعد الرقم: 1-row, 2-row
+const id = aml.genId('row', false);
+aml.tr({ id }, () =&gt; aml.td({}, 'first'));</code></pre>
+      <p>العدّاد بتاع تصيير الصفحة: بيبدأ من 1 على الخادم وبيبدأ من 1 تاني في المتصفح، فالناحيتين بيولّدوا نفس الـids والـhydration بياخد markup الخادم بدل ما يعيد بناءه. أما id عشوائي كان هيتصيّر تمام على الخادم ويختلف في المتصفح.</p>
+    </div>
+
 
     <div class="api-item">
       <h3 id="h"><code>h(type, props, ...children)</code></h3>
