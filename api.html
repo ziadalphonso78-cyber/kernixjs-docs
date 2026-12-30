@@ -162,8 +162,8 @@ aml.mounted(() =&gt; {
       <h3 id="genid"><code>aml.genId(text, isPrefix)</code></h3>
       <span class="sig">genId(text?: string, isPrefix?: boolean): string</span>
       <p>A unique id for a component that may render more than once on a page. <code>id</code> is an ordinary attribute and reaches the markup, and a page may not carry the same id twice: the second element fails the render with an error naming both places, the same strictness refs follow. <code>genId</code> labels the ids so two copies of a component do not cross-link their labels.</p>
-      <p>The number always carries <code>r</code>. Without text, <code>aml.genId()</code> returns <code>r1</code>, <code>r2</code>. With <code>isPrefix</code> true (the default) the text goes before the numbered part; with <code>false</code> it goes after it. One counter numbers every call, so it keeps moving whichever way it is used.</p>
-      <pre><code>// text before the numbered part: field-r1, field-r2
+      <p>The underscore is part of the id: one before the first part, one between the parts, one at the end. The number always carries <code>r</code>. Without text, <code>aml.genId()</code> returns <code>_r1_</code>, <code>_r2_</code>. With <code>isPrefix</code> true (the default) the text goes before the number, <code>_field_r1_</code>; with <code>false</code> it goes after it, <code>_r1_field_</code>. One counter numbers every call, so it keeps moving whichever way it is used.</p>
+      <pre><code>// text before the number: _field_r1_, _field_r2_
 function Field(aml, { label }) {
   const id = aml.genId('field');
   aml.label({ htmlFor: id }, label);
@@ -171,11 +171,11 @@ function Field(aml, { label }) {
 }
 aml.component(Field, { label: 'Username' });
 aml.component(Field, { label: 'Email' });
-// &lt;label for="field-r1"&gt;Username&lt;/label&gt;&lt;input id="field-r1"&gt;
-// &lt;label for="field-r2"&gt;Email&lt;/label&gt;&lt;input id="field-r2"&gt;</code></pre>
-      <pre><code>// no text: r1, r2
+// &lt;label for="_field_r1_"&gt;Username&lt;/label&gt;&lt;input id="_field_r1_"&gt;
+// &lt;label for="_field_r2_"&gt;Email&lt;/label&gt;&lt;input id="_field_r2_"&gt;</code></pre>
+      <pre><code>// no text: _r1_, _r2_
 const plain = aml.genId();
-// text after the numbered part: r3-row, r4-row
+// text after the number: _r3_row_, _r4_row_
 const id = aml.genId('row', false);
 aml.tr({ id }, () =&gt; aml.td({}, 'first'));</code></pre>
       <p>The counter belongs to the page render: it starts at 1 on the server render and again on the browser render, so both sides generate the same ids and hydration adopts the server's markup instead of rebuilding it. A random id would render fine on the server and mismatch in the browser.</p>
