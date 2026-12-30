@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Performance — KernixJS</title>
+<meta name="description" content="aml.provide and aml.use: a fragment that carries a value down the tree, with no wrapper to hydrate.">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli|database|conditionals|events|live|rate-limiting|context)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|database|conditionals|events|live|rate-limiting|context)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="kernix-docs.css">
+<script src="kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.31.2</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">Install</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="ar/performance.html" hreflang="ar" lang="ar" title="العربية" aria-label="Switch to Arabic">ع</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="Toggle theme">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">Start</p>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="index.html#install">Install</a></li>
+        <li><a href="vite.html">Install with Vite</a></li>
+        <li><a href="index.html#first-page">Your first page</a></li>
+        <li><a href="index.html#status">What works</a></li>
+        <li><a href="about.html">About</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Guide</p>
+      <ul>
+        <li><a href="guide.html#project">Project layout</a></li>
+        <li><a href="guide.html#requests">How a request runs</a></li>
+        <li><a href="guide.html#routing">Routing</a></li>
+        <li><a href="guide.html#actions">Actions and forms</a></li>
+        <li><a href="guide.html#layouts">Layouts and the HTML shell</a></li>
+        <li><a href="guide.html#css">CSS imports</a></li>
+        <li><a href="guide.html#sessions">Sessions and CSRF</a></li>
+        <li><a href="guide.html#errors">Error pages</a></li>
+        <li><a href="guide.html#modes">Static, hybrid and SPA</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Reference</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">Configuration</a></li>
+        <li><a href="database.html">Database</a></li>
+        <li><a href="reconciliation.html">Reconciliation</a></li>
+        <li><a href="rate-limiting.html">Rate limiting</a></li>
+        <li><a href="context.html">Context</a></li>
+        <li><a class="active" href="performance.html">Performance</a></li>
+        <li><a href="map.html">Map</a></li>
+        <li><a href="internals.html">Internals</a></li>
+        <li><a href="api.html">API</a></li>
+        <li><a href="api.html#runtime">Runtime</a></li>
+        <li><a href="api.html#client">Client runtime</a></li>
+        <li><a href="api.html#server">Server</a></li>
+        <li><a href="api.html#types">Types</a></li>
+        <li><a href="api.html#errors">Errors</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Language</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="language.html#aml">AML</a></li>
+        <li><a href="conditionals.html">Builder helpers</a></li>
+        <li><a href="conditionals.html#conditional">Conditional</a></li>
+        <li><a href="conditionals.html#reactive">Reactive</a></li>
+        <li><a href="conditionals.html#mapping">Mapping</a></li>
+        <li><a href="events.html">Events and lifecycle</a></li>
+        <li><a href="live.html">Live regions</a></li>
+        <li><a href="state.html">State</a></li>
+        <li><a href="computed.html">computed and effect</a></li>
+        <li><a href="language.html#boundaries">Refused syntax</a></li>
+        <li><a href="language.html#typescript">TypeScript (opt-in)</a></li>
+        <li><a href="language.html#decorators">Decorators</a></li>
+      </ul>
+    </div>
+  </nav>
+
+    <main class="content">
+    <h1>Performance</h1>
+    <p class="lead">What a request costs, where the time went, and what 0.31.2 changed.</p>
+
+    <h2 id="sessions">The session fast path</h2>
+
+    <p>A session used to cost every request something, even a request for a stylesheet. Three things changed in 0.31.2:</p>
+
+    <ul>
+      <li><strong>The directory is created once.</strong> The session store prepares its directory, drops what expired and starts its sweep timer when the server starts, not on every write.</li>
+      <li><strong>A session is created when something uses it.</strong> A request that never reads or writes the session, such as a static file from <code>.kernix/public</code>, opens none: no cookie, no file, no directory call.</li>
+      <li><strong>A new session is stored on its first write.</strong> A <code>set</code>, a CSRF token or a login writes the session; a session that was only created is not worth a file.</li>
+    </ul>
+
+    <p>Responses whose body is a string or a buffer also carry <code>Content-Length</code>, so a response is one write instead of chunked framing.</p>
+
+    <h2 id="numbers">Measured before and after</h2>
+
+    <p>One machine, one core, the same build, the same load script, ten concurrent keep-alive connections, six seconds per run:</p>
+
+    <table>
+      <thead>
+        <tr><th>Request</th><th>0.31.0</th><th>0.31.2</th><th>Change</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>A page, first visit (no cookie)</td><td>3,603 req/s</td><td>8,083 req/s</td><td>+124%</td></tr>
+        <tr><td>A page, returning visitor (cookie)</td><td>7,279 req/s</td><td>8,069 req/s</td><td>+11%</td></tr>
+        <tr><td>A static file (no cookie)</td><td>4,510 req/s</td><td>13,561 req/s</td><td>+201%</td></tr>
+        <tr><td>A static file (cookie)</td><td>9,107 req/s</td><td>11,487 req/s</td><td>+26%</td></tr>
+        <tr><td>A POST action (no cookie)</td><td>7,485 req/s</td><td>19,856 req/s</td><td>+165%</td></tr>
+      </tbody>
+    </table>
+
+    <p>The same load test left <strong>111,956 session files</strong> behind on 0.31.0 and <strong>none</strong> on 0.31.2, which matters as much as the throughput: a crawler that sends no cookie used to fill the disk.</p>
+
+    <p class="muted">These numbers come from a single shared core in a container, not from a production server. The ratios between the two versions are the part to trust; the absolute figures move with the machine.</p>
+
+    <h2 id="where">Where the time goes now</h2>
+
+    <p>From a CPU profile of the running server under load, as a share of the CPU time a request actually uses:</p>
+
+    <ul>
+      <li><strong>Rendering</strong> is the largest cost on a page: building the AML tree and turning it into a string is about a third of the work, which is why the framework's own rendering is where the next gain is.</li>
+      <li><strong>Parsing the request and writing the response</strong> is the next largest, and most of it belongs to Node's HTTP layer rather than to KernixJS.</li>
+      <li><strong>The session</strong> is now a small share: a cookie check and, on a hit, one map lookup.</li>
+    </ul>
+
+    <h2 id="profiling">Profiling your own server</h2>
+
+    <p>The framework has no profiler of its own and does not need one: a KernixJS server is a Node process, so the built-in profiler works on it.</p>
+
+    <div class="code">
+<pre><code>node --cpu-prof --cpu-prof-interval=200 node_modules/kernixjs/src/cli/index.js preview . --port 3000</code></pre>
+    </div>
+
+    <p>Send it traffic, then read the <code>.cpuprofile</code> file it writes when the process exits.</p>
+
+    </main>
+</div>
+
+<footer class="footer">
+  <img class="company-logo" src="brand/ziaddevs-logo.jpg" alt="ZiadDevs" width="20" height="20">KernixJS 0.31.2 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  <span class="company-line">Built by <a href="about.html">ZiadDevs</a></span>
+</footer>
+
+</body>
+</html>
