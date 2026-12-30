@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الـcontext — KernixJS</title>
+<meta name="description" content="aml.provide وaml.use: fragment بيرفع قيمة لتحت الشجرة، من غير غلاف يتاخد في الهيدريشن.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../kernix-docs.css">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli|database|conditionals|events|live|rate-limiting|context)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|database|conditionals|events|live|rate-limiting|context)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<script src="../kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.31.0</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">التثبيت</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="../database.html" hreflang="en" lang="en" title="English" aria-label="Switch to English">EN</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="تبديل المظهر">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">البداية</p>
+      <ul>
+        <li><a href="index.html">نظرة عامة</a></li>
+        <li><a href="index.html#install">التثبيت</a></li>
+        <li><a href="vite.html">التركيب مع Vite</a></li>
+        <li><a href="index.html#first-page">أول صفحة لك</a></li>
+        <li><a href="index.html#status">ما يعمل</a></li>
+        <li><a href="about.html">عن الشركة</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">الدليل</p>
+      <ul>
+        <li><a href="guide.html#project">هيكل المشروع</a></li>
+        <li><a href="guide.html#requests">كيف يُنفَّذ الطلب</a></li>
+        <li><a href="guide.html#routing">التوجيه</a></li>
+        <li><a href="guide.html#actions">actions والنماذج</a></li>
+        <li><a href="guide.html#layouts">layouts وقشرة HTML</a></li>
+        <li><a href="guide.html#css">استيراد CSS</a></li>
+        <li><a href="guide.html#sessions">الجلسات وCSRF</a></li>
+        <li><a href="guide.html#errors">صفحات الأخطاء</a></li>
+        <li><a href="guide.html#modes">static وhybrid وSPA</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">المرجع</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">الإعدادات</a></li>
+        <li><a href="database.html">قاعدة البيانات</a></li>
+        <li><a href="reconciliation.html">الـreconciliation</a></li>
+        <li><a href="rate-limiting.html">حد المعدّل</a></li>
+        <li><a class="active" href="context.html">الـcontext</a></li>
+        <li><a href="map.html">الخريطة</a></li>
+        <li><a href="internals.html">جوه الإطار</a></li>
+        <li><a href="api.html">API</a></li>
+        <li><a href="api.html#runtime">runtime</a></li>
+        <li><a href="api.html#client">client runtime</a></li>
+        <li><a href="api.html#server">server</a></li>
+        <li><a href="api.html#types">الأنواع</a></li>
+        <li><a href="api.html#errors">الأخطاء</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">اللغة</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="language.html#aml">AML</a></li>
+        <li><a href="conditionals.html">مساعدات الـbuilder</a></li>
+        <li><a href="conditionals.html#conditional">الشروط (Conditional)</a></li>
+        <li><a href="conditionals.html#reactive">toggle (Reactive)</a></li>
+        <li><a href="conditionals.html#mapping">aml.map (Mapping)</a></li>
+        <li><a href="events.html">الأحداث ودورة الحياة</a></li>
+        <li><a href="live.html">المناطق الحيّة</a></li>
+        <li><a href="state.html">الحالة (State)</a></li>
+        <li><a href="computed.html">computed و effect</a></li>
+        <li><a href="language.html#boundaries">الصياغة المرفوضة</a></li>
+        <li><a href="language.html#typescript">TypeScript (اختياري)</a></li>
+        <li><a href="language.html#decorators">الديكوريتورز</a></li>
+      </ul>
+    </div>
+  </nav>
+
+    <main class="content">
+    <h1>الـcontext</h1>
+    <p class="lead">قيمة جزء من الشجرة يقدر يقراها من غير ما تعدّيها في كل نداء.</p>
+
+    <h2 id="api">اتنين fragments</h2>
+
+    <div class="code">
+      <div class="code-label"><span>src/pages/index.kjs</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>aml.provide('theme', { dir: 'rtl' }, () => {
+  aml.div({ className: 'card' }, () => {
+    aml.use('theme', (theme) => aml.p({ className: theme.dir }, 'مرحبا'));
+  });
+});</code></pre>
+    </div>
+
+    <p><code>aml.provide(name, value, callback)</code> بيرفع قيمة لكل اللي الـcallback بيكتبه؛ و<code>aml.use(name, callback)</code> بيقرأ أقرب provider بالاسم ده فوقه. الاتنين fragments: الـprovider مابيكتبش أي عنصر، فمفيش غلاف في HTML السيرفر ومفيش حاجة زيادة تتاخد في الهيدريشن.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>النداء</th><th>بيعمل إيه</th></tr></thead>
+        <tbody>
+          <tr><td><code>aml.provide(name, value, cb)</code></td><td>بيرفع <code>value</code> للمحتوى اللي <code>cb</code> بيكتبه، وبعدها بيشيلها.</td></tr>
+          <tr><td><code>aml.use(name, cb)</code></td><td>بيقرأ أقرب provider للاسم و بينده <code>cb(value)</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="rules">القواعد</h2>
+
+    <ul>
+      <li><strong>الأقرب بيكسب.</strong> provider جوه provider بيغطي اللي بره للمحتوى اللي تحته، والقيمة الخارجية بترجع بعد ما يخلص.</li>
+      <li><strong>مفيش provider = خطأ بناء</strong> بيسمّي الـcontext: <code>aml.use('theme') found no aml.provide('theme', ...) above it.</code> الغلطة في الاسم بتظهر كخطأ مش كبلوك فاضي في البرودكشن.</li>
+      <li><strong>القيمة لازم تعدّي <code>JSON.stringify</code></strong>، لأنها بتسافر للمتصفح في payload الصفحة. function أو symbol أو bigint أو <code>undefined</code> أو instance من كلاس أو مرجع دائري = <code>TypeError</code> بيسمّي الـcontext والمسار جوه القيمة.</li>
+      <li><strong>بتشتغل جوه الـhelpers.</strong> <code>provide</code> و<code>use</code> بيشتغلوا جوه <code>aml.map</code> و<code>aml.when</code> وباقي الـconditionals، وجوه كومبوننت معمول بـ<code>aml.component</code>: الـstack عايش على الـbuilder.</li>
+    </ul>
+
+    <h2 id="live">قيمة بتتغير</h2>
+
+    <p>لو القيمة دالة، بتتنادى كل مرة consumer بيقراها. ده اللي بيخلي provider فوق الـstore محدّث جوه region من نوع <code>aml.live</code>: القراءة قراءة store زي أي قراءة، فالكتابة على المفتاح ده بتعيد رندر المنطقة والـconsumer بيشوف القيمة الجديدة.</p>
+
+    <div class="code">
+      <div class="code-label"><span>src/pages/index.kjs</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>aml.provide('theme', () => store.get('theme'), () => {
+  aml.live((region) => {
+    region.use('theme', (theme) => region.p({}, theme));
+  }, { keys: ['theme'] });
+});</code></pre>
+    </div>
+
+    <p>القيمة العادية بتتقرأ مرة واحدة، وقت بناء الشجرة.</p>
+
+    <h2 id="hydration">ليه مفيش حاجة تتاخد في الهيدريشن</h2>
+
+    <p>الـprovider بيكتب في الأب اللي اتندى فيه، فـmarkup السيرفر هو المحتوى نفسه. الـconsumer بيشتغل تاني في المتصفح بنفس القيمة وبيتبنّى الـnodes الموجودة بدل ما يستبدلها: نفس الـHTML على الجانبين، وده اللي بيخلي فحص الهيدريشن يعدّي.</p>
+  </main>
+</div>
+
+<footer class="footer">
+  <img class="company-logo" src="../brand/ziaddevs-logo.jpg" alt="ZiadDevs" width="20" height="20">KernixJS 0.31.0 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  <span class="company-line">Built by <a href="about.html">ZiadDevs</a></span>
+</footer>
+
+</body>
+</html>

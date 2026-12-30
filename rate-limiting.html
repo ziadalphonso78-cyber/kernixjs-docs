@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rate limiting — KernixJS</title>
+<meta name="description" content="The rateLimit block, the 429 response, the limiter on your own chain, and the limits of a fixed window.">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli|database|conditionals|events|live|rate-limiting|context)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|database|conditionals|events|live|rate-limiting|context)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="kernix-docs.css">
+<script src="kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.31.0</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">Install</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="ar/database.html" hreflang="ar" lang="ar" title="العربية" aria-label="Switch to Arabic">ع</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="Toggle theme">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">Start</p>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="index.html#install">Install</a></li>
+        <li><a href="vite.html">Install with Vite</a></li>
+        <li><a href="index.html#first-page">Your first page</a></li>
+        <li><a href="index.html#status">What works</a></li>
+        <li><a href="about.html">About</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Guide</p>
+      <ul>
+        <li><a href="guide.html#project">Project layout</a></li>
+        <li><a href="guide.html#requests">How a request runs</a></li>
+        <li><a href="guide.html#routing">Routing</a></li>
+        <li><a href="guide.html#actions">Actions and forms</a></li>
+        <li><a href="guide.html#layouts">Layouts and the HTML shell</a></li>
+        <li><a href="guide.html#css">CSS imports</a></li>
+        <li><a href="guide.html#sessions">Sessions and CSRF</a></li>
+        <li><a href="guide.html#errors">Error pages</a></li>
+        <li><a href="guide.html#modes">Static, hybrid and SPA</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Reference</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">Configuration</a></li>
+        <li><a href="database.html">Database</a></li>
+        <li><a href="reconciliation.html">Reconciliation</a></li>
+        <li><a class="active" href="rate-limiting.html">Rate limiting</a></li>
+        <li><a href="context.html">Context</a></li>
+        <li><a href="map.html">Map</a></li>
+        <li><a href="internals.html">Internals</a></li>
+        <li><a href="api.html">API</a></li>
+        <li><a href="api.html#runtime">Runtime</a></li>
+        <li><a href="api.html#client">Client runtime</a></li>
+        <li><a href="api.html#server">Server</a></li>
+        <li><a href="api.html#types">Types</a></li>
+        <li><a href="api.html#errors">Errors</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Language</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="language.html#aml">AML</a></li>
+        <li><a href="conditionals.html">Builder helpers</a></li>
+        <li><a href="conditionals.html#conditional">Conditional</a></li>
+        <li><a href="conditionals.html#reactive">Reactive</a></li>
+        <li><a href="conditionals.html#mapping">Mapping</a></li>
+        <li><a href="events.html">Events and lifecycle</a></li>
+        <li><a href="live.html">Live regions</a></li>
+        <li><a href="state.html">State</a></li>
+        <li><a href="computed.html">computed and effect</a></li>
+        <li><a href="language.html#boundaries">Refused syntax</a></li>
+        <li><a href="language.html#typescript">TypeScript (opt-in)</a></li>
+        <li><a href="language.html#decorators">Decorators</a></li>
+      </ul>
+    </div>
+  </nav>
+
+    <main class="content">
+    <h1>Rate limiting</h1>
+    <p class="lead">A fixed window per client address and route, off until a project asks for it.</p>
+
+    <h2 id="config">Configuration</h2>
+
+    <p>Add a <code>rateLimit</code> block to <code>kernix.config.js</code>. A project without one mounts no limiter at all.</p>
+
+    <div class="code">
+      <div class="code-label"><span>kernix.config.js</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>export default {
+  rateLimit: {
+    max: 100,          // requests allowed in one window
+    windowMs: 60000,   // the window, in milliseconds
+    trustProxy: false, // read x-forwarded-for (only behind your own proxy)
+    exclude: ['/health']  // path prefixes that are not counted
+  }
+};</code></pre>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>rateLimit.max</code></td><td>required</td><td>Requests allowed in one window. A positive integer.</td></tr>
+          <tr><td><code>rateLimit.windowMs</code></td><td>required</td><td>Window length in milliseconds. A positive integer.</td></tr>
+          <tr><td><code>rateLimit.trustProxy</code></td><td><code>false</code></td><td>Read the client address from <code>x-forwarded-for</code> instead of the socket.</td></tr>
+          <tr><td><code>rateLimit.exclude</code></td><td><code>[]</code></td><td>Path prefixes that are not counted, such as <code>/health</code> or <code>/assets</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="behavior">What one request does</h2>
+
+    <p>The limiter is a middleware the server mounts <strong>ahead of the project's own chain</strong>, so a request over the limit never reaches a page, an action or your middleware. It is counted under the route it matched, not the URL: <code>/product/1</code> and <code>/product/2</code> share <code>/product/:id</code>, so walking the ids buys no fresh allowance.</p>
+
+    <p>The request past <code>max</code> is answered with <code>429</code> and:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Header</th><th>On</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>Retry-After</code></td><td>the 429</td><td>Whole seconds until the window ends. Never <code>0</code>.</td></tr>
+          <tr><td><code>RateLimit-Limit</code></td><td>every counted request</td><td>The <code>max</code> of the window.</td></tr>
+          <tr><td><code>RateLimit-Remaining</code></td><td>every counted request</td><td>Requests left in the window.</td></tr>
+          <tr><td><code>RateLimit-Reset</code></td><td>every counted request</td><td>Seconds until the window resets.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="own">The limiter on your own chain</h2>
+
+    <div class="code">
+      <div class="code-label"><span>server.js</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>import { createServer } from 'kernixjs/server';
+import { createRateLimiter, clientAddress } from 'kernixjs/server';
+
+const limiter = createRateLimiter({ max: 20, windowMs: 10000 });
+const { server } = await createServer({ projectDir: process.cwd(), middleware: [limiter.middleware] });</code></pre>
+    </div>
+
+    <p><code>take(client, route)</code> counts one request and returns <code>{ allowed, limit, remaining, resetAt, retryAfter }</code>; <code>sweep()</code> drops the windows that ended; <code>size</code> is how many are open. <code>clientAddress(ctx, { trustProxy })</code> is the address function the middleware uses, exported for a project that wants its own counting.</p>
+
+    <h2 id="limits">Limits to know about</h2>
+
+    <ul>
+      <li><strong>A fixed window, not a sliding one.</strong> A client can send <code>max</code> requests at the end of one window and <code>max</code> at the start of the next: twice the limit across the join.</li>
+      <li><strong>Counted before routing.</strong> Static files served from the public directory are requests like any other and consume the budget unless their prefix is in <code>exclude</code>.</li>
+      <li><strong>One counter per process.</strong> Two instances behind a load balancer each allow <code>max</code>, so the effective limit is <code>max</code> times the number of processes. A shared counter needs a store this version does not ship.</li>
+      <li><strong>Ten thousand windows.</strong> Above that, a request that would open one more shares a single window with the rest of its client, so memory stops growing with a flood.</li>
+    </ul>
+  </main>
+</div>
+
+<footer class="footer">
+  <img class="company-logo" src="brand/ziaddevs-logo.jpg" alt="ZiadDevs" width="20" height="20">KernixJS 0.31.0 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  <span class="company-line">Built by <a href="about.html">ZiadDevs</a></span>
+</footer>
+
+</body>
+</html>

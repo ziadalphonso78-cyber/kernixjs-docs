@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حد المعدّل — KernixJS</title>
+<meta name="description" content="بلوك rateLimit، رد الـ429، الليمتر على سلسلتك، وحدود النافذة الثابتة.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../kernix-docs.css">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli|database|conditionals|events|live|rate-limiting|context)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|database|conditionals|events|live|rate-limiting|context)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<script src="../kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.31.0</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">التثبيت</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="../database.html" hreflang="en" lang="en" title="English" aria-label="Switch to English">EN</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="تبديل المظهر">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">البداية</p>
+      <ul>
+        <li><a href="index.html">نظرة عامة</a></li>
+        <li><a href="index.html#install">التثبيت</a></li>
+        <li><a href="vite.html">التركيب مع Vite</a></li>
+        <li><a href="index.html#first-page">أول صفحة لك</a></li>
+        <li><a href="index.html#status">ما يعمل</a></li>
+        <li><a href="about.html">عن الشركة</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">الدليل</p>
+      <ul>
+        <li><a href="guide.html#project">هيكل المشروع</a></li>
+        <li><a href="guide.html#requests">كيف يُنفَّذ الطلب</a></li>
+        <li><a href="guide.html#routing">التوجيه</a></li>
+        <li><a href="guide.html#actions">actions والنماذج</a></li>
+        <li><a href="guide.html#layouts">layouts وقشرة HTML</a></li>
+        <li><a href="guide.html#css">استيراد CSS</a></li>
+        <li><a href="guide.html#sessions">الجلسات وCSRF</a></li>
+        <li><a href="guide.html#errors">صفحات الأخطاء</a></li>
+        <li><a href="guide.html#modes">static وhybrid وSPA</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">المرجع</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">الإعدادات</a></li>
+        <li><a href="database.html">قاعدة البيانات</a></li>
+        <li><a href="reconciliation.html">الـreconciliation</a></li>
+        <li><a class="active" href="rate-limiting.html">حد المعدّل</a></li>
+        <li><a href="context.html">الـcontext</a></li>
+        <li><a href="map.html">الخريطة</a></li>
+        <li><a href="internals.html">جوه الإطار</a></li>
+        <li><a href="api.html">API</a></li>
+        <li><a href="api.html#runtime">runtime</a></li>
+        <li><a href="api.html#client">client runtime</a></li>
+        <li><a href="api.html#server">server</a></li>
+        <li><a href="api.html#types">الأنواع</a></li>
+        <li><a href="api.html#errors">الأخطاء</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">اللغة</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="language.html#aml">AML</a></li>
+        <li><a href="conditionals.html">مساعدات الـbuilder</a></li>
+        <li><a href="conditionals.html#conditional">الشروط (Conditional)</a></li>
+        <li><a href="conditionals.html#reactive">toggle (Reactive)</a></li>
+        <li><a href="conditionals.html#mapping">aml.map (Mapping)</a></li>
+        <li><a href="events.html">الأحداث ودورة الحياة</a></li>
+        <li><a href="live.html">المناطق الحيّة</a></li>
+        <li><a href="state.html">الحالة (State)</a></li>
+        <li><a href="computed.html">computed و effect</a></li>
+        <li><a href="language.html#boundaries">الصياغة المرفوضة</a></li>
+        <li><a href="language.html#typescript">TypeScript (اختياري)</a></li>
+        <li><a href="language.html#decorators">الديكوريتورز</a></li>
+      </ul>
+    </div>
+  </nav>
+
+    <main class="content">
+    <h1>حد المعدّل</h1>
+    <p class="lead">نافذة ثابتة لكل عنوان عميل ولكل مسار، ومقفولة لحد ما المشروع يطلبها.</p>
+
+    <h2 id="config">الإعداد</h2>
+
+    <p>ضيف بلوك <code>rateLimit</code> في <code>kernix.config.js</code>. المشروع اللي من غير البلوك ده مابيركّبش أي ليمتر.</p>
+
+    <div class="code">
+      <div class="code-label"><span>kernix.config.js</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>export default {
+  rateLimit: {
+    max: 100,          // عدد الطلبات المسموحة في النافذة
+    windowMs: 60000,   // طول النافذة بالمللي ثانية
+    trustProxy: false, // يقرأ x-forwarded-for (بس خلف بروكسي بتاعك)
+    exclude: ['/health']  // مسارات مش بتتحسب
+  }
+};</code></pre>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المفتاح</th><th>الافتراضي</th><th>المعنى</th></tr></thead>
+        <tbody>
+          <tr><td><code>rateLimit.max</code></td><td>مطلوب</td><td>عدد الطلبات المسموحة في النافذة. عدد صحيح موجب.</td></tr>
+          <tr><td><code>rateLimit.windowMs</code></td><td>مطلوب</td><td>طول النافذة بالمللي ثانية. عدد صحيح موجب.</td></tr>
+          <tr><td><code>rateLimit.trustProxy</code></td><td><code>false</code></td><td>يقرأ عنوان العميل من <code>x-forwarded-for</code> بدل الـsocket.</td></tr>
+          <tr><td><code>rateLimit.exclude</code></td><td><code>[]</code></td><td>بادئات مسارات مش بتتحسب، زي <code>/health</code> أو <code>/assets</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="behavior">الطلب الواحد بيعمل إيه</h2>
+
+    <p>الليمتر ميدلوير بيركّبه السيرفر <strong>قبل سلسلة المشروع</strong>، فالطلب اللي عدّ الحد مابيوصلش لصفحة ولا لأكشن ولا للميدلوير بتاعك. وبيتحسب على المسار اللي اتطابق مش على الـURL: <code>/product/1</code> و<code>/product/2</code> بيتشاركوا <code>/product/:id</code>، فلفّ على الأرقام مايجيبش رصيد جديد.</p>
+
+    <p>الطلب اللي بعد <code>max</code> بيرجع <code>429</code> ومعه:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الهيدر</th><th>بيظهر فين</th><th>المعنى</th></tr></thead>
+        <tbody>
+          <tr><td><code>Retry-After</code></td><td>الـ429</td><td>ثواني كاملة لحد آخر النافذة. مش <code>0</code> أبدًا.</td></tr>
+          <tr><td><code>RateLimit-Limit</code></td><td>كل طلب بيتحسب</td><td>الـ<code>max</code> بتاع النافذة.</td></tr>
+          <tr><td><code>RateLimit-Remaining</code></td><td>كل طلب بيتحسب</td><td>الطلبات الباقية في النافذة.</td></tr>
+          <tr><td><code>RateLimit-Reset</code></td><td>كل طلب بيتحسب</td><td>ثواني لحد ما النافذة تتصفّر.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="own">الليمتر على سلسلتك انت</h2>
+
+    <div class="code">
+      <div class="code-label"><span>server.js</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>import { createServer } from 'kernixjs/server';
+import { createRateLimiter, clientAddress } from 'kernixjs/server';
+
+const limiter = createRateLimiter({ max: 20, windowMs: 10000 });
+const { server } = await createServer({ projectDir: process.cwd(), middleware: [limiter.middleware] });</code></pre>
+    </div>
+
+    <p><code>take(client, route)</code> بيحسب طلب واحد وبيرجّع <code>{ allowed, limit, remaining, resetAt, retryAfter }</code>؛ <code>sweep()</code> بيشيل النوافذ اللي خلصت؛ و<code>size</code> عدد النوافذ المفتوحة. <code>clientAddress(ctx, { trustProxy })</code> هي دالة العنوان اللي الميدلوير بيستخدمها، ومصدّرة لو المشروع عايز يحسب بطريقته.</p>
+
+    <h2 id="limits">حدود لازم تعرفها</h2>
+
+    <ul>
+      <li><strong>نافذة ثابتة مش متحركة.</strong> العميل يقدر يبعت <code>max</code> في آخر نافذة و<code>max</code> في أول اللي بعدها: ضعف الحد عند نقطة الالتقاء.</li>
+      <li><strong>الحساب قبل الـrouting.</strong> الملفات الثابتة اللي بتتقدم من مجلد الـpublic طلبات زي أي طلب وبتاكل من الرصيد إلا لو البادئة في <code>exclude</code>.</li>
+      <li><strong>عدّاد لكل عملية.</strong> نسختين ورا load balancer كل واحدة بتسمح بـ<code>max</code>، فالحد الفعلي = <code>max</code> × عدد العمليات. العدّاد المشترك محتاج مخزن مش موجود في النسخة دي.</li>
+      <li><strong>عشرة آلاف نافذة.</strong> فوق كده، الطلب اللي هيفتح نافذة زيادة بيتشارك نافذة واحدة مع باقي عميله، فالذاكرة مابتكبرش مع الفلود.</li>
+    </ul>
+  </main>
+</div>
+
+<footer class="footer">
+  <img class="company-logo" src="../brand/ziaddevs-logo.jpg" alt="ZiadDevs" width="20" height="20">KernixJS 0.31.0 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  <span class="company-line">Built by <a href="about.html">ZiadDevs</a></span>
+</footer>
+
+</body>
+</html>
