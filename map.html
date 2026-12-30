@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map of the systems and the APIs — KernixJS</title>
+<meta name="description" content="Every system in the framework, what it owns, and every package entry point, builder method, CLI command and database API.">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli|database|conditionals|events|live)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|database|conditionals|events|live)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="kernix-docs.css">
+<script src="kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.30.4</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">Install</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="ar/map.html" hreflang="ar" lang="ar" title="العربية" aria-label="Switch to Arabic">ع</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="Toggle theme">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">Start</p>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="index.html#install">Install</a></li>
+        <li><a href="vite.html">Install with Vite</a></li>
+        <li><a href="index.html#first-page">Your first page</a></li>
+        <li><a href="index.html#status">What works</a></li>
+        <li><a href="about.html">About</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Guide</p>
+      <ul>
+        <li><a href="guide.html#project">Project layout</a></li>
+        <li><a href="guide.html#requests">How a request runs</a></li>
+        <li><a href="guide.html#routing">Routing</a></li>
+        <li><a href="guide.html#actions">Actions and forms</a></li>
+        <li><a href="guide.html#layouts">Layouts and the HTML shell</a></li>
+        <li><a href="guide.html#css">CSS imports</a></li>
+        <li><a href="guide.html#sessions">Sessions and CSRF</a></li>
+        <li><a href="guide.html#errors">Error pages</a></li>
+        <li><a href="guide.html#modes">Static, hybrid and SPA</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Reference</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">Configuration</a></li>
+        <li><a href="database.html">Database</a></li>
+        <li><a href="reconciliation.html">Reconciliation</a></li>
+        <li><a class="active" href="map.html">Map</a></li>
+        <li><a href="internals.html">Internals</a></li>
+        <li><a href="api.html">API</a></li>
+        <li><a href="api.html#runtime">Runtime</a></li>
+        <li><a href="api.html#client">Client runtime</a></li>
+        <li><a href="api.html#server">Server</a></li>
+        <li><a href="api.html#types">Types</a></li>
+        <li><a href="api.html#errors">Errors</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Language</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="language.html#aml">AML</a></li>
+        <li><a href="conditionals.html">Builder helpers</a></li>
+        <li><a href="conditionals.html#conditional">Conditional</a></li>
+        <li><a href="conditionals.html#reactive">Reactive</a></li>
+        <li><a href="conditionals.html#mapping">Mapping</a></li>
+        <li><a href="events.html">Events and lifecycle</a></li>
+        <li><a href="live.html">Live regions</a></li>
+        <li><a href="state.html">State</a></li>
+        <li><a href="computed.html">computed and effect</a></li>
+        <li><a href="language.html#boundaries">Refused syntax</a></li>
+        <li><a href="language.html#typescript">TypeScript (opt-in)</a></li>
+        <li><a href="language.html#decorators">Decorators</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="content">
+    <h1>Map of the systems and the APIs</h1>
+    <p class="lead">Every system in the framework, what it owns, and every surface it exposes. Names are exact; nothing here is planned rather than shipped.</p>
+
+    <h2 id="systems">The systems</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>System</th><th>Owns</th><th>Lives in</th><th>State</th></tr></thead>
+        <tbody>
+          <tr><td>Language</td><td>Turning <code>.kjs</code>, <code>.kjsx</code> and <code>.ts</code> into JavaScript</td><td><code>src/language/</code></td><td>complete for the documented subset</td></tr>
+          <tr><td>Markup (AML)</td><td>Building one tree on the server and in the browser</td><td><code>src/runtime/aml.js</code></td><td>complete</td></tr>
+          <tr><td>Reactivity</td><td>Tracking reads, scheduling and batching writes</td><td><code>src/reactivity/</code></td><td>complete</td></tr>
+          <tr><td>State and regions</td><td><code>aml.state</code>, <code>computed</code>, <code>effect</code>, <code>watch</code>, <code>live</code>, keyed <code>map</code></td><td><code>src/runtime/</code></td><td>complete</td></tr>
+          <tr><td>Reconciliation</td><td><code>aml.reconcile</code>, change records, the page scope</td><td><code>src/runtime/</code></td><td>complete</td></tr>
+          <tr><td>Page runtime</td><td>Events, lifecycle, refs, store, router, hydration</td><td><code>src/runtime/</code></td><td>complete</td></tr>
+          <tr><td>Rendering</td><td>Server render, document shell, static render, client bundle</td><td><code>src/rendering/</code></td><td>complete; no streaming, no islands</td></tr>
+          <tr><td>Server</td><td>Requests, routing, sessions, CSRF, actions, status pages</td><td><code>src/server/</code></td><td>complete</td></tr>
+          <tr><td>Build</td><td>Compile, assets, CSS graph, routes manifest, client bundle</td><td><code>src/build/</code></td><td>complete</td></tr>
+          <tr><td>CLI</td><td><code>dev</code>, <code>build</code>, <code>preview</code>, <code>check</code>, <code>compile</code>, <code>create</code>, <code>db</code></td><td><code>src/cli/index.js</code></td><td>complete</td></tr>
+          <tr><td>Configuration</td><td><code>kernix.config.js</code>: defaults and validation</td><td><code>src/core/Config.js</code></td><td>complete</td></tr>
+          <tr><td>Type check</td><td><code>kernixjs check</code> over the project's own TypeScript</td><td><code>src/check/</code></td><td>complete</td></tr>
+          <tr><td>Database</td><td>Pool, query, transactions, migrations</td><td><code>src/db/</code></td><td>complete for Postgres</td></tr>
+          <tr><td>ORM</td><td><code>model()</code>, DDL, four statements, <code>include</code></td><td><code>src/orm/</code></td><td>complete; no joins, no schema diffing</td></tr>
+          <tr><td>Types</td><td>The public TypeScript surface</td><td><code>types/index.d.ts</code></td><td>complete for every export</td></tr>
+          <tr><td>Tests</td><td>56 files on <code>node --test</code></td><td><code>tests/</code></td><td>490 tests</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="entries">Package entry points</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Specifier</th><th>What it exposes</th></tr></thead>
+        <tbody>
+          <tr><td><code>kernixjs</code></td><td>The server-side surface: language, AML, rendering, config, build, server, db, orm, <code>VERSION</code></td></tr>
+          <tr><td><code>kernixjs/runtime</code></td><td>Server-safe runtime: <code>h</code>, <code>renderToString</code>, <code>createAML</code>, <code>defineAML</code>, layout helpers, state and reconciliation scopes</td></tr>
+          <tr><td><code>kernixjs/runtime/client</code></td><td>The browser surface: <code>hydrate</code>, <code>mount</code>, <code>startRouter</code>, stores, events, lifecycle, live regions, refs, page scope, effects</td></tr>
+          <tr><td><code>kernixjs/reactivity</code></td><td><code>DependencyTracker</code>, <code>Scheduler</code>, <code>Batch</code>, <code>Queue</code></td></tr>
+          <tr><td><code>kernixjs/server</code></td><td><code>createServer</code>, <code>redirect</code>, <code>json</code>, <code>text</code>, <code>html</code>, <code>isResponse</code>, <code>SessionStore</code>, <code>createMemorySession</code></td></tr>
+          <tr><td><code>kernixjs/language</code></td><td><code>Lexer</code>, <code>Parser</code>, <code>Analyzer</code>, <code>Generator</code>, <code>Compiler</code>, <code>Token</code>, <code>TokenType</code>, <code>KEYWORDS</code></td></tr>
+          <tr><td><code>kernixjs/compiler</code></td><td>The compiler on its own</td></tr>
+          <tr><td><code>kernixjs/db</code></td><td><code>createDatabase</code>, <code>DEFAULT_POOL</code>, <code>DatabaseError</code></td></tr>
+          <tr><td><code>kernixjs/orm</code></td><td><code>createOrm</code>, <code>model</code>, <code>ddlFor</code>, <code>assertIdentifier</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="builder">What a page and an action receive</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Surface</th><th>Shape</th></tr></thead>
+        <tbody>
+          <tr><td>Page default export</td><td>A <code>defineAML</code> component, or a function of <code>(aml, props)</code></td></tr>
+          <tr><td><code>load(ctx)</code></td><td><code>params</code>, <code>query</code>, <code>session</code>, <code>db</code>, <code>request</code>, <code>url</code></td></tr>
+          <tr><td>Action default export</td><td><code>async (ctx)</code> returning <code>{ redirect }</code>, a <code>Response</code>, or data</td></tr>
+          <tr><td>Action <code>method</code></td><td><code>'PUT'</code>, <code>['PATCH','DELETE']</code>, or omitted for <code>POST</code></td></tr>
+          <tr><td>Action context</td><td><code>form</code>, <code>query</code>, <code>params</code>, <code>session</code>, <code>csrf</code>, <code>request</code>, <code>url</code>, <code>method</code>, <code>db</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="aml">Builder methods</h2>
+
+    <p>Structure: <code>fragment</code>, <code>element</code>, <code>text</code>, <code>raw</code>, <code>append</code>, <code>refresh</code>, <code>mount</code>, <code>write</code>, <code>embed</code>, <code>embedInto</code>. Every HTML tag is a method too: <code>aml.div(attributes, children)</code>, <code>aml.form</code>, <code>aml.li</code>, and the rest.</p>
+
+    <p>Attributes: <code>classList</code>, <code>data</code>, <code>aria</code>, <code>style</code>, <code>on</code>, <code>ref</code>, <code>readRef</code>, <code>readRefs</code>. Components and branches: <code>component</code>, <code>when</code>, <code>unless</code>, <code>ifElse</code>, <code>switch</code>, <code>toggle</code>, <code>map</code>. State and turns: <code>state</code>, <code>computed</code>, <code>watch</code>, <code>reconcile</code>, <code>effect</code>, <code>live</code>, <code>mounted</code>, <code>unmounted</code>, <code>cleanup</code>.</p>
+
+    <h2 id="db">Database and ORM</h2>
+
+    <p><code>createDatabase({ url, schema, pool, queryTimeoutMs, ssl, pgbouncer })</code> returns <code>{ query, tx, close, schema }</code>. <code>createMigrator</code> applies <code>migrations/</code>. <code>model(name, { schema, columns, enums, sequences, indexes, relations })</code> describes a table, <code>ddlFor(models)</code> prints its SQL, and <code>createOrm(db, models)</code> returns a repository per model with <code>find</code>, <code>findOne</code>, <code>count</code>, <code>create</code>, <code>createMany</code>, <code>update</code>, <code>delete</code>, <code>ddl</code>.</p>
+
+    <p><code>where</code> operators: <code>eq</code>, <code>ne</code>, <code>gt</code>, <code>gte</code>, <code>lt</code>, <code>lte</code>, <code>like</code>, <code>ilike</code>, <code>in</code>, <code>notIn</code>, <code>isNull</code>, <code>isNotNull</code>.</p>
+
+    <h2 id="gaps">What does not exist</h2>
+
+    <p>Nested layouts, per-page layout opt-in, catch-all routes, optional segments, route groups, plugins, a deployment adapter, streaming rendering, islands, a second database driver, joins in the ORM and schema diffing. These are absent from the code, not hidden behind a flag.</p>
+
+    <p class="next"><a href="internals.html">Inside the framework</a></p>
+  </main>
+</div>
+
+<footer class="footer">
+  <img class="company-logo" src="brand/ziaddevs-logo.jpg" alt="ZiadDevs" width="20" height="20">KernixJS 0.30.4 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  <span class="company-line">Built by <a href="about.html">ZiadDevs</a></span>
+</footer>
+
+</body>
+</html>

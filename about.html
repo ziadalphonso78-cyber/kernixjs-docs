@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About — KernixJS</title>
+<meta name="description" content="KernixJS is developed by ZiadDevs: the company, the framework, when development started, and the links.">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli|database|reconciliation|map|internals|about|conditionals|events|live)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|database|reconciliation|map|internals|about|conditionals|events|live)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="kernix-docs.css">
+<script src="kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.30.4</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">Install</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="ar/about.html" hreflang="ar" lang="ar" title="العربية" aria-label="Switch to Arabic">ع</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="Toggle theme">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">Start</p>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="index.html#install">Install</a></li>
+        <li><a href="vite.html">Install with Vite</a></li>
+        <li><a href="index.html#first-page">Your first page</a></li>
+        <li><a href="index.html#status">What works</a></li>
+        <li><a class="active" href="about.html">About</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Guide</p>
+      <ul>
+        <li><a href="guide.html#project">Project layout</a></li>
+        <li><a href="guide.html#requests">How a request runs</a></li>
+        <li><a href="guide.html#routing">Routing</a></li>
+        <li><a href="guide.html#actions">Actions and forms</a></li>
+        <li><a href="guide.html#layouts">Layouts and the HTML shell</a></li>
+        <li><a href="guide.html#css">CSS imports</a></li>
+        <li><a href="guide.html#sessions">Sessions and CSRF</a></li>
+        <li><a href="guide.html#errors">Error pages</a></li>
+        <li><a href="guide.html#modes">Static, hybrid and SPA</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Reference</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">Configuration</a></li>
+        <li><a href="database.html">Database</a></li>
+        <li><a href="reconciliation.html">Reconciliation</a></li>
+        <li><a href="map.html">Map</a></li>
+        <li><a href="internals.html">Internals</a></li>
+        <li><a href="api.html">API</a></li>
+        <li><a href="api.html#runtime">Runtime</a></li>
+        <li><a href="api.html#client">Client runtime</a></li>
+        <li><a href="api.html#server">Server</a></li>
+        <li><a href="api.html#types">Types</a></li>
+        <li><a href="api.html#errors">Errors</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Language</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="language.html#aml">AML</a></li>
+        <li><a href="conditionals.html">Builder helpers</a></li>
+        <li><a href="conditionals.html#conditional">Conditional</a></li>
+        <li><a href="conditionals.html#reactive">Reactive</a></li>
+        <li><a href="conditionals.html#mapping">Mapping</a></li>
+        <li><a href="events.html">Events and lifecycle</a></li>
+        <li><a href="live.html">Live regions</a></li>
+        <li><a href="state.html">State</a></li>
+        <li><a href="computed.html">computed and effect</a></li>
+        <li><a href="language.html#boundaries">Refused syntax</a></li>
+        <li><a href="language.html#typescript">TypeScript (opt-in)</a></li>
+        <li><a href="language.html#decorators">Decorators</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="content">
+    <h1>About</h1>
+    <p class="lead">KernixJS is developed by ZiadDevs.</p>
+
+    <p><img class="about-logo" src="brand/ziaddevs-logo.jpg" alt="ZiadDevs" width="200" height="200"></p>
+
+    <h2 id="company">ZiadDevs</h2>
+
+    <p>ZiadDevs is the company that builds and maintains KernixJS. The framework's own mark stays where it has always been, in the header of this site and on the package; the ZiadDevs mark identifies the company behind it.</p>
+
+    <h2 id="framework">KernixJS</h2>
+
+    <p>KernixJS is a JavaScript framework for building a website out of ordinary JavaScript modules: AML markup that renders on the server and hydrates in the browser, a reactive runtime with keyed reconciliation, a client router, and a database layer with migrations and an ORM.</p>
+
+    <p>Development started in December 2026. The first version was published to npm on 12 December 2026, and the current release is <strong>0.30.4</strong>.</p>
+
+    <h2 id="links">Links</h2>
+
+    <ul>
+      <li>The package: <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a></li>
+      <li>The source: <a href="https://github.com/ziadalphonso78-cyber/kernixjs">github.com/ziadalphonso78-cyber/kernixjs</a></li>
+      <li>This documentation: <a href="index.html">the overview</a>, and <a href="map.html">the map of the systems</a></li>
+    </ul>
+
+    <p class="next"><a href="index.html">Overview</a></p>
+  </main>
+</div>
+
+<footer class="footer">
+  <img class="company-logo" src="brand/ziaddevs-logo.jpg" alt="ZiadDevs" width="20" height="20">KernixJS 0.30.4 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  <span class="company-line">Built by <a href="about.html">ZiadDevs</a></span>
+</footer>
+
+</body>
+</html>

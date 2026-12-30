@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside the framework — KernixJS</title>
+<meta name="description" content="For framework developers: the layers and the dependency rule, the request lifecycle, where a change belongs, testing, releasing and the conventions.">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli|database|conditionals|events|live)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|database|conditionals|events|live)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="kernix-docs.css">
+<script src="kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.30.4</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">Install</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="ar/internals.html" hreflang="ar" lang="ar" title="العربية" aria-label="Switch to Arabic">ع</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="Toggle theme">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">Start</p>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="index.html#install">Install</a></li>
+        <li><a href="vite.html">Install with Vite</a></li>
+        <li><a href="index.html#first-page">Your first page</a></li>
+        <li><a href="index.html#status">What works</a></li>
+        <li><a href="about.html">About</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Guide</p>
+      <ul>
+        <li><a href="guide.html#project">Project layout</a></li>
+        <li><a href="guide.html#requests">How a request runs</a></li>
+        <li><a href="guide.html#routing">Routing</a></li>
+        <li><a href="guide.html#actions">Actions and forms</a></li>
+        <li><a href="guide.html#layouts">Layouts and the HTML shell</a></li>
+        <li><a href="guide.html#css">CSS imports</a></li>
+        <li><a href="guide.html#sessions">Sessions and CSRF</a></li>
+        <li><a href="guide.html#errors">Error pages</a></li>
+        <li><a href="guide.html#modes">Static, hybrid and SPA</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Reference</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">Configuration</a></li>
+        <li><a href="database.html">Database</a></li>
+        <li><a href="reconciliation.html">Reconciliation</a></li>
+        <li><a href="map.html">Map</a></li>
+        <li><a class="active" href="internals.html">Internals</a></li>
+        <li><a href="api.html">API</a></li>
+        <li><a href="api.html#runtime">Runtime</a></li>
+        <li><a href="api.html#client">Client runtime</a></li>
+        <li><a href="api.html#server">Server</a></li>
+        <li><a href="api.html#types">Types</a></li>
+        <li><a href="api.html#errors">Errors</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Language</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="language.html#aml">AML</a></li>
+        <li><a href="conditionals.html">Builder helpers</a></li>
+        <li><a href="conditionals.html#conditional">Conditional</a></li>
+        <li><a href="conditionals.html#reactive">Reactive</a></li>
+        <li><a href="conditionals.html#mapping">Mapping</a></li>
+        <li><a href="events.html">Events and lifecycle</a></li>
+        <li><a href="live.html">Live regions</a></li>
+        <li><a href="state.html">State</a></li>
+        <li><a href="computed.html">computed and effect</a></li>
+        <li><a href="language.html#boundaries">Refused syntax</a></li>
+        <li><a href="language.html#typescript">TypeScript (opt-in)</a></li>
+        <li><a href="language.html#decorators">Decorators</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="content">
+    <h1>Inside the framework</h1>
+    <p class="lead">For the people who work on KernixJS itself: the layers, the request lifecycle, where a change belongs, how to test it, and how a version ships.</p>
+
+    <h2 id="layers">Layers and the dependency rule</h2>
+
+    <div class="code">
+      <div class="code-label"><span>imports flow one way</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>language   ->  nothing in the framework
+runtime    ->  reactivity
+rendering  ->  runtime, language
+build      ->  language, rendering, core
+server     ->  runtime, rendering, language, core, db
+cli        ->  build, server, core, db, orm, language
+db, orm    ->  nothing in the framework (pg is optional)
+core       ->  language, for the error classes</code></pre>
+    </div>
+
+    <p>A lower layer never imports a higher one. <code>runtime</code> does not know that a server exists, <code>language</code> imports nothing from the framework, and <code>db</code> and <code>orm</code> do not know a server exists. When a change seems to need a reverse import, the shared piece belongs in the lower layer.</p>
+
+    <h2 id="lifecycle">One request, step by step</h2>
+
+    <ol>
+      <li><strong>Parse</strong> - <code>Server.js</code> reads the URL, the method and the query. <code>OPTIONS</code> is answered here with the path's <code>Allow</code>.</li>
+      <li><strong>Hooks</strong> - <code>onRequest</code>, then <code>middleware</code> as a <code>(ctx, next)</code> chain, then <code>onResponse</code> once the body is known. The hook context carries <code>request</code>, <code>method</code>, <code>pathname</code>, <code>url</code>, <code>rawUrl</code>, <code>query</code>, <code>session</code>, <code>setHeader</code> and <code>getHeader</code>.</li>
+      <li><strong>Session</strong> - <code>Session.js</code> reads the signed cookie, verifies it and loads the record from the store. The cookie is decided in <code>finish()</code>, so a destroyed session sends a cleared cookie rather than none.</li>
+      <li><strong>Routing</strong> - <code>findPage</code> or <code>findAction</code>; a static path beats a dynamic one; a path that is an action and not a page answers <code>GET</code> with <code>405</code>, not <code>404</code>.</li>
+      <li><strong>Page</strong> - the module is imported, <code>load(ctx)</code> runs with <code>params</code>, <code>query</code>, <code>session</code>, <code>db</code>, <code>request</code> and <code>url</code>, then the default export builds the tree. <code>db</code> exists on the server only and never reaches the payload.</li>
+      <li><strong>Render</strong> - the tree becomes a string, the layout wraps it, the document shell is filled, the data payload is written.</li>
+      <li><strong>Respond</strong> - status, the headers a hook added, the framework's own headers, the body.</li>
+    </ol>
+
+    <h2 id="write">One write, browser side</h2>
+
+    <div class="code">
+      <div class="code-label"><span>the turn</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>aml.state setter
+  -> the state registry records the key
+  -> the batch (opened by aml.reconcile, or a bare turn)
+  -> the scheduler flushes once, in the next microtask
+  -> live regions bound to the key re-render their own range
+  -> the page scope patches the page: replace by default, patch where a key is present</code></pre>
+    </div>
+
+    <p>Hydration is the other half: <code>hydrate</code> adopts the server's DOM instead of replacing it, then the entry module creates the store, the event hub, the lifecycle, the live regions, the refs, the state registry, the effect registry, the reconciliation scope and the page scope, and hands all of them to the builder.</p>
+
+    <h2 id="where">Where a change goes</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>The change is about</th><th>It belongs in</th><th>And needs</th></tr></thead>
+        <tbody>
+          <tr><td>accepted syntax</td><td><code>src/language/</code></td><td>a test that accepts it and a test that refuses it, with the message</td></tr>
+          <tr><td>builder behaviour</td><td><code>src/runtime/aml.js</code></td><td>an <code>aml</code> test and a types change</td></tr>
+          <tr><td>what a turn does</td><td><code>src/reactivity/</code>, <code>reconcile-scope.js</code></td><td>a change-record test</td></tr>
+          <tr><td>what the page patches</td><td><code>src/runtime/page-scope.js</code></td><td>a page-scope test</td></tr>
+          <tr><td>HTML or hydration</td><td><code>src/rendering/</code>, <code>hydrate.js</code></td><td>a real-browser check</td></tr>
+          <tr><td>a request, header or status</td><td><code>src/server/Server.js</code></td><td>a fetch-level test</td></tr>
+          <tr><td>a build output</td><td><code>src/build/</code></td><td>a build test on a temp project</td></tr>
+          <tr><td>a config key</td><td><code>src/core/Config.js</code></td><td>validation, a config test, the docs table</td></tr>
+          <tr><td>the database</td><td><code>src/db/</code>, <code>src/orm/</code></td><td>a test that skips when <code>pg</code> is absent</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="add">Adding a feature</h2>
+
+    <ol>
+      <li>Decide the layer with the table above.</li>
+      <li>Language: token, lexer, parser node, analyzer, generator, and one row in the grammar page.</li>
+      <li>Runtime: a real prototype method on the <code>AML</code> class, and the registry forwarded in <strong>every</strong> place a builder is created - <code>createAML</code>, <code>defineAML</code>, the component path, the shell component path and the client entry. A missed forward splits state with no error.</li>
+      <li>Build or server: write the artefact in <code>buildProject</code> and record it in <code>routes.json</code>; a new status page goes through the status path in <code>Server.js</code>.</li>
+      <li>Types: <code>types/index.d.ts</code> is hand-written and changes in the same commit.</li>
+      <li>Tests: unit, fetch-level, and a browser check when DOM state matters.</li>
+      <li>Docs: the repo page, the map, the docs site in both languages, the CHANGELOG entry.</li>
+    </ol>
+
+    <h2 id="tests">Testing</h2>
+
+    <p><code>npm test</code> runs <code>node --test tests/*.test.js</code>. There is no runner configuration and no mocking library. A build test creates a project in a temp directory and asserts on <code>.kernix/</code>; a fetch test starts <code>createServer</code> on port 0 and asserts on status, headers and body; a database test skips when <code>pg</code> is not installed; <code>tests/browser/hydration-check.mjs</code> drives a real Chrome for assertions about focus, typed text and node identity.</p>
+
+    <p>Every feature test covers the accepted path, the refusal path with its message, and the boundary: an empty list, one item, a duplicate key, a nested transaction, a missing config key.</p>
+
+    <h2 id="release">Shipping a version</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Surface</th><th>How</th></tr></thead>
+        <tbody>
+          <tr><td>npm <code>kernixjs</code></td><td><code>npm publish</code>; the registry answers <code>202</code> and the version appears a minute or two later</td></tr>
+          <tr><td>the <code>kernixjs</code> repo</td><td>source, <code>docs/</code>, README, CHANGELOG on <code>main</code></td></tr>
+          <tr><td><code>kernixjs-docs</code></td><td>English and Arabic pages, the nav, the version chip and footer</td></tr>
+          <tr><td><code>kernixjs-shop-demo</code></td><td>pin the version, rebuild, push; Render redeploys</td></tr>
+          <tr><td><code>phoedit</code></td><td>same</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Before reporting: <code>dist-tags</code> shows the version as <code>latest</code>, both Render sites answer <code>x-kernixjs-version</code>, every new docs page returns 200 and renders in a real browser in both languages, and <code>npm test</code> is green with the count the release note claims. A fresh install can resolve a stale version, so a local check needs <code>npm cache clean --force</code> and <code>--prefer-online</code>.</p>
+
+    <h2 id="conventions">Conventions</h2>
+
+    <ul>
+      <li>A file is named after what it exports; a class is <code>PascalCase</code>, a factory is <code>createX</code>, a helper is <code>verbNoun</code>.</li>
+      <li>ES modules only, two-space indent, semicolons, single quotes. <code>const</code> by default.</li>
+      <li>Guard clauses at the top of a function; early return over nesting.</li>
+      <li>No dependency that is not already declared; zero required dependencies, and every driver is an optional peer dependency imported lazily.</li>
+      <li>An error is thrown with a located message, never logged and swallowed.</li>
+      <li>A change is breaking when it removes or renames an export, method, key or command, changes an option's meaning or default, breaks <code>routes.json</code> for an older server, breaks hydration of a previously built client, or adds a peer dependency or raises the Node floor. A breaking change is never a patch version, keeps the old form for one minor where possible, and is documented with a before and after.</li>
+    </ul>
+
+    <p class="next"><a href="map.html">Map of the systems</a></p>
+  </main>
+</div>
+
+<footer class="footer">
+  <img class="company-logo" src="brand/ziaddevs-logo.jpg" alt="ZiadDevs" width="20" height="20">KernixJS 0.30.4 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  <span class="company-line">Built by <a href="about.html">ZiadDevs</a></span>
+</footer>
+
+</body>
+</html>

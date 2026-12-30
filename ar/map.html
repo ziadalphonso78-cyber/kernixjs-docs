@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خريطة الأنظمة والـAPIs — KernixJS</title>
+<meta name="description" content="كل نظام في الإطار، وبيملك إيه، وكل مدخل حزمة ودالة builder وأمر CLI وواجهة داتابيز.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../kernix-docs.css">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli|database|conditionals|events|live)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|database|conditionals|events|live)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<script src="../kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.30.4</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">التثبيت</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="../map.html" hreflang="en" lang="en" title="English" aria-label="Switch to English">EN</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="تبديل المظهر">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">البداية</p>
+      <ul>
+        <li><a href="index.html">نظرة عامة</a></li>
+        <li><a href="index.html#install">التثبيت</a></li>
+        <li><a href="vite.html">التركيب مع Vite</a></li>
+        <li><a href="index.html#first-page">أول صفحة لك</a></li>
+        <li><a href="index.html#status">ما يعمل</a></li>
+        <li><a href="about.html">عن الشركة</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">الدليل</p>
+      <ul>
+        <li><a href="guide.html#project">هيكل المشروع</a></li>
+        <li><a href="guide.html#requests">كيف يُنفَّذ الطلب</a></li>
+        <li><a href="guide.html#routing">التوجيه</a></li>
+        <li><a href="guide.html#actions">actions والنماذج</a></li>
+        <li><a href="guide.html#layouts">layouts وقشرة HTML</a></li>
+        <li><a href="guide.html#css">استيراد CSS</a></li>
+        <li><a href="guide.html#sessions">الجلسات وCSRF</a></li>
+        <li><a href="guide.html#errors">صفحات الأخطاء</a></li>
+        <li><a href="guide.html#modes">static وhybrid وSPA</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">المرجع</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">الإعدادات</a></li>
+        <li><a href="database.html">قاعدة البيانات</a></li>
+        <li><a href="reconciliation.html">الـreconciliation</a></li>
+        <li><a class="active" href="map.html">الخريطة</a></li>
+        <li><a href="internals.html">جوه الإطار</a></li>
+        <li><a href="api.html">API</a></li>
+        <li><a href="api.html#runtime">runtime</a></li>
+        <li><a href="api.html#client">client runtime</a></li>
+        <li><a href="api.html#server">server</a></li>
+        <li><a href="api.html#types">الأنواع</a></li>
+        <li><a href="api.html#errors">الأخطاء</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">اللغة</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="language.html#aml">AML</a></li>
+        <li><a href="conditionals.html">مساعدات الـbuilder</a></li>
+        <li><a href="conditionals.html#conditional">الشروط (Conditional)</a></li>
+        <li><a href="conditionals.html#reactive">toggle (Reactive)</a></li>
+        <li><a href="conditionals.html#mapping">aml.map (Mapping)</a></li>
+        <li><a href="events.html">الأحداث ودورة الحياة</a></li>
+        <li><a href="live.html">المناطق الحيّة</a></li>
+        <li><a href="state.html">الحالة (State)</a></li>
+        <li><a href="computed.html">computed و effect</a></li>
+        <li><a href="language.html#boundaries">الصياغة المرفوضة</a></li>
+        <li><a href="language.html#typescript">TypeScript (اختياري)</a></li>
+        <li><a href="language.html#decorators">الديكوريتورز</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="content">
+    <h1>خريطة الأنظمة والـAPIs</h1>
+    <p class="lead">كل نظام في الإطار، بيملك إيه، وكل واجهة بيقدّمها. الأسماء بالحرف؛ مفيش حاجة هنا مخطط لها بدل ما تكون موجودة.</p>
+
+    <h2 id="systems">الأنظمة</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>النظام</th><th>بيملك</th><th>مكانه</th><th>حالته</th></tr></thead>
+        <tbody>
+          <tr><td>اللغة</td><td>تحويل <code>.kjs</code> و<code>.kjsx</code> و<code>.ts</code> إلى JavaScript</td><td><code>src/language/</code></td><td>مكتمل للمجموعة الموثقة</td></tr>
+          <tr><td>الـmarkup (AML)</td><td>بناء شجرة واحدة على السيرفر وفي المتصفح</td><td><code>src/runtime/aml.js</code></td><td>مكتمل</td></tr>
+          <tr><td>الـreactivity</td><td>تسجيل القراءات، وجدولة الكتابات وتجميعها</td><td><code>src/reactivity/</code></td><td>مكتمل</td></tr>
+          <tr><td>الحالة والـregions</td><td><code>aml.state</code> و<code>computed</code> و<code>effect</code> و<code>watch</code> و<code>live</code> و<code>map</code> بالمفتاح</td><td><code>src/runtime/</code></td><td>مكتمل</td></tr>
+          <tr><td>الـreconciliation</td><td><code>aml.reconcile</code> وسجلات التغيير وpage scope</td><td><code>src/runtime/</code></td><td>مكتمل</td></tr>
+          <tr><td>رانتايم الصفحة</td><td>الأحداث ودورة الحياة والـrefs والـstore والراوتر والـhydration</td><td><code>src/runtime/</code></td><td>مكتمل</td></tr>
+          <tr><td>الرندر</td><td>رندر السيرفر وشل المستند والرندر الثابت وحزمة العميل</td><td><code>src/rendering/</code></td><td>مكتمل؛ مفيش streaming ولا islands</td></tr>
+          <tr><td>السيرفر</td><td>الطلبات والتوجيه والـsessions وCSRF والـactions وصفحات الحالة</td><td><code>src/server/</code></td><td>مكتمل</td></tr>
+          <tr><td>البناء</td><td>الترجمة والأصول ورسم الـCSS وملف المسارات وحزمة العميل</td><td><code>src/build/</code></td><td>مكتمل</td></tr>
+          <tr><td>الـCLI</td><td><code>dev</code> و<code>build</code> و<code>preview</code> و<code>check</code> و<code>compile</code> و<code>create</code> و<code>db</code></td><td><code>src/cli/index.js</code></td><td>مكتمل</td></tr>
+          <tr><td>الإعدادات</td><td><code>kernix.config.js</code>: الافتراضيات والتحقق</td><td><code>src/core/Config.js</code></td><td>مكتمل</td></tr>
+          <tr><td>فحص الأنواع</td><td><code>kernixjs check</code> بالـTypeScript بتاع المشروع</td><td><code>src/check/</code></td><td>مكتمل</td></tr>
+          <tr><td>الداتابيز</td><td>الـpool والاستعلام والترانزاكشنز والترحيلات</td><td><code>src/db/</code></td><td>مكتمل لـPostgres</td></tr>
+          <tr><td>الـORM</td><td><code>model()</code> والـDDL والأربع جمل و<code>include</code></td><td><code>src/orm/</code></td><td>مكتمل؛ مفيش joins ولا مقارنة schema</td></tr>
+          <tr><td>الأنواع</td><td>واجهة TypeScript العامة</td><td><code>types/index.d.ts</code></td><td>مكتملة لكل تصدير</td></tr>
+          <tr><td>التيستات</td><td>56 ملف على <code>node --test</code></td><td><code>tests/</code></td><td>490 تيست</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="entries">مداخل الحزمة</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المسار</th><th>بيقدّم إيه</th></tr></thead>
+        <tbody>
+          <tr><td><code>kernixjs</code></td><td>واجهة السيرفر: اللغة وAML والرندر والإعدادات والبناء والسيرفر وdb وorm و<code>VERSION</code></td></tr>
+          <tr><td><code>kernixjs/runtime</code></td><td>رانتايم آمن على السيرفر: <code>h</code> و<code>renderToString</code> و<code>createAML</code> و<code>defineAML</code> ومساعدات الـlayout وscopes الحالة والـreconciliation</td></tr>
+          <tr><td><code>kernixjs/runtime/client</code></td><td>واجهة المتصفح: <code>hydrate</code> و<code>mount</code> و<code>startRouter</code> والـstores والأحداث ودورة الحياة والـlive regions والـrefs وpage scope والـeffects</td></tr>
+          <tr><td><code>kernixjs/reactivity</code></td><td><code>DependencyTracker</code> و<code>Scheduler</code> و<code>Batch</code> و<code>Queue</code></td></tr>
+          <tr><td><code>kernixjs/server</code></td><td><code>createServer</code> و<code>redirect</code> و<code>json</code> و<code>text</code> و<code>html</code> و<code>isResponse</code> و<code>SessionStore</code> و<code>createMemorySession</code></td></tr>
+          <tr><td><code>kernixjs/language</code></td><td><code>Lexer</code> و<code>Parser</code> و<code>Analyzer</code> و<code>Generator</code> و<code>Compiler</code> و<code>Token</code> و<code>TokenType</code> و<code>KEYWORDS</code></td></tr>
+          <tr><td><code>kernixjs/compiler</code></td><td>الكومبايلر لوحده</td></tr>
+          <tr><td><code>kernixjs/db</code></td><td><code>createDatabase</code> و<code>DEFAULT_POOL</code> و<code>DatabaseError</code></td></tr>
+          <tr><td><code>kernixjs/orm</code></td><td><code>createOrm</code> و<code>model</code> و<code>ddlFor</code> و<code>assertIdentifier</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="builder">الصفحة والـaction بيستلموا إيه</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الواجهة</th><th>الشكل</th></tr></thead>
+        <tbody>
+          <tr><td>التصدير الافتراضي للصفحة</td><td>مكوّن <code>defineAML</code>، أو دالة <code>(aml, props)</code></td></tr>
+          <tr><td><code>load(ctx)</code></td><td><code>params</code> و<code>query</code> و<code>session</code> و<code>db</code> و<code>request</code> و<code>url</code></td></tr>
+          <tr><td>التصدير الافتراضي للـaction</td><td><code>async (ctx)</code> بترجّع <code>{ redirect }</code> أو <code>Response</code> أو بيانات</td></tr>
+          <tr><td><code>method</code> في الـaction</td><td><code>'PUT'</code> أو <code>['PATCH','DELETE']</code> أو من غيرها يبقى <code>POST</code></td></tr>
+          <tr><td>context الـaction</td><td><code>form</code> و<code>query</code> و<code>params</code> و<code>session</code> و<code>csrf</code> و<code>request</code> و<code>url</code> و<code>method</code> و<code>db</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="aml">دوال الـbuilder</h2>
+
+    <p>البنية: <code>fragment</code> و<code>element</code> و<code>text</code> و<code>raw</code> و<code>append</code> و<code>refresh</code> و<code>mount</code> و<code>write</code> و<code>embed</code> و<code>embedInto</code>. وكل وسم HTML دالة كمان: <code>aml.div(attributes, children)</code> و<code>aml.form</code> و<code>aml.li</code> وغيرها.</p>
+
+    <p>الخصائص: <code>classList</code> و<code>data</code> و<code>aria</code> و<code>style</code> و<code>on</code> و<code>ref</code> و<code>readRef</code> و<code>readRefs</code>. المكوّنات والفروع: <code>component</code> و<code>when</code> و<code>unless</code> و<code>ifElse</code> و<code>switch</code> و<code>toggle</code> و<code>map</code>. الحالة والـturns: <code>state</code> و<code>computed</code> و<code>watch</code> و<code>reconcile</code> و<code>effect</code> و<code>live</code> و<code>mounted</code> و<code>unmounted</code> و<code>cleanup</code>.</p>
+
+    <h2 id="db">الداتابيز والـORM</h2>
+
+    <p><code>createDatabase({ url, schema, pool, queryTimeoutMs, ssl, pgbouncer })</code> بترجّع <code>{ query, tx, close, schema }</code>. و<code>createMigrator</code> بينفّذ <code>migrations/</code>. و<code>model(name, { schema, columns, enums, sequences, indexes, relations })</code> بيوصف جدول، و<code>ddlFor(models)</code> بيطبع الـSQL بتاعه، و<code>createOrm(db, models)</code> بترجّع repository لكل موديل فيه <code>find</code> و<code>findOne</code> و<code>count</code> و<code>create</code> و<code>createMany</code> و<code>update</code> و<code>delete</code> و<code>ddl</code>.</p>
+
+    <p>عمليات <code>where</code>: <code>eq</code> و<code>ne</code> و<code>gt</code> و<code>gte</code> و<code>lt</code> و<code>lte</code> و<code>like</code> و<code>ilike</code> و<code>in</code> و<code>notIn</code> و<code>isNull</code> و<code>isNotNull</code>.</p>
+
+    <h2 id="gaps">اللي مش موجود</h2>
+
+    <p>layouts متداخلة، واختيار layout لكل صفحة، وcatch-all routes، والـsegments الاختيارية، والـroute groups، والـplugins، وadapter للنشر، وstreaming، والـislands، وdriver تاني للداتابيز، وjoins في الـORM، ومقارنة schema. الحاجات دي غايبة عن الكود، مش مخفية ورا flag.</p>
+
+    <p class="next"><a href="internals.html">جوه الإطار</a></p>
+  </main>
+</div>
+
+<footer class="footer">
+  <img class="company-logo" src="../brand/ziaddevs-logo.jpg" alt="ZiadDevs" width="20" height="20">KernixJS 0.30.4 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  <span class="company-line">Built by <a href="about.html">ZiadDevs</a></span>
+</footer>
+
+</body>
+</html>

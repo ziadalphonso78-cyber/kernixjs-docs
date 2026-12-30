@@ -449,6 +449,19 @@ dl.props dd { margin: 0.15rem 0 0 1.1rem; font-size: 0.92rem; color: var(--fg-mu
 
 /* ---------- footer ---------- */
 
+.footer .company-logo {
+  height: 20px;
+  width: auto;
+  vertical-align: middle;
+  margin-inline-end: 0.45rem;
+}
+
+.footer .company-line {
+  display: block;
+  margin-top: 0.5rem;
+}
+
+
 .footer {
   border-top: 1px solid var(--line);
   padding: 1.6rem 2.75rem 2.4rem;
@@ -617,3 +630,12 @@ dl.props dd { margin: 0.15rem 0 0 1.1rem; font-size: 0.92rem; color: var(--fg-mu
 
 /* the mark's darkest facets sit close to the dark background; lift them a little */
 [data-theme="dark"] .brand-logo { filter: brightness(1.22) saturate(1.05); }
+
+/* ---------- about ---------- */
+
+.about-logo {
+  display: block;
+  width: 200px;
+  height: auto;
+  margin: 1.2rem 0 2rem;
+}

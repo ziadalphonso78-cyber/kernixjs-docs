@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>جوه الإطار — KernixJS</title>
+<meta name="description" content="لمطوري الإطار: الطبقات وقاعدة الاعتماديات، ودورة الطلب، ومكان التعديل، والاختبار، والنشر، والـconventions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../kernix-docs.css">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli|database|conditionals|events|live)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|database|conditionals|events|live)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<script src="../kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.30.4</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">التثبيت</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="../internals.html" hreflang="en" lang="en" title="English" aria-label="Switch to English">EN</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="تبديل المظهر">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">البداية</p>
+      <ul>
+        <li><a href="index.html">نظرة عامة</a></li>
+        <li><a href="index.html#install">التثبيت</a></li>
+        <li><a href="vite.html">التركيب مع Vite</a></li>
+        <li><a href="index.html#first-page">أول صفحة لك</a></li>
+        <li><a href="index.html#status">ما يعمل</a></li>
+        <li><a href="about.html">عن الشركة</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">الدليل</p>
+      <ul>
+        <li><a href="guide.html#project">هيكل المشروع</a></li>
+        <li><a href="guide.html#requests">كيف يُنفَّذ الطلب</a></li>
+        <li><a href="guide.html#routing">التوجيه</a></li>
+        <li><a href="guide.html#actions">actions والنماذج</a></li>
+        <li><a href="guide.html#layouts">layouts وقشرة HTML</a></li>
+        <li><a href="guide.html#css">استيراد CSS</a></li>
+        <li><a href="guide.html#sessions">الجلسات وCSRF</a></li>
+        <li><a href="guide.html#errors">صفحات الأخطاء</a></li>
+        <li><a href="guide.html#modes">static وhybrid وSPA</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">المرجع</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="cli.html#config">الإعدادات</a></li>
+        <li><a href="database.html">قاعدة البيانات</a></li>
+        <li><a href="reconciliation.html">الـreconciliation</a></li>
+        <li><a href="map.html">الخريطة</a></li>
+        <li><a class="active" href="internals.html">جوه الإطار</a></li>
+        <li><a href="api.html">API</a></li>
+        <li><a href="api.html#runtime">runtime</a></li>
+        <li><a href="api.html#client">client runtime</a></li>
+        <li><a href="api.html#server">server</a></li>
+        <li><a href="api.html#types">الأنواع</a></li>
+        <li><a href="api.html#errors">الأخطاء</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">اللغة</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="language.html#aml">AML</a></li>
+        <li><a href="conditionals.html">مساعدات الـbuilder</a></li>
+        <li><a href="conditionals.html#conditional">الشروط (Conditional)</a></li>
+        <li><a href="conditionals.html#reactive">toggle (Reactive)</a></li>
+        <li><a href="conditionals.html#mapping">aml.map (Mapping)</a></li>
+        <li><a href="events.html">الأحداث ودورة الحياة</a></li>
+        <li><a href="live.html">المناطق الحيّة</a></li>
+        <li><a href="state.html">الحالة (State)</a></li>
+        <li><a href="computed.html">computed و effect</a></li>
+        <li><a href="language.html#boundaries">الصياغة المرفوضة</a></li>
+        <li><a href="language.html#typescript">TypeScript (اختياري)</a></li>
+        <li><a href="language.html#decorators">الديكوريتورز</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="content">
+    <h1>جوه الإطار</h1>
+    <p class="lead">للناس اللي بتشتغل على KernixJS نفسه: الطبقات، ودورة الطلب، ومكان أي تعديل، وإزاي تختبره، وإزاي النسخة بتطلع.</p>
+
+    <h2 id="layers">الطبقات وقاعدة الاعتماديات</h2>
+
+    <div class="code">
+      <div class="code-label"><span>الاستيراد في اتجاه واحد</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>language   ->  لا شيء من الإطار
+runtime    ->  reactivity
+rendering  ->  runtime, language
+build      ->  language, rendering, core
+server     ->  runtime, rendering, language, core, db
+cli        ->  build, server, core, db, orm, language
+db, orm    ->  لا شيء من الإطار (pg اختيارية)
+core       ->  language، لفئات الأخطاء</code></pre>
+    </div>
+
+    <p>الطبقة الأدنى ما تستوردش الأعلى أبدًا. <code>runtime</code> ما يعرفش إن فيه سيرفر، و<code>language</code> ما تستوردش حاجة من الإطار، و<code>db</code> و<code>orm</code> ما يعرفوش إن فيه سيرفر. لو تعديل احتاج استيرادًا معاكسًا، فالجزء المشترك مكانه الطبقة الأدنى.</p>
+
+    <h2 id="lifecycle">طلب واحد، خطوة بخطوة</h2>
+
+    <ol>
+      <li><strong>التحليل</strong> - <code>Server.js</code> بيقرا الـURL والـmethod والـquery. و<code>OPTIONS</code> بيترد هنا بـ<code>Allow</code> بتاع المسار.</li>
+      <li><strong>الـhooks</strong> - <code>onRequest</code>، بعده <code>middleware</code> كسلسلة <code>(ctx, next)</code>، وبعده <code>onResponse</code> لما البودي يبقى معروف. الـcontext فيه <code>request</code> و<code>method</code> و<code>pathname</code> و<code>url</code> و<code>rawUrl</code> و<code>query</code> و<code>session</code> و<code>setHeader</code> و<code>getHeader</code>.</li>
+      <li><strong>الـsession</strong> - <code>Session.js</code> بيقرا الكوكي الموقّعة ويتحقق منها ويحمّل السجل من الـstore. الكوكي بتتقرر في <code>finish()</code>، فالـsession المدمّرة بتبعت كوكي ممسوحة مش مفيش كوكي.</li>
+      <li><strong>التوجيه</strong> - <code>findPage</code> أو <code>findAction</code>؛ المسار الثابت بيغلب الديناميكي؛ والمسار اللي action ومش صفحة بيرد على <code>GET</code> بـ<code>405</code> مش <code>404</code>.</li>
+      <li><strong>الصفحة</strong> - الموديول بيتحمّل، و<code>load(ctx)</code> بتشتغل بـ<code>params</code> و<code>query</code> و<code>session</code> و<code>db</code> و<code>request</code> و<code>url</code>، وبعدها التصدير الافتراضي بيبني الشجرة. و<code>db</code> على السيرفر بس وما يوصلش للـpayload.</li>
+      <li><strong>الرندر</strong> - الشجرة بتتحول لسترينج، والـlayout بيلفّها، وشل المستند بيتعبّى، وpayload البيانات بيتكتب.</li>
+      <li><strong>الرد</strong> - الحالة، والهيدرز اللي الـhook ضافها، وهيدرز الإطار، والبودي.</li>
+    </ol>
+
+    <h2 id="write">كتابة واحدة في المتصفح</h2>
+
+    <div class="code">
+      <div class="code-label"><span>الـturn</span><button class="copy-btn" type="button">copy</button></div>
+      <pre><code>aml.state setter
+  -> state registry بيسجل المفتاح
+  -> الـbatch (بيفتحه aml.reconcile، أو turn عادي)
+  -> الـscheduler بيفرّغ مرة واحدة في الميكروتاسك الجاي
+  -> الـlive regions المرتبطة بالمفتاح بتعيد رسم نطاقها بس
+  -> page scope بيعدّل الصفحة: استبدال افتراضيًا، وتعديل لما يكون فيه key</code></pre>
+    </div>
+
+    <p>والـhydration النص التاني: <code>hydrate</code> بيتبنّى DOM السيرفر بدل ما يستبدله، وبعدها موديول الدخول بينشئ الـstore والـevent hub ودورة الحياة والـlive regions والـrefs وstate registry وeffect registry وreconciliation scope وpage scope، وبيسلّمهم كلهم للـbuilder.</p>
+
+    <h2 id="where">التعديل مكانه فين</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>التعديل عن</th><th>مكانه</th><th>ومحتاج</th></tr></thead>
+        <tbody>
+          <tr><td>صيغة مقبولة جديدة</td><td><code>src/language/</code></td><td>تيست بيقبلها وتيست بيرفضها بالرسالة</td></tr>
+          <tr><td>سلوك الـbuilder</td><td><code>src/runtime/aml.js</code></td><td>تيست في <code>aml</code> وتعديل في الأنواع</td></tr>
+          <tr><td>اللي الـturn بيعمله</td><td><code>src/reactivity/</code> و<code>reconcile-scope.js</code></td><td>تيست لسجلات التغيير</td></tr>
+          <tr><td>اللي الصفحة بتعدّله</td><td><code>src/runtime/page-scope.js</code></td><td>تيست page scope</td></tr>
+          <tr><td>HTML أو الـhydration</td><td><code>src/rendering/</code> و<code>hydrate.js</code></td><td>فحص في متصفح حقيقي</td></tr>
+          <tr><td>طلب أو هيدر أو حالة</td><td><code>src/server/Server.js</code></td><td>تيست على مستوى fetch</td></tr>
+          <tr><td>ناتج بناء</td><td><code>src/build/</code></td><td>تيست بناء على مشروع مؤقت</td></tr>
+          <tr><td>مفتاح إعدادات</td><td><code>src/core/Config.js</code></td><td>تحقق، وتيست إعدادات، وجدول الدوكس</td></tr>
+          <tr><td>الداتابيز</td><td><code>src/db/</code> و<code>src/orm/</code></td><td>تيست بيتخطى لو <code>pg</code> مش موجود</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="add">إضافة ميزة</h2>
+
+    <ol>
+      <li>حدّد الطبقة من الجدول اللي فوق.</li>
+      <li>اللغة: token وlexer وعقدة parser وanalyzer وgenerator، وسطر في صفحة القواعد.</li>
+      <li>الرانتايم: دالة حقيقية على prototype الـ<code>AML</code>، والـregistry متسلّم في <strong>كل</strong> مكان بيتعمل فيه builder - <code>createAML</code> و<code>defineAML</code> ومسار المكوّن ومسار الـshell وموديول الدخول. أي تسليم ناقص بيقسّم الحالة من غير أي خطأ.</li>
+      <li>البناء أو السيرفر: الناتج الجديد بيتكتب في <code>buildProject</code> ويتسجل في <code>routes.json</code>؛ وصفحة حالة جديدة بتمر على مسار الحالات في <code>Server.js</code>.</li>
+      <li>الأنواع: <code>types/index.d.ts</code> مكتوبة بالإيد وبتتغير في نفس الـcommit.</li>
+      <li>التيستات: unit، وعلى مستوى fetch، وفحص متصفح لما حالة الـDOM تهم.</li>
+      <li>الدوكس: صفحة الريبو، والخريطة، وموقع الدوكس باللغتين، ومدخل الـCHANGELOG.</li>
+    </ol>
+
+    <h2 id="tests">الاختبار</h2>
+
+    <p><code>npm test</code> بيشغّل <code>node --test tests/*.test.js</code>. مفيش إعدادات runner ومفيش مكتبة mocking. تيست البناء بيعمل مشروع في مجلد مؤقت وبيتحقق من <code>.kernix/</code>؛ وتيست الـfetch بيشغّل <code>createServer</code> على بورت 0 وبيتحقق من الحالة والهيدرز والبودي؛ وتيست الداتابيز بيتخطى لو <code>pg</code> مش متثبت؛ و<code>tests/browser/hydration-check.mjs</code> بيسوق Chrome حقيقي للتحقق من الـfocus والنص المكتوب وهوية الـnode.</p>
+
+    <p>كل تيست ميزة بيغطي المسار المقبول، ومسار الرفض برسالته، والحدود: ليستة فاضية، عنصر واحد، مفتاح مكرر، ترانزاكشن متداخلة، مفتاح إعدادات ناقص.</p>
+
+    <h2 id="release">نشر نسخة</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>السطح</th><th>إزاي</th></tr></thead>
+        <tbody>
+          <tr><td>npm <code>kernixjs</code></td><td><code>npm publish</code>؛ الـregistry بيرد <code>202</code> والنسخة بتظهر بعد دقيقة أو دقيقتين</td></tr>
+          <tr><td>ريبو <code>kernixjs</code></td><td>المصدر و<code>docs/</code> والـREADME والـCHANGELOG على <code>main</code></td></tr>
+          <tr><td><code>kernixjs-docs</code></td><td>صفحات إنجليزي وعربي، والـnav، وشارة النسخة والفوتر</td></tr>
+          <tr><td><code>kernixjs-shop-demo</code></td><td>تثبيت النسخة، وبناء، ودفع؛ Render بيعيد النشر</td></tr>
+          <tr><td><code>phoedit</code></td><td>نفس الخطوات</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>قبل التقرير: <code>dist-tags</code> بيوري النسخة <code>latest</code>، والموقعين على Render بيردوا بـ<code>x-kernixjs-version</code>، وكل صفحة دوكس جديدة بترجّع 200 وبتترندر في متصفح حقيقي باللغتين، و<code>npm test</code> أخضر بالعدد اللي التقرير بيقوله. التثبيت المحلي ممكن يجيب نسخة قديمة، فالفحص محتاج <code>npm cache clean --force</code> و<code>--prefer-online</code>.</p>
+
+    <h2 id="conventions">الـconventions</h2>
+
+    <ul>
+      <li>الملف بيتسمى باللي بيصدّره؛ والكلاس <code>PascalCase</code>، والـfactory <code>createX</code>، والمساعد <code>verbNoun</code>.</li>
+      <li>ES modules بس، مسافتين، semicolons، علامات تنصيص فردية. و<code>const</code> افتراضيًا.</li>
+      <li>guard clauses في أول الدالة؛ وearly return بدل التداخل.</li>
+      <li>مفيش dependency مش معلنة؛ صفر dependencies مفروضة، وكل driver peer dependency اختيارية بتتحمّل بكسل.</li>
+      <li>الخطأ بيترمى برسالة محدّدة المكان، مش بيتسجل ويتبلع.</li>
+      <li>التعديل breaking لما يشيل أو يغيّر اسم تصدير أو دالة أو مفتاح أو أمر، أو يغيّر معنى خيار أو افتراضيه، أو يكسر <code>routes.json</code> لسيرفر أقدم، أو يكسر hydration لعميل مبني قبل كده، أو يضيف peer dependency أو يرفع حد Node. والـbreaking مش بيتنشر في patch أبدًا، وبيسيب الشكل القديم نسخة minor واحدة لو ممكن، وبيتوثّق قبل/بعد.</li>
+    </ul>
+
+    <p class="next"><a href="map.html">خريطة الأنظمة</a></p>
+  </main>
+</div>
+
+<footer class="footer">
+  <img class="company-logo" src="../brand/ziaddevs-logo.jpg" alt="ZiadDevs" width="20" height="20">KernixJS 0.30.4 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  <span class="company-line">Built by <a href="about.html">ZiadDevs</a></span>
+</footer>
+
+</body>
+</html>
