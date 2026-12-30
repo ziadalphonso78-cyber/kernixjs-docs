@@ -209,6 +209,18 @@ code, pre, kbd, samp {
   padding-left: 0.55rem;
   border-left: 1px solid var(--line);
 }
+.sidebar details > summary {
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.78rem;
+  color: var(--fg-muted);
+  padding: 0.12rem 0.55rem;
+  margin-left: 0.1rem;
+}
+.sidebar details > summary::-webkit-details-marker { display: none; }
+.sidebar details > summary::before { content: "▸ "; }
+.sidebar details[open] > summary::before { content: "▾ "; }
+.sidebar details > summary:hover { color: var(--fg); }
 .sidebar ul.sub li a {
   font-size: 0.79rem;
   padding: 0.12rem 0.5rem;
