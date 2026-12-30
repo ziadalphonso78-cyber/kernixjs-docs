@@ -178,7 +178,13 @@ const plain = aml.genId();
 // text after the number: _r3_row_, _r4_row_
 const id = aml.genId('row', false);
 aml.tr({ id }, () =&gt; aml.td({}, 'first'));</code></pre>
-      <p>The counter belongs to the page render: it starts at 1 on the server render and again on the browser render, so both sides generate the same ids and hydration adopts the server's markup instead of rebuilding it. A random id would render fine on the server and mismatch in the browser.</p>
+      <p>Inside <code>aml.map</code> with a <code>key</code>, the item's key replaces the number, so an item keeps its id when the list is reordered, when an earlier item is removed, or when one is inserted in the middle. The shape is the same with <code>k</code> in place of <code>r</code>: <code>_ka_</code>, <code>_field_ka_</code>, <code>_ka_field_</code>. <code>k</code> keeps a numeric key from landing on the same string as a counted id (<code>_r1_</code>). A key that is not safe in an id is cleaned: <code>a b/c</code> becomes <code>a-b-c</code>. Two <code>genId()</code> calls inside the same item need different text, since the key alone cannot tell them apart.</p>
+      <pre><code>aml.map(items, (item) =&gt; {
+  const id = aml.genId('row');       // '_row_ka_', '_row_kb_', ...
+  aml.label({ htmlFor: id }, item.name);
+  aml.input({ id });
+}, { key: (item) =&gt; item.id });</code></pre>
+      <p>The counter belongs to the page render: it starts at 1 on the server render and again on the browser render, so both sides generate the same ids and hydration adopts the server's markup instead of rebuilding it. A random id would render fine on the server and mismatch in the browser. An id also stays with its element for the life of the page: the number belongs to the <code>genId()</code> call, not to the order elements happen to be created in, so an element added or removed elsewhere does not renumber its neighbours and a live region that re-renders writes back the ids the server wrote.</p>
     </div>
 
 
