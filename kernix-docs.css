@@ -155,7 +155,7 @@ code, pre, kbd, samp {
   align-self: start;
   height: calc(100vh - var(--header-h));
   overflow-y: auto;
-  padding: 1.4rem 1rem 2.5rem 1.25rem;
+  padding: 1.1rem 1rem 2.5rem 1.25rem;
   border-right: 1px solid var(--line);
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
@@ -164,7 +164,7 @@ code, pre, kbd, samp {
 .sidebar::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
 .sidebar::-webkit-scrollbar-track { background: transparent; }
 
-.nav-group + .nav-group { margin-top: 0.9rem; }
+.nav-group + .nav-group { margin-top: 0.7rem; }
 
 .nav-title {
   font-size: 0.7rem;
@@ -172,7 +172,7 @@ code, pre, kbd, samp {
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--fg-muted);
-  margin: 0 0 0.3rem 0.55rem;
+  margin: 0 0 0.22rem 0.55rem;
 }
 
 .sidebar ul {
@@ -183,7 +183,7 @@ code, pre, kbd, samp {
 
 .sidebar li a {
   display: block;
-  padding: 0.16rem 0.55rem;
+  padding: 0.12rem 0.55rem;
   border-radius: 7px;
   color: var(--fg-muted);
   font-size: 0.86rem;
