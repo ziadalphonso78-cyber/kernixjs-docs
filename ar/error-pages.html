@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>صفحات الأخطاء — KernixJS</title>
+<meta name="description" content="aml.provide وaml.use: fragment بيرفع قيمة لتحت الشجرة، من غير غلاف يتاخد في الهيدريشن.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../kernix-docs.css?v=7">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli|database|conditionals|events|live|rate-limiting|context)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|database|conditionals|events|live|rate-limiting|context)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<script src="../kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.32.1</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">التثبيت</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="../error-pages.html" hreflang="en" lang="en" title="English" aria-label="Switch to English">EN</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="تبديل المظهر">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">البداية</p>
+      <ul>
+        <li><a href="index.html">نظرة عامة</a></li>
+        <li><a href="vite.html">التركيب مع Vite</a></li>
+        <li><a href="about.html">عن الشركة</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">الدليل</p>
+      <ul>
+        <li><a href="guide.html">الدليل</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">المرجع</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="database.html">قاعدة البيانات</a></li>
+        <li><a href="reconciliation.html">الـreconciliation</a></li>
+        <li><a href="rate-limiting.html">حد المعدّل</a></li>
+        <li><a href="context.html">الـcontext</a></li>
+        <li><a href="performance.html">الأداء</a></li>
+        <li><a class="active" href="error-pages.html">صفحات الأخطاء</a></li>
+        <li><a href="map.html">الخريطة</a></li>
+        <li><a href="internals.html">جوه الإطار</a></li>
+        <li><a href="api.html">API</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">اللغة</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="conditionals.html">مساعدات الـbuilder</a></li>
+        <li><a href="events.html">الأحداث ودورة الحياة</a></li>
+        <li><a href="live.html">المناطق الحيّة</a></li>
+        <li><a href="state.html">الحالة (State)</a></li>
+        <li><a href="computed.html">computed و effect</a></li>
+      </ul>
+    </div>
+  </nav>
+
+    <main class="content">
+    <h1>صفحات الأخطاء</h1>
+    <p class="lead">كل حالة بيرد بيها السيرفر ليها صفحة جوه الفريمورك: مفيش حاجة تتكتب ولا تتظبط، وصفحتك الخاصة لسه بتغلب.</p>
+
+    <h2 id="built-in">اللي جوه الفريمورك</h2>
+
+    <p>المشروع اللي مفيهوش ولا صفحة خطأ لسه بيرد على عنوان غلط، أو فورم مرفوض، أو رندر فشل، بصفحة كاملة: الحالة، واللي حصل، واللي تعمله، ولينك رجوع. مفيش حاجة فيها جاية من المشروع، فبتظهر حتى لو الـlayout نفسه هو اللي فشل.</p>
+
+    <table>
+      <thead>
+        <tr><th>الحالة</th><th>امتى بتظهر</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>400</code></td><td>طلب مش مفهوم</td></tr>
+        <tr><td><code>401</code></td><td>صفحة محتاجة جلسة مسجّلة</td></tr>
+        <tr><td><code>403</code></td><td>POST مرفوض من CSRF، أو صفحة المشروع رفضها</td></tr>
+        <tr><td><code>404</code></td><td>مسار مش مطابق لأي صفحة</td></tr>
+        <tr><td><code>405</code></td><td>مسار موجود بس مش للطريقة دي؛ والـ<code>Allow</code> مكتوب على الصفحة</td></tr>
+        <tr><td><code>406</code></td><td>صيغة مش ممكن تتبعت بيها الصفحة</td></tr>
+        <tr><td><code>413</code></td><td>جسم الطلب أكبر من 1 ميجا</td></tr>
+        <tr><td><code>415</code></td><td>نوع محتوى السيرفر مش بيقراه</td></tr>
+        <tr><td><code>429</code></td><td>نافذة الـrate limiter خلصت</td></tr>
+        <tr><td><code>500</code></td><td>صفحة أو action أو layout رمى خطأ</td></tr>
+        <tr><td><code>503</code></td><td>سيرفر مش قادر يرد لسه</td></tr>
+      </tbody>
+    </table>
+
+    <p>كلهم بالعربي والإنجليزي، وبيتبعوا اللغة اللي المشروع بيطلبها.</p>
+
+    <h2 id="config">الإعداد</h2>
+
+    <div class="code">
+<pre><code>// kernix.config.js
+export default {
+  errors: {
+    lang: 'ar',              // 'en' (افتراضي) أو 'ar' — والعربي بيحدد dir="rtl"
+    brand: 'PhoEdit',        // الاسم على الصفحة؛ الافتراضي "KernixJS v&lt;version&gt;"
+    home: '/',               // مكان الزرار
+    homeLabel: 'رجوع للبداية',
+    accent: '#0b6b5e',       // لون الـaccent
+    showDetail: true         // يعرض ستاك الخطأ في التطوير
+  }
+};</code></pre>
+    </div>
+
+    <p>كل الحقول اختيارية. الـbrand الافتراضي فيه نسخة الفريمورك نفسها، بتتقرا من الـ<code>package.json</code> بتاعه، فالصفحة بتقول أنهي إصدار رد من غير ما حد يحدّث نص. و<code>errors: false</code> بيقفل الصفحات دي ويرجّع الرندر القديم جوه الـlayout.</p>
+
+    <h2 id="own-page">صفحتك الخاصة بتغلب</h2>
+
+    <p>حط الصفحة مكان الصفحات وهى اللي تظهر:</p>
+
+    <div class="code">
+<pre><code>src/pages/404.kjs
+src/pages/403.kjs
+src/pages/405.kjs
+src/pages/500.kjs</code></pre>
+    </div>
+
+    <p>الصفحة دي بتترندر في الـlayout بتاع المشروع ومعاها <code>ctx.error</code>. وتقدر تستبدل حالة واحدة وتسيب الباقي افتراضي — مش كل حاجة أو لا شيء.</p>
+
+    <h2 id="environments">التطوير والإنتاج</h2>
+
+    <p>الصفحة واحدة في الحالتين، اللي بيتغير هو التفاصيل. في التطوير الـ<code>500</code> بتحمل ستاك الخطأ جوه <code>&lt;details&gt;</code> مفتوح، فتقدر تقرا الغلط من غير التيرمنال. وفي الإنتاج الستاك مش بيتبعت للبراوزر خالص.</p>
+
+    <h2 id="static">static وhybrid وSPA</h2>
+
+    <p>بناء <code>static</code> أو <code>hybrid</code> بيكتب <code>404.html</code> في جذر <code>.kernix/public</code>، وهو المكان اللي GitHub Pages وNetlify وCloudflare Pages بيدوّروا فيه على المسار الناقص. ولو المشروع عنده <code>pages/404.kjs</code> بيتنسخ هو بدل الافتراضي. وفي <code>hybrid</code> و<code>spa</code> السيرفر بيرد بنفس الصفحات الافتراضية.</p>
+
+    </main>
+</div>
+
+<footer class="footer">
+  <img class="company-logo" src="../brand/ziaddevs-logo.jpg" alt="ZiadDevs" width="20" height="20">KernixJS 0.32.1 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  <span class="company-line">Built by <a href="about.html">ZiadDevs</a></span>
+</footer>
+
+</body>
+</html>

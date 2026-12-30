@@ -36,7 +36,7 @@
 
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.31.2</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.32.1</span></a>
   <div class="topbar-links">
     <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
     <a class="hide-sm" href="index.html#install">Install</a>
@@ -70,6 +70,7 @@
         <li><a href="rate-limiting.html">Rate limiting</a></li>
         <li><a href="context.html">Context</a></li>
         <li><a class="active" href="performance.html">Performance</a></li>
+        <li><a href="error-pages.html">Error pages</a></li>
         <li><a href="map.html">Map</a></li>
         <li><a href="internals.html">Internals</a></li>
         <li><a href="api.html">API</a></li>
@@ -90,11 +91,11 @@
 
     <main class="content">
     <h1>Performance</h1>
-    <p class="lead">What a request costs, where the time went, and what 0.31.2 changed.</p>
+    <p class="lead">What a request costs, where the time went, and what 0.32.1 changed.</p>
 
     <h2 id="sessions">The session fast path</h2>
 
-    <p>A session used to cost every request something, even a request for a stylesheet. Three things changed in 0.31.2:</p>
+    <p>A session used to cost every request something, even a request for a stylesheet. Three things changed in 0.32.1:</p>
 
     <ul>
       <li><strong>The directory is created once.</strong> The session store prepares its directory, drops what expired and starts its sweep timer when the server starts, not on every write.</li>
@@ -110,7 +111,7 @@
 
     <table>
       <thead>
-        <tr><th>Request</th><th>0.31.0</th><th>0.31.2</th><th>Change</th></tr>
+        <tr><th>Request</th><th>0.31.0</th><th>0.32.1</th><th>Change</th></tr>
       </thead>
       <tbody>
         <tr><td>A page, first visit (no cookie)</td><td>3,603 req/s</td><td>8,083 req/s</td><td>+124%</td></tr>
@@ -121,7 +122,7 @@
       </tbody>
     </table>
 
-    <p>The same load test left <strong>111,956 session files</strong> behind on 0.31.0 and <strong>none</strong> on 0.31.2, which matters as much as the throughput: a crawler that sends no cookie used to fill the disk.</p>
+    <p>The same load test left <strong>111,956 session files</strong> behind on 0.31.0 and <strong>none</strong> on 0.32.1, which matters as much as the throughput: a crawler that sends no cookie used to fill the disk.</p>
 
     <p class="muted">These numbers come from a single shared core in a container, not from a production server. The ratios between the two versions are the part to trust; the absolute figures move with the machine.</p>
 
@@ -149,7 +150,7 @@
 </div>
 
 <footer class="footer">
-  <img class="company-logo" src="brand/ziaddevs-logo.jpg" alt="ZiadDevs" width="20" height="20">KernixJS 0.31.2 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  <img class="company-logo" src="brand/ziaddevs-logo.jpg" alt="ZiadDevs" width="20" height="20">KernixJS 0.32.1 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
   <span class="company-line">Built by <a href="about.html">ZiadDevs</a></span>
 </footer>
 

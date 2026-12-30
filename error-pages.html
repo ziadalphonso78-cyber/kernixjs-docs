@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Error pages — KernixJS</title>
+<meta name="description" content="aml.provide and aml.use: a fragment that carries a value down the tree, with no wrapper to hydrate.">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli|database|conditionals|events|live|rate-limiting|context)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|database|conditionals|events|live|rate-limiting|context)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="kernix-docs.css?v=7">
+<script src="kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.32.1</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">Install</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="ar/error-pages.html" hreflang="ar" lang="ar" title="العربية" aria-label="Switch to Arabic">ع</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="Toggle theme">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">Start</p>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="vite.html">Install with Vite</a></li>
+        <li><a href="about.html">About</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Guide</p>
+      <ul>
+        <li><a href="guide.html">Guide</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Reference</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="database.html">Database</a></li>
+        <li><a href="reconciliation.html">Reconciliation</a></li>
+        <li><a href="rate-limiting.html">Rate limiting</a></li>
+        <li><a href="context.html">Context</a></li>
+        <li><a href="performance.html">Performance</a></li>
+        <li><a class="active" href="error-pages.html">Error pages</a></li>
+        <li><a href="map.html">Map</a></li>
+        <li><a href="internals.html">Internals</a></li>
+        <li><a href="api.html">API</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Language</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="conditionals.html">Builder helpers</a></li>
+        <li><a href="events.html">Events and lifecycle</a></li>
+        <li><a href="live.html">Live regions</a></li>
+        <li><a href="state.html">State</a></li>
+        <li><a href="computed.html">computed and effect</a></li>
+      </ul>
+    </div>
+  </nav>
+
+    <main class="content">
+    <h1>Error pages</h1>
+    <p class="lead">Every status the server can answer with a page has one built in: nothing to write, nothing to style, and your own page still wins.</p>
+
+    <h2 id="built-in">What is built in</h2>
+
+    <p>A project with no error page of its own still answers a mistyped URL, a rejected form and a failed render with a finished page: the status, what happened, what to do next, and a link home. Nothing in it comes from the project, so it renders even when the project's layout is what failed.</p>
+
+    <table>
+      <thead>
+        <tr><th>Status</th><th>When it is answered</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>400</code></td><td>a request that could not be read</td></tr>
+        <tr><td><code>401</code></td><td>a page that needs a signed-in session</td></tr>
+        <tr><td><code>403</code></td><td>a rejected cross-site POST, or a page the project refused</td></tr>
+        <tr><td><code>404</code></td><td>a path that matches no page</td></tr>
+        <tr><td><code>405</code></td><td>a path that exists but not for that method; the <code>Allow</code> header is listed on the page</td></tr>
+        <tr><td><code>406</code></td><td>a format the page cannot be sent in</td></tr>
+        <tr><td><code>413</code></td><td>a body over 1 MB</td></tr>
+        <tr><td><code>415</code></td><td>a content type the server does not read</td></tr>
+        <tr><td><code>429</code></td><td>the rate limiter's window is used up</td></tr>
+        <tr><td><code>500</code></td><td>a page, action or layout that threw</td></tr>
+        <tr><td><code>503</code></td><td>a server that cannot answer yet</td></tr>
+      </tbody>
+    </table>
+
+    <p>Every one of them is in English and in Arabic, and follows the language the project asks for.</p>
+
+    <h2 id="config">The config</h2>
+
+    <div class="code">
+<pre><code>// kernix.config.js
+export default {
+  errors: {
+    lang: 'ar',              // 'en' (default) or 'ar'; Arabic also sets dir="rtl"
+    brand: 'PhoEdit',        // the name on the page; defaults to "KernixJS v&lt;version&gt;"
+    home: '/',               // where the button goes
+    homeLabel: 'رجوع للبداية', // defaults to the language's own label
+    accent: '#0b6b5e',       // the accent colour, hex
+    showDetail: true         // show the error's stack in development
+  }
+};</code></pre>
+    </div>
+
+    <p>Every field is optional. The default brand carries the framework's own version, read from its <code>package.json</code>, so the page says which release answered without anybody updating a string. <code>errors: false</code> turns the built-in pages off and the server goes back to rendering <code>&lt;main class="kernix-status"&gt;</code> through the project's layout.</p>
+
+    <h2 id="own-page">Your own page wins</h2>
+
+    <p>Put the page where pages live and it is used instead:</p>
+
+    <div class="code">
+<pre><code>src/pages/404.kjs
+src/pages/403.kjs
+src/pages/405.kjs
+src/pages/500.kjs</code></pre>
+    </div>
+
+    <p>That page renders through the project's layout with <code>ctx.error</code> set. A project can replace one status and keep the built-in pages for the rest; there is no all-or-nothing switch.</p>
+
+    <h2 id="environments">Development and production</h2>
+
+    <p>The page is the same in both; only the detail changes. In development a <code>500</code> carries the error's stack inside a <code>&lt;details&gt;</code> element that is open, so the failure is readable without the terminal. In production the stack is never sent to the browser, and the page says the error is in the server log.</p>
+
+    <h2 id="static">Static, hybrid and SPA</h2>
+
+    <p>A <code>static</code> or <code>hybrid</code> build writes <code>404.html</code> at the root of <code>.kernix/public</code>, which is where GitHub Pages, Netlify and Cloudflare Pages look for a missing path. A project's own <code>pages/404.kjs</code> is copied there instead of the built-in page. In <code>hybrid</code> and <code>spa</code> modes the running server answers with the same built-in pages as <code>mpa</code>.</p>
+
+    </main>
+</div>
+
+<footer class="footer">
+  <img class="company-logo" src="brand/ziaddevs-logo.jpg" alt="ZiadDevs" width="20" height="20">KernixJS 0.32.1 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  <span class="company-line">Built by <a href="about.html">ZiadDevs</a></span>
+</footer>
+
+</body>
+</html>
