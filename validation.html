@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validation — KernixJS</title>
+<meta name="description" content="Server-side validation with v and validate, and export const schema on an action: 422, the messages, and the values that failed.">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli|database|conditionals|events|live|rate-limiting|context|auth|validation)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|database|conditionals|events|live|rate-limiting|context|auth|validation)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="kernix-docs.css?v=7">
+<script src="kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.32.1</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">Install</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="ar/validation.html" hreflang="ar" lang="ar" title="العربية" aria-label="Switch to Arabic">ع</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="Toggle theme">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">Start</p>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="vite.html">Install with Vite</a></li>
+        <li><a href="about.html">About</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Guide</p>
+      <ul>
+        <li><a href="guide.html">Guide</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Reference</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="database.html">Database</a></li>
+        <li><a href="reconciliation.html">Reconciliation</a></li>
+        <li><a href="rate-limiting.html">Rate limiting</a></li>
+        <li><a href="context.html">Context</a></li>
+        <li><a href="performance.html">Performance</a></li>
+        <li><a href="error-pages.html">Error pages</a></li>
+        <li><a href="auth.html">Auth</a></li>
+        <li><a class="active" href="validation.html">Validation</a></li>
+        <li><a href="map.html">Map</a></li>
+        <li><a href="internals.html">Internals</a></li>
+        <li><a href="api.html">API</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Language</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="conditionals.html">Builder helpers</a></li>
+        <li><a href="events.html">Events and lifecycle</a></li>
+        <li><a href="live.html">Live regions</a></li>
+        <li><a href="state.html">State</a></li>
+        <li><a href="computed.html">computed and effect</a></li>
+      </ul>
+    </div>
+  </nav>
+
+    <main class="content">
+    <h1>Validation</h1>
+    <p class="lead">A form arrives as strings, and a string is not a number, not an email address, and not a value a database should keep. Validation is where the server says what each field is, what it accepts, and what to answer when it does not.</p>
+
+    <div class="code">
+<pre><code>import { v, validate } from 'kernixjs/validation';
+
+const signup = v.object({
+  email: v.email(),
+  password: v.string({ min: 8, max: 200 }),
+  age: v.optional(v.number({ min: 13, integer: true })),
+  plan: v.enum(['free', 'pro'], { default: 'free' }),
+  tags: v.optional(v.array(v.string({ max: 20 }), { max: 5 })),
+  terms: v.boolean({ accepted: true })
+});
+
+const { ok, value, errors } = validate(signup, form);</code></pre>
+    </div>
+
+    <p><code>ok</code> is true when nothing failed. <code>value</code> is what the input should become: only the fields the schema names, coerced to their types. <code>errors</code> maps a field path to one message.</p>
+
+    <p>Two properties matter as much as the checks:</p>
+
+    <ul>
+      <li><strong>A field the schema does not name never reaches <code>value</code>.</strong> A form that invents <code>is_admin=true</code> cannot write it, because nothing carries it there.</li>
+      <li><strong>A nested field's path is dotted</strong> (<code>address.city</code>) and an array item's carries its index (<code>tags[0]</code>), so a message lands next to the input it belongs to.</li>
+    </ul>
+
+    <h2 id="fields">Fields</h2>
+
+    <table>
+      <thead>
+        <tr><th>Builder</th><th>Accepts</th><th>Options</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="ext"><code>v.string()</code></td><td>text</td><td><code>min</code>, <code>max</code> (characters, after trimming), <code>trim: false</code>, <code>pattern</code></td></tr>
+        <tr><td class="ext"><code>v.number()</code></td><td>a number or a numeric string</td><td><code>min</code>, <code>max</code>, <code>integer</code></td></tr>
+        <tr><td class="ext"><code>v.boolean()</code></td><td><code>true</code>/<code>false</code>, <code>1</code>/<code>0</code>, <code>'on'</code>, <code>'off'</code>, <code>'true'</code>, <code>'false'</code>, <code>'yes'</code>, <code>'no'</code></td><td><code>accepted</code> (must be <code>true</code>)</td></tr>
+        <tr><td class="ext"><code>v.email()</code></td><td>text with one <code>@</code> and a dot after it</td><td><code>max</code> (254 by default)</td></tr>
+        <tr><td class="ext"><code>v.enum()</code></td><td>one of the listed values</td><td><code>default</code></td></tr>
+        <tr><td class="ext"><code>v.array()</code></td><td>a repeated form name, or a single value</td><td><code>min</code>, <code>max</code> (items)</td></tr>
+        <tr><td class="ext"><code>v.object()</code></td><td>an object</td><td></td></tr>
+        <tr><td class="ext"><code>v.optional()</code></td><td>anything, including nothing</td><td></td></tr>
+        <tr><td class="ext"><code>v.custom()</code></td><td>your own rule</td><td><code>transform</code></td></tr>
+      </tbody>
+    </table>
+
+    <p>Every builder also takes <code>message</code>, which replaces that field's failure message. That is how a project says it in its own language:</p>
+
+    <div class="code">
+<pre><code>const arabic = v.object({
+  email: v.email({ message: 'اكتب بريد إلكتروني صحيح.' }),
+  password: v.string({ min: 8, message: 'الباسورد لازم ٨ حروف على الأقل.' })
+});</code></pre>
+    </div>
+
+    <p>The defaults are plain English (<code>Required.</code>, <code>Must be at least 8 characters.</code>, <code>Enter a valid email address.</code>) and are meant to be overridden for anything a visitor reads.</p>
+
+    <h3>What counts as missing</h3>
+
+    <p><code>undefined</code>, <code>null</code>, and a string that is empty after trimming are all missing. A missing field:</p>
+
+    <table>
+      <thead>
+        <tr><th></th><th></th></tr>
+      </thead>
+      <tbody>
+        <tr><td>has a <code>default</code></td><td>becomes the default</td></tr>
+        <tr><td>is <code>v.optional(...)</code></td><td>becomes <code>undefined</code>, and the key is left out of <code>value</code></td></tr>
+        <tr><td>is <code>v.boolean()</code></td><td>becomes <code>false</code>, which is what an unchecked box sends</td></tr>
+        <tr><td>is <code>v.boolean({ accepted: true })</code></td><td>fails with <code>Must be accepted.</code></td></tr>
+        <tr><td>is anything else</td><td>fails with <code>Required.</code></td></tr>
+      </tbody>
+    </table>
+
+    <h3>Your own check</h3>
+
+    <div class="code">
+<pre><code>const form = v.object({
+  password: v.string({ min: 8 }),
+  confirm: v.custom((value, input) =&gt;
+    value === input.password ? true : 'The two passwords do not match.')
+});</code></pre>
+    </div>
+
+    <p><code>check(value, input)</code> receives the field's raw value and the whole body, so a rule that compares two fields has both. It answers <code>true</code> to pass, or a string to fail with that message; <code>transform(value)</code> turns what passed into what is kept (<code>Number</code>, <code>value.trim().toLowerCase()</code>).</p>
+
+    <p><code>validate()</code> is <strong>synchronous</strong> on purpose. A rule that needs the database ("is this email taken?") belongs in the action, where it can be awaited:</p>
+
+    <div class="code">
+<pre><code>const { ok, value, errors } = validate(signup, form);
+if (!ok) return json({ errors }, 422);
+if (await userExists(value.email)) {
+  return json({ errors: { email: 'That email is already registered.' } }, 422);
+}</code></pre>
+    </div>
+
+    <h2 id="action">On an action: <code>export const schema</code></h2>
+
+    <p>An action that exports a schema has it run before the handler:</p>
+
+    <div class="code">
+<pre><code>// src/actions/signup.js
+import { json, redirect } from 'kernixjs/server';
+import { v } from 'kernixjs/validation';
+import { createUser } from '../lib/users.js';
+
+export const schema = v.object({
+  email: v.email(),
+  password: v.string({ min: 8 })
+});
+
+export default async function signup({ data, form }) {
+  // `data` is validated and coerced; `form` is still the body as it arrived.
+  const user = await createUser({ email: data.email, password: data.password });
+  return redirect('/welcome');
+}</code></pre>
+    </div>
+
+    <p>A body that fails it answers <code>422</code> and the handler never runs:</p>
+
+    <table>
+      <thead>
+        <tr><th>Client</th><th>Answer</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>a JSON client (<code>content-type</code> or <code>accept: application/json</code>)</td><td><code>422</code> with <code>{ "ok": false, "errors": { "email": "Enter a valid email address." } }</code></td></tr>
+        <tr><td>a browser form</td><td>the <code>422</code> status page</td></tr>
+      </tbody>
+    </table>
+
+    <p>The <code>422</code> page receives the messages and the values that failed, so it can render the form again with them:</p>
+
+    <div class="code">
+<pre><code>// src/pages/422.kjs
+import { defineAML } from 'kernixjs/runtime';
+
+export function load({ error }) {
+  const errors = (error &amp;&amp; error.errors) || {};
+  const values = (error &amp;&amp; error.values) || {};
+  return { emailError: errors.email || '', email: values.email || '' };
+}
+
+export default defineAML((aml, { data }) =&gt; {
+  aml.form({ method: 'post', action: '/signup' }, () =&gt; {
+    aml.label({}, 'Email');
+    aml.input({ name: 'email', value: data.email });
+    if (data.emailError) aml.p({ className: 'error' }, data.emailError);
+    aml.button({ type: 'submit' }, 'Create account');
+  });
+});</code></pre>
+    </div>
+
+    <p>Without a <code>pages/422.kjs</code> the framework's built-in <code>422</code> page answers, which says the form did not pass but cannot show the fields: a project that validates a form wants its own page. The built-in one is there so a project that has not written one yet still gets a finished answer.</p>
+
+    <p>An action with no <code>schema</code> is unchanged: <code>data</code> is <code>null</code> and <code>form</code> is what it always was.</p>
+
+    </main>
+</div>
+
+<footer class="footer">
+  <img class="company-logo" src="brand/ziaddevs-logo.jpg" alt="ZiadDevs" width="20" height="20">KernixJS 0.32.1 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  <span class="company-line">Built by <a href="about.html">ZiadDevs</a></span>
+</footer>
+
+</body>
+</html>

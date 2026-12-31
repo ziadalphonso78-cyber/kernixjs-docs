@@ -75,6 +75,7 @@
         <li><a href="performance.html">الأداء</a></li>
         <li><a href="error-pages.html">صفحات الأخطاء</a></li>
         <li><a href="auth.html">المصادقة</a></li>
+        <li><a href="validation.html">التحقق</a></li>
         <li><a href="map.html">الخريطة</a></li>
         <li><a href="internals.html">جوه الإطار</a></li>
         <li><a class="active" href="api.html">API</a></li>
@@ -351,6 +352,39 @@ isResponse(value: unknown): value is KernelResponse</span>
       <h3 id="creatememorysession"><code>createMemorySession(initial)</code></h3>
       <span class="sig">createMemorySession(initial?: Record&lt;string, unknown&gt;): Session</span>
       <p>كائن بشكل جلسة للتصيير وقت البناء، حيث لا يوجد طلب. والتوليد الساكن يستخدمه.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="hashpassword"><code>hashPassword(password, options?)</code> / <code>verifyPassword(password, stored)</code></h3>
+      <span class="sig">hashPassword(password: string, options?: PasswordOptions): Promise&lt;string&gt;
+verifyPassword(password: string, stored: string): Promise&lt;boolean&gt;</span>
+      <p>scrypt من crypto بتاعة Node نفسها، والتكلفة والـsalt جوه القيمة المخزّنة (<code>scrypt$N$r$p$salt$hash</code>). و<code>verifyPassword</code> بترد <code>false</code> لقيمة مش هو اللي كتبها، فسجل تالف بيفشّل تسجيل الدخول بدل الطلب. راجع <a href="auth.html">المصادقة</a>.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="checkauth"><code>checkAuth(requirement, ctx?)</code></h3>
+      <span class="sig">checkAuth(requirement: AuthRequirement, ctx?: AuthContext):
+  Promise&lt;{ ok: boolean; status?: number; reason?: string }&gt;</span>
+      <p>اللي السيرفر بيشغّله لـ<code>export const auth</code>. بيرد <code>{ ok: false, status: 401 }</code> لزائر مش مسجّل، و<code>403</code> لمستخدم مسجّل رفضته القاعدة.</p>
+    </div>
+
+    <h2 id="validation">التحقق</h2>
+
+    <p>بتُستورد في الـactions من <code>kernixjs/validation</code>، أو <code>v</code> و<code>validate</code> من جذر الحزمة.</p>
+
+    <div class="api-item">
+      <h3 id="v"><code>v</code></h3>
+      <span class="sig">v.string(options?) · v.number(options?) · v.boolean(options?) · v.email(options?)
+v.enum(values, options?) · v.array(item, options?) · v.object(fields, options?)
+v.optional(field) · v.custom(check, options?)</span>
+      <p>بواني الحقول. كل واحد بياخد <code>optional</code> و<code>message</code> و<code>default</code>؛ والباقي خاص بالحقل نفسه: <code>min</code> و<code>max</code> و<code>trim</code> و<code>pattern</code> و<code>integer</code> و<code>accepted</code> و<code>transform</code>. و<code>v.custom(check)</code> بياخد <code>(value, input)</code>.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="validate"><code>validate(schema, input)</code></h3>
+      <span class="sig">validate(schema: ValidationSchema, input?: unknown):
+  { ok: boolean; value?: object; errors: Record&lt;string, string&gt; }</span>
+      <p>متزامنة. <code>value</code> بيشيل الحقول اللي الـschema سمّاها بس، ومتحوّلة؛ و<code>errors</code> بيربط مسار الحقل المنقّط برسالة واحدة. راجع <a href="validation.html">التحقق</a>.</p>
     </div>
 
     <h2 id="build">البناء والمترجم</h2>

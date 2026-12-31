@@ -86,6 +86,7 @@
         <li><a href="performance.html">الأداء</a></li>
         <li><a href="error-pages.html">صفحات الأخطاء</a></li>
         <li><a href="auth.html">المصادقة</a></li>
+        <li><a href="validation.html">التحقق</a></li>
         <li><a href="map.html">الخريطة</a></li>
         <li><a href="internals.html">جوه الإطار</a></li>
         <li><a href="api.html">API</a></li>
@@ -154,7 +155,7 @@
       <li>المصيّر يحوّل الشجرة إلى HTML، والاستجابة تحمل كوكي الجلسة.</li>
     </ol>
 
-    <p>أما طلب <code>POST</code> إلى مسار action فيتجاوز كل ذلك: تُنادى الوحدة المطابقة داخل <code>src/actions</code> بـ <code>{ form, params, query, session, csrf, request, url }</code>، وتصبح قيمتها المُعادة هي الاستجابة.</p>
+    <p>أما طلب <code>POST</code> إلى مسار action فيتجاوز كل ذلك: تُنادى الوحدة المطابقة داخل <code>src/actions</code> بـ <code>{ form, data, params, query, session, user, csrf, request, url }</code>، وتصبح قيمتها المُعادة هي الاستجابة.</p>
 
     <p>وكل ما عدا ذلك:</p>
     <ul>
@@ -199,11 +200,17 @@
         <tbody>
           <tr><td><code>actions/cart/add.kjs</code></td><td><code>POST /cart/add</code></td></tr>
           <tr><td><code>actions/checkout/place.kjs</code></td><td><code>POST /checkout/place</code></td></tr>
+          <tr><td><code>actions/users/[id].js</code></td><td><code>POST /users/:id</code></td></tr>
+          <tr><td><code>actions/users/index.js</code></td><td><code>POST /users</code></td></tr>
         </tbody>
       </table>
     </div>
 
-    <p>يستقبل التصدير الافتراضي <code>{ form, params, query, session, csrf, request, url }</code>. جسم الطلب المُرمَّز بـ URL يُفكّ إلى <code>form</code> كسلاسل نصية؛ والمفتاح المتكرر يصبح مصفوفة. أما الجسم المُرسل كـ <code>application/json</code> فيُفكّ كـ JSON.</p>
+    <p>الـaction بيُوجَّه زي الصفحة: <code>[id]</code> باراميتر، والملف الثابت بيغلب الديناميكي، وصفحة وaction يقدروا يتشاركوا نفس المسار وكل واحد يرد على طريقته. الـhandler بياخد <code>params.id</code> لـ<code>/users/42</code>.</p>
+
+    <p>يستقبل التصدير الافتراضي <code>{ form, data, params, query, session, user, csrf, request, url }</code>. جسم الطلب المُرمَّز بـ URL يُفكّ إلى <code>form</code> كسلاسل نصية؛ والمفتاح المتكرر يصبح مصفوفة. أما الجسم المُرسل كـ <code>application/json</code> فيُفكّ كـ JSON. و<code>data</code> هو الجسم المتحقَّق منه لما الـaction يصدّر <code>schema</code>، و<code>user</code> هو مين المسجّل.</p>
+
+    <p>فيه exportين تانيين بيغيّروا اللي يحصل قبل الـhandler: <code>export const auth = true</code> (أو <code>{ roles: [...] }</code>، أو دالة) بيرفض الطلب من حد مش مسموح له يشغّله، و<code>export const schema</code> بيتحقق من الجسم وبيرد <code>422</code> لما يفشل. <a href="auth.html">المصادقة</a> و<a href="validation.html">التحقق</a> فيهم الاتنين.</p>
 
     <p>ويمكنه أن يُعيد:</p>
 
@@ -337,6 +344,8 @@ export default defineAML((aml) =&gt; {
     </div>
 
     <p>ملف JSON واحد لكل جلسة يناسب عملية واحدة. أما مخزن مشترك (Redis أو قاعدة بيانات) فهو قرار لاحق، لا أمر مخفي.</p>
+
+    <p><code>session.login(user)</code> بتحط شخص في الجلسة وبتغيّر الـid، و<code>session.user</code> بيرجّعه، و<code>session.logout()</code> بتنهيها. <a href="auth.html">المصادقة</a> فيها مساعدات الباسورد والـguard اللي الصفحة أو الـaction بيقول بيه مين يفتحه.</p>
 
     <h3>CSRF</h3>
 

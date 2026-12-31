@@ -80,6 +80,7 @@
         <li><a href="performance.html">الأداء</a></li>
         <li><a href="error-pages.html">صفحات الأخطاء</a></li>
         <li><a href="auth.html">المصادقة</a></li>
+        <li><a href="validation.html">التحقق</a></li>
         <li><a href="map.html">الخريطة</a></li>
         <li><a href="internals.html">جوه الإطار</a></li>
         <li><a href="api.html">API</a></li>
@@ -210,6 +211,8 @@ export default defineAML((aml, { data, csrf }) =&gt; {
       <li>نماذج تعمل بدون JavaScript: طلب <code>POST</code> ينفّذ وحدة action، ثم يعمل redirect.</li>
       <li>جلسات بكوكي موقّع ومخزّنة على القرص، فتظل السلة موجودة بعد تحديث الصفحة وإعادة تشغيل الخادم وعملية ثانية.</li>
       <li>رمز CSRF في كل جلسة: أي <code>POST</code> بدونه يُرفض بـ <code>403</code> قبل أن ينفّذ الـ action.</li>
+      <li>المصادقة: <code>hashPassword</code> و<code>verifyPassword</code> (scrypt، بدون أي مكتبة)، و<code>session.login</code> بجلسة بتغيّر الـid، و<code>export const auth</code> واحد بيحمي صفحة أو action. <a href="auth.html">المصادقة</a>.</li>
+      <li>تحقق على السيرفر: schema مبنية بـ<code>v</code>، و<code>export const schema</code> على الـaction بيرد <code>422</code> برسالة لكل حقل. <a href="validation.html">التحقق</a>.</li>
       <li>صفحات أخطاء يملكها المشروع: <code>pages/404.kjs</code>، <code>pages/403.kjs</code>، <code>pages/500.kjs</code>. وبلا <code>pages/404.kjs</code> يصيّر الإطار الحالة بنفسه عبر الـ layout والقشرة، وبعنوان <code>404 - Not found</code> كعنوان رئيسي وكعنوان للمستند.</li>
     </ul>
 

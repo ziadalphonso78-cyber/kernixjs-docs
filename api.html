@@ -72,6 +72,7 @@
         <li><a href="performance.html">Performance</a></li>
         <li><a href="error-pages.html">Error pages</a></li>
         <li><a href="auth.html">Auth</a></li>
+        <li><a href="validation.html">Validation</a></li>
         <li><a href="map.html">Map</a></li>
         <li><a href="internals.html">Internals</a></li>
         <li><a class="active" href="api.html">API</a></li>
@@ -348,6 +349,39 @@ isResponse(value: unknown): value is KernelResponse</span>
       <h3 id="creatememorysession"><code>createMemorySession(initial)</code></h3>
       <span class="sig">createMemorySession(initial?: Record&lt;string, unknown&gt;): Session</span>
       <p>A session-shaped object for build-time rendering, which has no request. Static generation uses it.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="hashpassword"><code>hashPassword(password, options?)</code> / <code>verifyPassword(password, stored)</code></h3>
+      <span class="sig">hashPassword(password: string, options?: PasswordOptions): Promise&lt;string&gt;
+verifyPassword(password: string, stored: string): Promise&lt;boolean&gt;</span>
+      <p>scrypt from Node's own crypto, with the cost and the salt inside the stored value (<code>scrypt$N$r$p$salt$hash</code>). <code>verifyPassword</code> answers <code>false</code> for a value it did not write, so a damaged record fails the sign-in instead of the request. See <a href="auth.html">Auth</a>.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="checkauth"><code>checkAuth(requirement, ctx?)</code></h3>
+      <span class="sig">checkAuth(requirement: AuthRequirement, ctx?: AuthContext):
+  Promise&lt;{ ok: boolean; status?: number; reason?: string }&gt;</span>
+      <p>What the server runs for <code>export const auth</code>. Answers <code>{ ok: false, status: 401 }</code> for a signed-out visitor and <code>403</code> for a signed-in one the rule refused.</p>
+    </div>
+
+    <h2 id="validation">Validation</h2>
+
+    <p>Imported by actions as <code>kernixjs/validation</code>, or <code>v</code> and <code>validate</code> from the package root.</p>
+
+    <div class="api-item">
+      <h3 id="v"><code>v</code></h3>
+      <span class="sig">v.string(options?) · v.number(options?) · v.boolean(options?) · v.email(options?)
+v.enum(values, options?) · v.array(item, options?) · v.object(fields, options?)
+v.optional(field) · v.custom(check, options?)</span>
+      <p>The field builders. Every one takes <code>optional</code>, <code>message</code> and <code>default</code>; the rest are the field's own: <code>min</code>, <code>max</code>, <code>trim</code>, <code>pattern</code>, <code>integer</code>, <code>accepted</code>, <code>transform</code>. <code>v.custom(check)</code> receives <code>(value, input)</code>.</p>
+    </div>
+
+    <div class="api-item">
+      <h3 id="validate"><code>validate(schema, input)</code></h3>
+      <span class="sig">validate(schema: ValidationSchema, input?: unknown):
+  { ok: boolean; value?: object; errors: Record&lt;string, string&gt; }</span>
+      <p>Synchronous. <code>value</code> carries only the fields the schema names, coerced; <code>errors</code> maps a dotted field path to one message. See <a href="validation.html">Validation</a>.</p>
     </div>
 
     <h2 id="build">Build and compiler</h2>
