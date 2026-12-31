@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auth — KernixJS</title>
+<meta name="description" content="Storing a password, signing in, rotating the session id, and the auth export that guards a page or an action.">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli|database|conditionals|events|live|rate-limiting|context|auth|validation)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|database|conditionals|events|live|rate-limiting|context|auth|validation)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="kernix-docs.css?v=7">
+<script src="kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.32.1</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">Install</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="ar/auth.html" hreflang="ar" lang="ar" title="العربية" aria-label="Switch to Arabic">ع</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="Toggle theme">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">Start</p>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="vite.html">Install with Vite</a></li>
+        <li><a href="about.html">About</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Guide</p>
+      <ul>
+        <li><a href="guide.html">Guide</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Reference</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="database.html">Database</a></li>
+        <li><a href="reconciliation.html">Reconciliation</a></li>
+        <li><a href="rate-limiting.html">Rate limiting</a></li>
+        <li><a href="context.html">Context</a></li>
+        <li><a href="performance.html">Performance</a></li>
+        <li><a href="error-pages.html">Error pages</a></li>
+        <li><a class="active" href="auth.html">Auth</a></li>
+        <li><a href="map.html">Map</a></li>
+        <li><a href="internals.html">Internals</a></li>
+        <li><a href="api.html">API</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">Language</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="conditionals.html">Builder helpers</a></li>
+        <li><a href="events.html">Events and lifecycle</a></li>
+        <li><a href="live.html">Live regions</a></li>
+        <li><a href="state.html">State</a></li>
+        <li><a href="computed.html">computed and effect</a></li>
+      </ul>
+    </div>
+  </nav>
+
+    <main class="content">
+    <h1>Auth</h1>
+    <p class="lead">A session is a signed cookie with a JSON object behind it. Auth is what puts a person in that object, and what refuses a request before it reaches a page or an action.</p>
+
+    <p>Three pieces: the password helpers, three calls on the session, and one export on a page or an action.</p>
+
+    <table>
+      <thead>
+        <tr><th>Piece</th><th>Where it lives</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>hashPassword</code> / <code>verifyPassword</code></td><td><code>kernixjs/server</code>, so a project that stores a password needs no dependency</td></tr>
+        <tr><td><code>session.login(user)</code> / <code>session.user</code> / <code>session.logout()</code></td><td>the session, on the server</td></tr>
+        <tr><td><code>export const auth = ...</code></td><td>a page or an action, next to <code>method</code></td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="password">Storing a password</h2>
+
+    <div class="code">
+<pre><code>import { hashPassword, verifyPassword } from 'kernixjs/server';
+
+const stored = await hashPassword('correct horse battery staple');
+// scrypt$16384$8$1$&lt;salt&gt;$&lt;hash&gt;
+
+await verifyPassword('correct horse battery staple', stored); // true
+await verifyPassword('something else', stored);               // false</code></pre>
+    </div>
+
+    <p>scrypt from Node's own <code>crypto</code>, asynchronous, so a burst of sign-ins waits on the thread pool instead of blocking the request loop.</p>
+
+    <ul>
+      <li>Each hash carries its own cost (<code>N</code>, <code>r</code>, <code>p</code>) and its own 16-byte salt, so two hashes of one password differ, and a later change of cost still verifies an old hash.</li>
+      <li><code>verifyPassword</code> is constant-time in the stored length, and answers <code>false</code> for a value it did not write: a truncated record, or a password stored in plain text. A damaged row fails the sign-in instead of crashing the request.</li>
+      <li>A stored cost above the caps in <code>src/server/Password.js</code> is refused rather than computed. A hash that would take minutes of CPU per attempt has to be replaced, not paid for on every sign-in.</li>
+      <li>A password is never trimmed. A leading or trailing space is a character like any other.</li>
+    </ul>
+
+    <p><code>hashPassword(password, options)</code> takes <code>N</code>, <code>r</code>, <code>p</code>, <code>keyLength</code> and <code>saltBytes</code> for a test that wants a cheap hash. Do not lower them in production.</p>
+
+    <h2 id="login">Signing in</h2>
+
+    <div class="code">
+<pre><code>// src/actions/login.js
+import { verifyPassword, redirect } from 'kernixjs/server';
+import { findUserByEmail } from '../lib/users.js';
+
+export default async function login({ form, session }) {
+  const user = await findUserByEmail(String(form.email || ''));
+  // One message for both cases: which half was wrong is not the visitor's business.
+  if (!user || !(await verifyPassword(String(form.password || ''), user.password_hash))) {
+    session.set('login_error', 'Wrong email or password.');
+    return redirect('/login');
+  }
+  session.login({ id: user.id, email: user.email, roles: user.roles });
+  return redirect('/');
+}</code></pre>
+    </div>
+
+    <p><code>session.login(user)</code> stores the record under a private session key, so it never rides along in the payload a hybrid page hands the browser. Then:</p>
+
+    <ul>
+      <li>It <strong>rotates the session id</strong> on the way out of the request, so the id the browser held before the login stops working. An id planted earlier buys nothing.</li>
+      <li>It drops the CSRF token, so the next page mints a fresh one for the new identity.</li>
+      <li>It needs an <code>id</code>: a non-empty string or a number. A session that cannot tell two people apart is worse than no session, so a record without one throws.</li>
+    </ul>
+
+    <p>The record is stored frozen. Change who is signed in by calling <code>login()</code> again, not by editing the object: an edit would not mark the session to be saved and would be gone at the end of the request.</p>
+
+    <table>
+      <thead>
+        <tr><th></th><th></th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>session.user</code></td><td>the record, or <code>null</code></td></tr>
+        <tr><td><code>session.authenticated</code></td><td><code>true</code> when someone is signed in</td></tr>
+        <tr><td><code>session.hasRole('admin')</code></td><td><code>true</code> when <code>user.roles</code> holds that role</td></tr>
+        <tr><td><code>session.logout()</code></td><td>ends the session and clears the cookie</td></tr>
+      </tbody>
+    </table>
+
+    <p><code>user</code> is in the page context as well - <code>load({ user })</code>, a page's props, an action's handler - so most pages never touch the session to find out who is there.</p>
+
+    <h2 id="guards">Who may open a page or run an action</h2>
+
+    <div class="code">
+<pre><code>// src/pages/dashboard.kjs
+export const auth = true;                  // any signed-in user
+
+// src/pages/admin.kjs
+export const auth = { roles: ['admin'] };   // a user holding one of these roles
+
+// src/pages/billing.kjs
+export const auth = ({ user, session, method, pathname, query, params, request }) =&gt;
+  Boolean(user &amp;&amp; user.email.endsWith('@example.com'));</code></pre>
+    </div>
+
+    <p>The check runs <strong>before</strong> <code>load()</code> on a page and <strong>before</strong> the handler of an action, so a refused request never runs the code that would read or write data.</p>
+
+    <table>
+      <thead>
+        <tr><th>Requirement</th><th>Signed out</th><th>Signed in</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>no <code>auth</code> export</td><td>allowed</td><td>allowed</td></tr>
+        <tr><td><code>true</code></td><td><code>401</code></td><td>allowed</td></tr>
+        <tr><td><code>{ roles: [...] }</code></td><td><code>401</code></td><td><code>403</code> unless the user holds one of the roles</td></tr>
+        <tr><td>a function</td><td><code>401</code> when it answers falsy</td><td><code>403</code> when it answers falsy</td></tr>
+      </tbody>
+    </table>
+
+    <ul>
+      <li>A role list reads as "one of these": holding any listed role is enough.</li>
+      <li>A function may be asynchronous. It receives the request context above, and <code>user</code> is <code>null</code> when nobody is signed in.</li>
+      <li>An <code>auth</code> export the framework cannot read, such as <code>export const auth = 'yes'</code>, is a <code>500</code> that names the export - not a page that silently stays open.</li>
+      <li>A page with no <code>auth</code> export is public, which is what every page was before this existed.</li>
+    </ul>
+
+    <h2 id="refused">What a refused request gets</h2>
+
+    <table>
+      <thead>
+        <tr><th>Request</th><th>Answer</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>a page, with <code>auth.loginPath</code> configured</td><td><code>302</code> to the login page, with the wanted path in the query</td></tr>
+        <tr><td>a page, without one</td><td>the <code>401</code> status page: <code>pages/401.kjs</code>, or the built-in one</td></tr>
+        <tr><td>an action from a browser form</td><td>the <code>401</code> or <code>403</code> status page</td></tr>
+        <tr><td>an action from a JSON client</td><td><code>401</code>/<code>403</code> with <code>{ "error": "unauthenticated" | "forbidden", "message": ... }</code></td></tr>
+      </tbody>
+    </table>
+
+    <div class="code">
+<pre><code>// kernix.config.js
+export default {
+  auth: { loginPath: '/login', nextParam: 'next' }
+};</code></pre>
+    </div>
+
+    <p>With that, <code>GET /dashboard?tab=2</code> while signed out answers <code>302</code> with <code>Location: /login?next=%2Fdashboard%3Ftab%3D2</code>, and the login page can send the visitor back. The root is sent to the login path with no query, because there is nothing to come back to. <code>nextParam</code> renames the query key and defaults to <code>next</code>.</p>
+
+    <p>An action is never redirected to the login page: a form <code>POST</code> cannot be replayed after a round trip through a login form, so it gets a status instead. A JSON client is recognised by <code>content-type: application/json</code> or <code>accept: application/json</code>.</p>
+
+    <p>A refused request that arrived with no cookie creates no session and writes no file: there is nothing to remember about a visitor who was never let in.</p>
+
+    <h2 id="not">What this is not</h2>
+
+    <ul>
+      <li>No user table, no sign-up, no password reset, no email verification. Those are the project's, and they belong in its own modules and migrations.</li>
+      <li>No OAuth or OIDC client.</li>
+      <li>No CSRF-free API mode: CSRF still applies to every action that changes state, signed in or not.</li>
+    </ul>
+
+    </main>
+</div>
+
+<footer class="footer">
+  <img class="company-logo" src="brand/ziaddevs-logo.jpg" alt="ZiadDevs" width="20" height="20">KernixJS 0.32.1 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  <span class="company-line">Built by <a href="about.html">ZiadDevs</a></span>
+</footer>
+
+</body>
+</html>

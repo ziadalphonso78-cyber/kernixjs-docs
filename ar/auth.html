@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المصادقة — KernixJS</title>
+<meta name="description" content="تخزين الباسورد، تسجيل الدخول، تغيير الـsession id، وauth اللي بيحمي صفحة أو action.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../kernix-docs.css?v=7">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('kernix-lang');
+    if (!pref) return;
+    var here = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    if (pref === here) return;
+    var path = location.pathname, target = null;
+    if (here === 'en') {
+      target = /\/$/.test(path) ? path + 'ar/index.html'
+        : path.replace(/(index|guide|api|language|cli|database|conditionals|events|live|rate-limiting|context|auth|validation)\.html$/, 'ar/$1.html');
+    } else {
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|database|conditionals|events|live|rate-limiting|context|auth|validation)\.html$/, '/$1.html');
+    }
+    if (!target || target === path) return;
+    var guard = 'kernix-lang:' + target;
+    if (sessionStorage.getItem(guard)) return;
+    sessionStorage.setItem(guard, '1');
+    location.replace(target + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<script src="../kernix-docs.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="فتح التنقل">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="../brand/kernixjs-mark-96.png" alt="" width="27" height="28">KernixJS<span class="version-chip">0.32.1</span></a>
+  <div class="topbar-links">
+    <a class="hide-sm" href="https://www.npmjs.com/package/kernixjs">npm</a>
+    <a class="hide-sm" href="index.html#install">التثبيت</a>
+    <a class="icon-btn lang-btn" id="lang-toggle" href="../auth.html" hreflang="en" lang="en" title="English" aria-label="Switch to English">EN</a>
+    <button id="theme-toggle" class="icon-btn" aria-label="تبديل المظهر">☾</button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <p class="nav-title">البداية</p>
+      <ul>
+        <li><a href="index.html">نظرة عامة</a></li>
+        <li><a href="vite.html">التركيب مع Vite</a></li>
+        <li><a href="about.html">عن الشركة</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">الدليل</p>
+      <ul>
+        <li><a href="guide.html">الدليل</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">المرجع</p>
+      <ul>
+        <li><a href="cli.html">CLI</a></li>
+        <li><a href="database.html">قاعدة البيانات</a></li>
+        <li><a href="reconciliation.html">الـreconciliation</a></li>
+        <li><a href="rate-limiting.html">حد المعدّل</a></li>
+        <li><a href="context.html">الـcontext</a></li>
+        <li><a href="performance.html">الأداء</a></li>
+        <li><a href="error-pages.html">صفحات الأخطاء</a></li>
+        <li><a class="active" href="auth.html">المصادقة</a></li>
+        <li><a href="map.html">الخريطة</a></li>
+        <li><a href="internals.html">جوه الإطار</a></li>
+        <li><a href="api.html">API</a></li>
+      </ul>
+    </div>
+    <div class="nav-group">
+      <p class="nav-title">اللغة</p>
+      <ul>
+        <li><a href="language.html">.kjs</a></li>
+        <li><a href="conditionals.html">مساعدات الـbuilder</a></li>
+        <li><a href="events.html">الأحداث ودورة الحياة</a></li>
+        <li><a href="live.html">المناطق الحيّة</a></li>
+        <li><a href="state.html">الحالة (State)</a></li>
+        <li><a href="computed.html">computed و effect</a></li>
+      </ul>
+    </div>
+  </nav>
+
+    <main class="content">
+    <h1>المصادقة (Auth)</h1>
+    <p class="lead">الجلسة كوكي موقّع وراه كائن JSON. المصادقة هي اللي بتحط شخص جوه الكائن ده، واللي بيرفض الطلب قبل ما يوصل لصفحة أو لـaction.</p>
+
+    <p>تلات حاجات: مساعدات الباسورد، وتلات دوال على الجلسة، وexport واحد على الصفحة أو الـaction.</p>
+
+    <table>
+      <thead>
+        <tr><th>الحاجة</th><th>مكانها</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>hashPassword</code> / <code>verifyPassword</code></td><td><code>kernixjs/server</code>، فالمشروع اللي بيخزّن باسورد مش محتاج أي مكتبة</td></tr>
+        <tr><td><code>session.login(user)</code> / <code>session.user</code> / <code>session.logout()</code></td><td>الجلسة، على السيرفر</td></tr>
+        <tr><td><code>export const auth = ...</code></td><td>صفحة أو action، جنب <code>method</code></td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="password">تخزين الباسورد</h2>
+
+    <div class="code">
+<pre><code>import { hashPassword, verifyPassword } from 'kernixjs/server';
+
+const stored = await hashPassword('correct horse battery staple');
+// scrypt$16384$8$1$&lt;salt&gt;$&lt;hash&gt;
+
+await verifyPassword('correct horse battery staple', stored); // true
+await verifyPassword('something else', stored);               // false</code></pre>
+    </div>
+
+    <p>scrypt من <code>crypto</code> بتاعة Node نفسها، وبيشتغل async، فموجة تسجيل دخول بتستنى على الـthread pool بدل ما توقف حلقة الطلبات.</p>
+
+    <ul>
+      <li>كل hash شايل التكلفة بتاعته (<code>N</code> و<code>r</code> و<code>p</code>) والـsalt بتاعه (16 بايت)، فاتنين hash لنفس الباسورد بيختلفوا، ولو التكلفة اتغيّرت بعدين الـhash القديم لسه بيتحقق.</li>
+      <li><code>verifyPassword</code> مقارنتها ثابتة الوقت في طول المخزَّن، وبترد <code>false</code> لقيمة مش هو اللي كتبها: سجل مقطوع، أو باسورد متخزّن نص عادي. سجل تالف بيفشّل تسجيل الدخول بدل ما يوقّع الطلب.</li>
+      <li>تكلفة مخزّنة فوق الحدود اللي في <code>src/server/Password.js</code> بترفض مش بتتحسب. الـhash اللي هياخد دقايق CPU لكل محاولة لازم يتغيّر، مش يتدفع تمنه في كل تسجيل دخول.</li>
+      <li>الباسورد مش بيتقصّ. المسافة في الأول أو في الآخر حرف زي أي حرف.</li>
+    </ul>
+
+    <p><code>hashPassword(password, options)</code> بتاخد <code>N</code> و<code>r</code> و<code>p</code> و<code>keyLength</code> و<code>saltBytes</code> لاختبار عايز hash رخيص. متنزّلهمش في الإنتاج.</p>
+
+    <h2 id="login">تسجيل الدخول</h2>
+
+    <div class="code">
+<pre><code>// src/actions/login.js
+import { verifyPassword, redirect } from 'kernixjs/server';
+import { findUserByEmail } from '../lib/users.js';
+
+export default async function login({ form, session }) {
+  const user = await findUserByEmail(String(form.email || ''));
+  // رسالة واحدة للحالتين: أي جزء اللي غلط مش شغل الزائر يعرفه.
+  if (!user || !(await verifyPassword(String(form.password || ''), user.password_hash))) {
+    session.set('login_error', 'البريد أو الباسورد غلط.');
+    return redirect('/login');
+  }
+  session.login({ id: user.id, email: user.email, roles: user.roles });
+  return redirect('/');
+}</code></pre>
+    </div>
+
+    <p><code>session.login(user)</code> بتخزّن السجل تحت مفتاح جلسة خاص، فمش بيروح مع الـpayload اللي صفحة hybrid بتسلّمه للمتصفح. وبعد كده:</p>
+
+    <ul>
+      <li><strong>بتغيّر الـsession id</strong> في آخر الطلب، فالـid اللي المتصفح كان شايله قبل الدخول بيبطّل يشتغل. أي id اتزرع قبل كده مش بيفيد حاجة.</li>
+      <li>بتمسح توكن الـCSRF، فأول صفحة بعد كده بتعمل توكن جديد للهوية الجديدة.</li>
+      <li>محتاجة <code>id</code>: نص مش فاضي أو رقم. جلسة مش قادرة تفرّق بين شخصين أسوأ من مفيش جلسة، فسجل من غير id بيرمي خطأ.</li>
+    </ul>
+
+    <p>السجل بيتخزّن مجمّد (frozen). غيّر مين المسجّل بدخول <code>login()</code> تاني، مش بتعديل الكائن: التعديل مش هيميّز الجلسة إنها محتاجة تتخزّن، وهيضيع في آخر الطلب.</p>
+
+    <table>
+      <thead>
+        <tr><th></th><th></th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>session.user</code></td><td>السجل، أو <code>null</code></td></tr>
+        <tr><td><code>session.authenticated</code></td><td><code>true</code> لما يكون فيه حد مسجّل</td></tr>
+        <tr><td><code>session.hasRole('admin')</code></td><td><code>true</code> لما <code>user.roles</code> شايلة الدور ده</td></tr>
+        <tr><td><code>session.logout()</code></td><td>بتنهي الجلسة وتمسح الكوكي</td></tr>
+      </tbody>
+    </table>
+
+    <p><code>user</code> موجود كمان في سياق الصفحة - <code>load({ user })</code>، وprops الصفحة، وhandler الـaction - فمعظم الصفحات مش بتحتاج تلمس الجلسة عشان تعرف مين اللي موجود.</p>
+
+    <h2 id="guards">مين يفتح الصفحة أو يشغّل الـaction</h2>
+
+    <div class="code">
+<pre><code>// src/pages/dashboard.kjs
+export const auth = true;                  // أي مستخدم مسجّل
+
+// src/pages/admin.kjs
+export const auth = { roles: ['admin'] };   // مستخدم شايل واحد من الأدوار دي
+
+// src/pages/billing.kjs
+export const auth = ({ user, session, method, pathname, query, params, request }) =&gt;
+  Boolean(user &amp;&amp; user.email.endsWith('@example.com'));</code></pre>
+    </div>
+
+    <p>الفحص بيشتغل <strong>قبل</strong> <code>load()</code> في الصفحة و<strong>قبل</strong> handler الـaction، فالطلب المرفوض مش بيشغّل الكود اللي كان هيقرا بيانات أو يكتبها.</p>
+
+    <table>
+      <thead>
+        <tr><th>الشرط</th><th>مش مسجّل</th><th>مسجّل</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>مفيش <code>auth</code></td><td>مسموح</td><td>مسموح</td></tr>
+        <tr><td><code>true</code></td><td><code>401</code></td><td>مسموح</td></tr>
+        <tr><td><code>{ roles: [...] }</code></td><td><code>401</code></td><td><code>403</code> إلا لو المستخدم شايل واحد من الأدوار</td></tr>
+        <tr><td>دالة</td><td><code>401</code> لما ترد falsy</td><td><code>403</code> لما ترد falsy</td></tr>
+      </tbody>
+    </table>
+
+    <ul>
+      <li>قائمة الأدوار معناها "واحد من دول": أي دور منهم كفاية.</li>
+      <li>الدالة ممكن تكون async. بتستلم سياق الطلب اللي فوق، و<code>user</code> بيكون <code>null</code> لما مفيش حد مسجّل.</li>
+      <li><code>auth</code> الإطار مش قادر يقراه، زي <code>export const auth = 'yes'</code>، بيرد <code>500</code> بيسمّي الـexport - مش صفحة تفضل مفتوحة من غير ما حد ياخد باله.</li>
+      <li>صفحة من غير <code>auth</code> عامة، وده اللي كانت عليه كل صفحة قبل ما الحاجة دي توجد.</li>
+    </ul>
+
+    <h2 id="refused">الطلب المرفوض بياخد إيه</h2>
+
+    <table>
+      <thead>
+        <tr><th>الطلب</th><th>الرد</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>صفحة، و<code>auth.loginPath</code> متظبّط</td><td><code>302</code> لصفحة الدخول، والمسار المطلوب في الـquery</td></tr>
+        <tr><td>صفحة، من غير loginPath</td><td>صفحة الحالة <code>401</code>: <code>pages/401.kjs</code> أو المدمجة</td></tr>
+        <tr><td>action من فورم في المتصفح</td><td>صفحة الحالة <code>401</code> أو <code>403</code></td></tr>
+        <tr><td>action من عميل JSON</td><td><code>401</code>/<code>403</code> مع <code>{ "error": "unauthenticated" | "forbidden", "message": ... }</code></td></tr>
+      </tbody>
+    </table>
+
+    <div class="code">
+<pre><code>// kernix.config.js
+export default {
+  auth: { loginPath: '/login', nextParam: 'next' }
+};</code></pre>
+    </div>
+
+    <p>بكده، <code>GET /dashboard?tab=2</code> وانت مش مسجّل بيرد <code>302</code> بـ<code>Location: /login?next=%2Fdashboard%3Ftab%3D2</code>، وصفحة الدخول تقدر ترجّع الزائر. الجذر بيتحوّل لصفحة الدخول من غير query، لأن مفيش حاجة يترجع لها. <code>nextParam</code> بيغيّر اسم مفتاح الـquery والافتراضي <code>next</code>.</p>
+
+    <p>الـaction عمره ما بيتحوّل لصفحة الدخول: فورم <code>POST</code> مش ممكن يتكرر بعد رحلة لصفحة دخول، فبياخد حالة بدل كده. عميل الـJSON بيتعرف من <code>content-type: application/json</code> أو <code>accept: application/json</code>.</p>
+
+    <p>الطلب المرفوض اللي جه من غير كوكي مش بيعمل جلسة ولا بيكتب ملف: مفيش حاجة تتفتكر عن زائر عمره ما دخل.</p>
+
+    <h2 id="not">اللي ده مش هو</h2>
+
+    <ul>
+      <li>مفيش جدول مستخدمين، ولا تسجيل حساب، ولا إعادة تعيين باسورد، ولا تأكيد إيميل. دي بتاعة المشروع، ومكانها موديولاته وmigrations بتاعته.</li>
+      <li>مفيش OAuth ولا OIDC client.</li>
+      <li>مفيش وضع API من غير CSRF: الـCSRF لسه شغال على كل action بيغيّر حالة، مسجّل أو لأ.</li>
+    </ul>
+
+    </main>
+</div>
+
+<footer class="footer">
+  <img class="company-logo" src="../brand/ziaddevs-logo.jpg" alt="ZiadDevs" width="20" height="20">KernixJS 0.32.1 · MIT · <a href="https://www.npmjs.com/package/kernixjs">npmjs.com/package/kernixjs</a>
+  <span class="company-line">Built by <a href="about.html">ZiadDevs</a></span>
+</footer>
+
+</body>
+</html>

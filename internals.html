@@ -15,9 +15,9 @@
     var path = location.pathname, target = null;
     if (here === 'en') {
       target = /\/$/.test(path) ? path + 'ar/index.html'
-        : path.replace(/(index|guide|api|language|cli|database|conditionals|events|live|rate-limiting|context)\.html$/, 'ar/$1.html');
+        : path.replace(/(index|guide|api|language|cli|database|conditionals|events|live|rate-limiting|context|auth|validation)\.html$/, 'ar/$1.html');
     } else {
-      target = path.replace(/\/ar\/(index|guide|api|language|cli|database|conditionals|events|live|rate-limiting|context)\.html$/, '/$1.html');
+      target = path.replace(/\/ar\/(index|guide|api|language|cli|database|conditionals|events|live|rate-limiting|context|auth|validation)\.html$/, '/$1.html');
     }
     if (!target || target === path) return;
     var guard = 'kernix-lang:' + target;
@@ -71,6 +71,7 @@
         <li><a href="context.html">Context</a></li>
         <li><a href="performance.html">Performance</a></li>
         <li><a href="error-pages.html">Error pages</a></li>
+        <li><a href="auth.html">Auth</a></li>
         <li><a href="map.html">Map</a></li>
         <li><a class="active" href="internals.html">Internals</a></li>
         <li><a href="api.html">API</a></li>
